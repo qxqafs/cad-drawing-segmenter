@@ -1,0 +1,23 @@
+---
+description: CAD 图纸分割与识别：按图框/楼层/专业/图种拆分 DWG/DXF/PDF，识别平面图与梁板柱配筋图
+globs:
+alwaysApply: false
+---
+
+# CAD 图纸分割与识别
+
+当用户需要分割/分类建筑 CAD 图纸（DWG/DXF/PDF）、识别某层平面图或配筋图、整理图纸目录时：
+
+1. 确认本仓库（或安装目录）中的脚本路径：`skills/cad-drawing-segmenter/scripts/cad_segmenter.py`。
+2. 先检查依赖：`python3 -c "import ezdxf" || pip install -r requirements.txt`。
+3. 运行：
+   ```bash
+   python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input "<图纸文件或目录>" --out "<输出目录>"
+   ```
+4. 读取 `<输出目录>/result.json` 与 `report.md`，逐张检查 `classification.needs_review`、`conflicts`、`confidence`、`reasoning`。
+5. 低置信度图纸：说明原因，让用户看原图确认；用户确认后写 `overrides.json` 并加 `--overrides` 重跑。
+6. 交付：给出「专业 × 楼层 × 图种」汇总表、需复核清单和输出文件路径。
+
+规则要点：图签字段 > 图名 > 图号前缀 > 平法标注特征 > 图层 > 正文；“配筋/平法/施工图”是结构信号；“平面图”不等于建筑专业；`3#楼/标高/图号` 不是楼层；结构图“一层梁配筋图”通常指一层顶梁。
+
+完整说明见 `skills/cad-drawing-segmenter/SKILL.md`。
