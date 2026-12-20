@@ -1,0 +1,31 @@
+name: sync-v13
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-v13.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and apply v1.3 bundle
+        run: |
+          set -e
+          URL="https://aka.doubaocdn.com/s/wHABTLA06E"
+          ok=0
+          for opts in "-4" "--http1.1" "-k"; do
+            if curl $opts --silent --show-error --connect-timeout 20 --max-time 120 --retry 2 --retry-all-errors -fL "$URL" -o /tmp/v13_bundle.tgz; then ok=1; break; fi
+          done
+          if [ "$ok" != "1" ]; then echo "download failed"; exit 1; fi
+          tar -xzf /tmp/v13_bundle.tgz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/sync-v13.yml
+          git add -A
+          git commit -m "release: v1.3.0 安装专业三图对应（系统图-大样图-平面图）"
+          git push origin HEAD:main
