@@ -42,6 +42,7 @@ except Exception as _e:  # pragma: no cover
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cad_rules  # noqa: E402
+import cad_relations  # noqa: E402
 from cad_rules import TextItem, clean_text, classify_fields, floor_sort_value  # noqa: E402
 
 try:
@@ -781,7 +782,8 @@ def write_catalog_csv(path: Path, sheets_meta: List[Dict[str, Any]]) -> None:
             ])
 
 
-def write_report_md(path: Path, meta: Dict[str, Any], sheets_meta: List[Dict[str, Any]]) -> None:
+def write_report_md(path: Path, meta: Dict[str, Any], sheets_meta: List[Dict[str, Any]],
+                    relations: Optional[Dict[str, Any]] = None) -> None:
     lines: List[str] = []
     lines.append(f"# CAD 图纸分割与识别报告 — {meta.get('file_name', '')}")
     lines.append("")
@@ -850,6 +852,18 @@ def write_report_md(path: Path, meta: Dict[str, Any], sheets_meta: List[Dict[str
     lines.append("- 建施标高为建筑完成面标高，结施标高为结构面标高，二者可能相差装修层厚度（约 30~50mm）。")
     lines.append("- 本报告由规则引擎自动生成，低置信度图纸请结合原图人工确认后再用于翻模或算量。")
     lines.append("")
+    if relations:
+        by_sheet = {
+            int(s["sheet_id"]): {
+                "sheet_id": s["sheet_id"],
+                "title": s["classification"].get("title") or "",
+                "drawing_type": s["classification"].get("drawing_type") or "",
+            }
+            for s in sheets_meta
+        }
+        extra = cad_relations.render_markdown(relations, by_sheet=by_sheet)
+        if extra:
+            lines.extend(extra)
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -876,6 +890,7 @@ def classify_and_maybe_export(doc: Any, input_path: Path, out_dir: Path, args: a
     overrides = _load_overrides(args.overrides) if getattr(args, "overrides", None) else []
 
     sheets_meta: List[Dict[str, Any]] = []
+    rel_payload: List[Dict[str, Any]] = []
     seg_dir = out_dir / "segments"
     if not args.no_export:
         seg_dir.mkdir(parents=True, exist_ok=True)
@@ -934,6 +949,21 @@ def classify_and_maybe_export(doc: Any, input_path: Path, out_dir: Path, args: a
             "export_file": export_rel,
             "classification": cls,
         })
+        rel_payload.append({
+            "sheet_id": idx,
+            "title": cls.get("title") or "",
+            "discipline": cls.get("discipline") or "",
+            "floor": cls.get("floor") or "",
+            "floor_key": cls.get("floor_key") or "",
+            "drawing_type": cls.get("drawing_type") or "",
+            "drawing_type_code": cls.get("drawing_type_code") or "",
+            "element": cls.get("element") or "",
+            "drawing_no": cls.get("drawing_no") or "",
+            "building": cls.get("building") or "",
+            "texts": [{"text": t.text, "x": t.x, "y": t.y} for t in sh.texts],
+            "layers": sh.layers[:50],
+            "blocks": sh.blocks[:50],
+        })
 
     methods = Counter(s["method"] for s in sheets_meta)
     meta = {
@@ -949,16 +979,30 @@ def classify_and_maybe_export(doc: Any, input_path: Path, out_dir: Path, args: a
     }
     result = {"meta": meta, "sheets": sheets_meta}
 
+    relations: Optional[Dict[str, Any]] = None
+    if not getattr(args, "no_relations", False):
+        relations = cad_relations.analyze_relations(rel_payload)
+        result["relations"] = {
+            "summary": relations["summary"],
+            "links": relations["links"],
+            "missing": relations["missing"],
+            "consistency": relations["consistency"],
+        }
+
     # 写文件
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = safe_filename(input_path.stem, 60)
+    if relations is not None:
+        rel_text = json.dumps(relations, ensure_ascii=False, indent=2)
+        (out_dir / f"{stem}.relations.json").write_text(rel_text, encoding="utf-8")
+        (out_dir / "relations.json").write_text(rel_text, encoding="utf-8")
     (out_dir / f"{stem}.result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     write_catalog_csv(out_dir / f"{stem}.catalog.csv", sheets_meta)
-    write_report_md(out_dir / f"{stem}.report.md", meta, sheets_meta)
+    write_report_md(out_dir / f"{stem}.report.md", meta, sheets_meta, relations=relations)
     # 同时写一份固定名称，方便脚本与 AI 直接读取
     (out_dir / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     write_catalog_csv(out_dir / "catalog.csv", sheets_meta)
-    write_report_md(out_dir / "report.md", meta, sheets_meta)
+    write_report_md(out_dir / "report.md", meta, sheets_meta, relations=relations)
     return result
 
 
@@ -992,6 +1036,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--name-template", default="{seq:02d}_{discipline}_{floor}_{drawing_type}",
                    help="导出 DXF 文件名模板，可用字段：seq/discipline/floor/drawing_type/element/title/drawing_no")
     p.add_argument("--overrides", default=None, help="人工复核覆写 JSON：按 sheet 顺序给出 correction")
+    p.add_argument("--no-relations", action="store_true",
+                   help="不做跨图关联（系统图/大样图/平面图/剖面图）与剖面↔配筋一致性核对")
     p.add_argument("--quiet", action="store_true")
     return p
 
@@ -1060,6 +1106,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                     c = s["classification"]
                     mark = " ⚠" if c["needs_review"] else ""
                     print(f"    {s['sheet_id']:02d}  {c['discipline']:<4} | {c['floor']:<8} | {c['drawing_type']:<22} | {c['title'] or '—'}  ({c['confidence']}){mark}")
+                rel_sum = (res.get("relations") or {}).get("summary")
+                if rel_sum:
+                    cons = rel_sum.get("consistency", {})
+                    print(f"    [关联] 链接 {rel_sum.get('link_total', 0)} 条（弱关联 {rel_sum.get('weak_links', 0)}）"
+                          f"｜一致性核对：一致 {cons.get('pass', 0)} / 不一致 {cons.get('mismatch', 0)} / 待确认 {cons.get('unverified', 0)}"
+                          f"｜缺口提示 {rel_sum.get('missing', 0)} 条")
 
     if len(files) > 1:
         summary = {

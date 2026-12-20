@@ -25,7 +25,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 # ---------------------------------------------------------------------------
 # 一、文本清洗
@@ -124,6 +124,9 @@ RULES: List[Dict[str, Any]] = [
     dict(code="struct_general_notes", name="结构设计总说明", element="总说明",
          pattern=r"结构(?:设计)?(?:总)?说明|结构设计总说明|结构总说明|结构设计说明",
          disciplines={"结构"}, priority=90, universal=True),
+    dict(code="struct_section", name="结构剖面图（配筋剖面）", element="剖面",
+         pattern=r"(?:结构|配筋|钢筋|梁|柱|墙)?剖面(?:配筋)?图|剖面配筋图|截面配筋图",
+         disciplines={"结构"}, priority=78),
     dict(code="struct_wall_column_plan", name="墙柱平法施工图（墙柱配筋图）", element="墙柱",
          pattern=r"墙柱(?:平法)?(?:施工图|配筋图|定位图|布置图)|墙柱平法|剪力墙(?:平法)?(?:施工图|配筋图|布置图)|剪力墙配筋|边缘构件(?:配筋|大样|详图)|暗柱(?:配筋|大样|详图)|约束边缘构件|构造边缘构件",
          disciplines={"结构"}, priority=100),
@@ -785,6 +788,10 @@ def classify_fields(
         }:
             floor_obj = {"key": "通用", "display": "通用（不区分楼层）", "kind": "universal", "source": "规则推断"}
             reasoning.append("⑤ 楼层判定：总说明/通用详图，不区分楼层 → 通用")
+        elif re.search(r"系统图|原理图|系统示意图", compact((title or "") + " " + (drawing_type or ""))) \
+                or type_code == "generic_system":
+            floor_obj = {"key": "通用", "display": "通用（不区分楼层）", "kind": "universal", "source": "图种推断"}
+            reasoning.append("⑤ 楼层判定：系统图/原理图跨楼层表达，不按楼层出图 → 通用（推断）")
         elif element in {"基础", "桩", "承台"} or re.search(r"基础|桩|承台", drawing_type):
             floor_obj = {"key": "基础层", "display": "基础层", "kind": "foundation", "source": "图种推断"}
             reasoning.append("⑤ 楼层判定：图种属于基础/桩/承台 → 基础层（推断）")
