@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "cad-drawing-segmenter": {
+      "command": "python3",
+      "args": [
+        "/absolute/path/to/cad-drawing-segmenter/mcp/server.py"
+      ],
+      "env": {}
+    }
+  }
+}

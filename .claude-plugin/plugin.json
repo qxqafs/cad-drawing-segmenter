@@ -1,0 +1,15 @@
+{
+  "name": "cad-drawing-segmenter",
+  "displayName": "CAD 图纸分割与识别",
+  "version": "1.0.0",
+  "description": "将建筑 CAD 图纸（DWG/DXF/PDF）按图框、布局、楼层、专业与图种准确分割，识别平面图、梁/板/柱配筋图（平法施工图）、墙柱平法图等，输出逐张 DXF、result.json（含思考链）、catalog.csv 与 report.md。",
+  "author": {
+    "name": "qxqafs",
+    "url": "https://github.com/qxqafs"
+  },
+  "homepage": "https://github.com/qxqafs/cad-drawing-segmenter",
+  "repository": "https://github.com/qxqafs/cad-drawing-segmenter",
+  "license": "MIT",
+  "keywords": ["cad", "dwg", "dxf", "bim", "建筑", "图纸分割", "配筋图", "平法施工图", "图纸识别"],
+  "skills": "./skills/"
+}

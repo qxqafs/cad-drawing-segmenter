@@ -1,0 +1,5 @@
+# cad-drawing-segmenter 运行依赖（Python 3.9+）
+ezdxf>=1.1.0
+
+# 可选：处理 PDF 图纸（按页分类 + 拆分单页 PDF）时安装
+# pip install pymupdf>=1.24.0
