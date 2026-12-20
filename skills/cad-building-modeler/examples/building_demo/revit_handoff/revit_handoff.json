@@ -1,0 +1,86 @@
+{
+  "tool": "cad-building-modeler/revit-bridge",
+  "version": "2.1.0",
+  "project": "两层框架建筑（CAD 自动提取）",
+  "files": {
+    "revit_ifc": "revit_handoff/revit_import.ifc",
+    "type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
+    "ifc_class_map_csv": "revit_handoff/revit_ifc_class_map.csv",
+    "guide": "revit_handoff/revit_glodon_import_guide.md",
+    "check_report": "revit_handoff/revit_ifc_check.md"
+  },
+  "counts": {
+    "elements": 150,
+    "structure_architecture": 109,
+    "mep": 41,
+    "storeys": 2,
+    "ifc_entities": 10633
+  },
+  "ifc_check": {
+    "ifcopenshell": true,
+    "schema": "IFC4",
+    "entity_count": 10633,
+    "validation_errors": [],
+    "counts": {
+      "IfcProject": 1,
+      "IfcSite": 1,
+      "IfcBuilding": 1,
+      "IfcBuildingStorey": 2,
+      "IfcColumn": 24,
+      "IfcBeam": 39,
+      "IfcSlab": 12,
+      "IfcWall": 10,
+      "IfcFooting": 12,
+      "IfcDoor": 4,
+      "IfcWindow": 6,
+      "IfcStair": 2,
+      "IfcPipeSegment": 23,
+      "IfcDuctSegment": 4,
+      "IfcCableCarrierSegment": 8,
+      "IfcValve": 1,
+      "IfcFan": 0,
+      "IfcElectricDistributionBoard": 1,
+      "IfcBuildingElementProxy": 4,
+      "IfcOpeningElement": 10,
+      "IfcRelVoidsElement": 10,
+      "IfcDistributionSystem": 9,
+      "IfcMaterial": 5,
+      "IfcReinforcingBar": 458,
+      "IfcPropertySet": 150,
+      "IfcElementQuantity": 150
+    },
+    "required_ok": true,
+    "chinese_escaped": true,
+    "warnings": []
+  },
+  "ifc_class_counts": {
+    "IfcWall": 10,
+    "IfcDoor": 4,
+    "IfcWindow": 6,
+    "IfcStair": 2,
+    "IfcFooting": 12,
+    "IfcBeam": 39,
+    "IfcColumn": 24,
+    "IfcSlab": 12,
+    "IfcPipeSegment": 23,
+    "IfcValve": 1,
+    "IfcElectricDistributionBoard": 1,
+    "IfcCableCarrierSegment": 8,
+    "IfcBuildingElementProxy": 4,
+    "IfcDuctSegment": 4
+  },
+  "naming": {
+    "checked": 150,
+    "passed": 150,
+    "failed": 0,
+    "failed_ids": []
+  },
+  "ready_for_revit": true,
+  "native_glodon_test": false,
+  "native_glodon_note": "本机（Linux 云主机）无 Windows Revit/GTJ/GQI，未在客户端实测；导入步骤见 revit_glodon_import_guide.md。",
+  "workflow": [
+    "Revit：文件 → 打开 → IFC → 选择 revit_handoff/revit_import.ifc → 另存为 .rvt",
+    "GTJ：Revit 广联达BIM算量选项卡 → 登录 → 工程设置 → 构件转化 → 导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC",
+    "GQI：Revit to GFC for GQI → 导出安装计量文件(.gfc) → GQI 导入Revit三维实体/导入GFC"
+  ]
+}

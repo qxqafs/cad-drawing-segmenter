@@ -12,7 +12,7 @@ Cherry Studio / 豆包工作 等）都可以通过 stdio 方式接入本服务�
   3. classify_drawing_text(text)                            按同一套规则给一段图签文字分类
   4. list_cad_layers(input_path)                            列出 DXF 图层及实体数量
   5. link_cad_sheets(input_path)                            跨图关联（系统图/大样图/平面图/剖面图、安装三图对应链）与剖面↔配筋一致性核对
-  6. build_building_model(spec_path|segment_dir)            生成完整参数化建筑模型（IFC4/三维DXF/广联达分层DXF/工程量/报告）
+  6. build_building_model(spec_path|segment_dir)            生成完整参数化建筑模型（Revit 友好 IFC4 / revit_handoff / 三维DXF / 广联达分层DXF / 工程量 / 报告）
   7. export_glodon_bridge(spec_path|segment_dir)            仅生成 GTJ/GQI 桥接包（分层 DXF + CSV/Excel + 导入指南）
 
 配置示例见同目录 mcp.example.json。
@@ -102,8 +102,8 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "build_building_model",
         "description": "从结构化模型 spec（model.json）或 cad_segmenter 输出目录生成完整参数化建筑模型：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、给排水/消防/暖通/电气管道风管桥架配管设备；"
-                       "计算混凝土/模板/钢筋/砌体/安装工程量（逐条公式），输出 IFC4 模型、广联达 GTJ/GQI 分层 DXF、三维示意 DXF、preview.png、report.md 与 glodon/ 桥接包（CSV+Excel+导入指南）。"
-                       "注意：不直接写 .GTJ/.GQI/.gfc2 闭源二进制；广联达导入走分层 DXF 或 IFC→Revit/BIMMAKE→GFC。",
+                       "计算混凝土/模板/钢筋/砌体/安装工程量（逐条公式），输出 Revit 友好 IFC4 模型（中文类型名/材料/门窗洞口/机电系统）、revit_handoff/ 桥接包（revit_import.ifc、逐构件映射表、Revit→GTJ/GQI 逐步指南、IFC 预检）、广联达 GTJ/GQI 分层 DXF、三维示意 DXF、preview.png、report.md 与 glodon/ 桥接包（CSV+Excel+导入指南）。"
+                       "注意：不直接写 .GTJ/.GQI/.gfc2 闭源二进制；广联达导入走分层 DXF，或 IFC→Revit→广联达BIM算量/Revit to GFC for GQI 导出 GFC→GTJ/GQI。",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -182,6 +182,8 @@ def _builder_common(a: Dict[str, Any], default_subdir: str, glodon_only: bool = 
         "report": str(out / "report.md"),
         "ifc": str(out / "building_model.ifc") if Path(out / "building_model.ifc").exists() else None,
         "preview": str(out / "preview.png") if Path(out / "preview.png").exists() else None,
+        "revit_handoff": manifest.get("revit_handoff", {}).get("files") if manifest.get("revit_handoff") else None,
+        "revit_ready": manifest.get("revit_handoff", {}).get("ready_for_revit") if manifest.get("revit_handoff") else None,
         "native_binary_written": False,
     }
 

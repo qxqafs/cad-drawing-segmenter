@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 export_dxf.py — 导出广联达 GTJ/GQI 友好的分层二维 DXF（glodon_cad_import.dxf）
-                 与三维线框/实体示意 DXF（model_3d.dxf），v2.0.0
+                 与三维线框/实体示意 DXF（model_3d.dxf），v2.1.0
 
 广联达导入定位：
   - glodon_cad_import.dxf 是给 GTJ/GQI “添加图纸 / 导入图纸”的二维 CAD：

@@ -1,8 +1,8 @@
 {
   "name": "cad-drawing-segmenter",
   "displayName": "CAD 图纸分割识别与建筑算量建模",
-  "version": "2.0.0",
-  "description": "把整套建筑 CAD 图纸（DWG/DXF/PDF）先按图框、楼层、专业、图种分割并建立跨图关系（系统图↔平面图、大样图↔平面图、安装三图对应、剖面↔配筋核对），再由 cad-building-modeler 生成参数化三维建筑模型：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋及给排水/消防/暖通/电气管道风管桥架配管设备；显式公式计算混凝土/模板/钢筋/安装工程量，输出 IFC4 模型、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维 DXF、算量报告与预览图。不伪造 .GTJ/.GQI 闭源二进制，提供 DXF 识别与 IFC→Revit/BIMMAKE→GFC→GTJ 的官方导入路径。",
+  "version": "2.1.0",
+  "description": "把整套建筑 CAD 图纸（DWG/DXF/PDF）先按图框、楼层、专业、图种分割并建立跨图关系（系统图↔平面图、大样图↔平面图、安装三图对应、剖面↔配筋核对），再由 cad-building-modeler 生成参数化三维建筑模型：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋及给排水/消防/暖通/电气管道风管桥架配管设备；显式公式计算混凝土/模板/钢筋/安装工程量，输出 Revit 友好 IFC4 模型（中文类型名、材料、墙体开洞、机电系统）与 revit_handoff 桥接包（revit_import.ifc、150 行逐构件映射表、IFC 预检、逐步指南）、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维 DXF、算量报告与预览图。不伪造 .GTJ/.GQI 闭源二进制；Revit 本机流程为 IFC→Revit 打开→广联达BIM算量 / Revit to GFC for GQI 导出 GFC→GTJ/GQI 导入，并保留 DXF 直接识别与 gshmd 备选路径。",
   "author": {
     "name": "qxqafs",
     "url": "https://github.com/qxqafs"

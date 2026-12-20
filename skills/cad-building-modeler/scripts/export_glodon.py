@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_glodon.py — 生成广联达 GTJ/GQI 导入桥接包（CSV/XLSX/JSON/操作指南），v2.0.0
+export_glodon.py — 生成广联达 GTJ/GQI 导入桥接包（CSV/XLSX/JSON/操作指南），v2.1.0
 
 说明：广联达 .GTJ / .GQI / .gfc2 / .gshmd 是闭源格式，未安装广联达且无官方写入 SDK 时
 不能伪造原生工程文件。本模块输出可验证的“导入桥接包”：
@@ -265,7 +265,7 @@ def write_glodon_bridge(model: Dict[str, Any], qall: Dict[str, Any], out_dir: st
     })
     manifest = {
         "tool": "cad-building-modeler/glodon-bridge",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "project": model.get("meta", {}).get("project", ""),
         "storeys": model.get("storeys", []),
         "counts": {
@@ -279,12 +279,16 @@ def write_glodon_bridge(model: Dict[str, Any], qall: Dict[str, Any], out_dir: st
             "rebar_schedule_csv": str(out / "rebar_schedule.csv"),
             "model_elements_csv": str(out / "model_elements.csv"),
             "excel_workbook": str(out / "glodon_workbook.xlsx") if xlsx_ok else None,
+            "revit_ifc": "revit_handoff/revit_import.ifc",
+            "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
+            "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
         },
         "glodon_import_paths": {
             "gtj_from_cad": "GTJ 左上角「添加图纸」导入 glodon_cad_import.dxf → 定位/对齐 → 识别轴网/柱/梁/板/墙/门窗/基础",
-            "gtj_from_revit_ifc": "building_model.ifc → Revit/BIMMAKE 打开 → 广联达BIM算量插件导出 GFC(gfc2) → GTJ「导入GFC」",
+            "gtj_from_revit_ifc": "revit_handoff/revit_import.ifc → Revit 文件→打开→IFC → 另存 .rvt → 广联达BIM算量插件导出 GFC → GTJ 左上角 T→导入→导入 GFC",
             "gqi_from_cad": "GQI 添加图纸 glodon_cad_import.dxf → 分专业识别/绘制给排水、电气、暖通、消防",
             "gqi_from_gtj": "GTJ 左上角 T → 导出 gshmd → GQI「导入土建模型」选择 .gshmd",
+            "gqi_from_revit": "Revit 安装 Revit to GFC for GQI → 导出安装计量文件(.gfc) → GQI 导入Revit三维实体 / 导入GFC",
             "not_supported": ["插件不直接写 .GTJ/.GQI/.gfc2/.gshmd 二进制工程文件（闭源格式，且本机未安装广联达无法验证）"],
         },
         "native_binary_written": False,
@@ -310,7 +314,7 @@ def _has_ifcopenshell() -> bool:
 def _guide_text(model: Dict[str, Any], manifest: Dict[str, Any]) -> str:
     counts = manifest["counts"]
     lines = [
-        "# 广联达 GTJ / GQI 导入指南（cad-building-modeler v2.0.0）",
+        "# 广联达 GTJ / GQI 导入指南（cad-building-modeler v2.1.0）",
         "",
         "> 重要：本插件不直接生成 `.GTJ`、`.GQI`、`.gfc2`、`.gshmd` 原生二进制工程；这些是广联达闭源格式。",
         "> 本包提供 **广联达可直接添加的 DXF 图纸**、**构件/钢筋/安装明细表（CSV+Excel）**、**IFC4 完整模型**。",
@@ -339,18 +343,22 @@ def _guide_text(model: Dict[str, Any], manifest: Dict[str, Any]) -> str:
         "4. 对照 `glodon_workbook.xlsx` 的「GQI安装构件」表核对系统/回路、规格、长度；不一致处以图纸与表格为准人工修正。",
         "5. 若有土建模型：先在 GTJ 左上角 T → 导出 gshmd，再在 GQI 的 BIM 模型/GTJ 模型管理 → 导入土建模型 → 选择 `.gshmd`；GQI 可用于套管/剔槽/碰撞避让。",
         "",
-        "## 路径 B（完整三维模型 → GTJ）：IFC → Revit/BIMMAKE → GFC → GTJ",
+        "## 路径 B（完整三维模型 → GTJ）：IFC → Revit → GFC → GTJ",
         "",
-        "GTJ 不能直接导入 IFC；官方支持的是 Revit 通过广联达 BIM 算量插件导出 GFC（`.gfc2`）后，GTJ 左上角 T → 导入 → 导入 GFC。",
-        "1. 用 Revit（或 BIMMAKE，支持导入 IFC）打开 `building_model.ifc`。",
-        "2. 检查构件类别是否被识别为柱/梁/板/墙/基础/门窗/管道/风管（IFC 已写入 ObjectType=中文构件类型，Pset_Glodon 中有广联达类别）。",
-        "3. 在 Revit 的「广联达BIM算量」插件中做工程设置，导出 GFC（`.gfc2` / `.gsm`）。",
-        "4. GTJ 新建工程（同地区规则）→ 左上角 T → 导入 → 导入 GFC → 选择导出的 `.gfc2`。",
+        "GTJ 不能直接导入 IFC；官方支持的是 Revit 通过广联达 BIM 算量插件导出 GFC 后，GTJ 左上角 T → 导入 → 导入 GFC。",
+        "1. Revit：`文件 → 打开 → IFC 选项` 检查类映射（IfcColumn→结构柱、IfcBeam→结构框架、IfcSlab→楼板、IfcWall→墙、IfcPipeSegment→管道、IfcDuctSegment→风管、IfcCableCarrierSegment→电缆桥架/电线管），再 `文件 → 打开 → IFC` 打开 `revit_handoff/revit_import.ifc`；**不要用「插入→链接 IFC」**。",
+        "2. 导入后另存为 `.rvt`；检查楼层（一层 0.000、二层 3.600）与类型名（`框架柱 KZ1`、`框架梁 KL1`、`屋面框架梁 WKL1`、`基础梁 JCL1`、`现浇板 LB1`、`剪力墙 Q1`、`砌体墙 MQ1` 等）。",
+        "3. 在 Revit 的「广联达BIM算量」选项卡登录→工程设置→楼层转化→构件转化→构件楼层归属→导出全部图元→导出 GFC（`.gfc` / `.gfc2`）；`revit_handoff/revit_type_mapping.csv` 可逐行核对构件类别。",
+        "4. GTJ 新建工程（同地区规则）→ 左上角 T → 导入 → 导入 GFC → 选择导出的 `.gfc`/`.gfc2`。",
         "5. 导入后逐层检查：柱/墙/梁/板截面、标高、材质、钢筋；GFC 导入后的算量规则与配筋仍以 GTJ 内置规则为准，需人工复核。",
         "",
         "## 路径 C（安装三维）：IFC → Revit → GFC → GQI",
         "",
-        "GQI 的「导入Revit三维实体」需要先安装 G+ 工作台的 Revit 插件（Revit to GFC for GQI），由 Revit 导出 GFC 后在 GQI 导入；或用路径 A 的 DXF 识别。",
+        "1. 在 G+工作台→软件管家搜索并安装 `Revit to GFC for GQI`，重启 Revit；",
+        "2. 在 Revit 的该插件选项卡点击导出安装计量文件（`.gfc`）；",
+        "3. 在 GQI 点击「导入Revit三维实体」/「导入GFC」选择 `.gfc`，匹配楼层；",
+        "4. 若插件版本不支持，使用路径 A 的 DXF 识别，或 GTJ 导出 `gshmd` 后 GQI「导入土建模型」。",
+        "详细逐步操作见 `revit_handoff/revit_glodon_import_guide.md`。",
         "",
         "## 楼层表",
         "",

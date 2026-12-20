@@ -1,9 +1,9 @@
 ---
 name: cad-building-modeler
-description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割）生成参数化三维建筑模型并导出算量成果：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/非框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋，以及给排水/消防/暖通/电气管道、风管、桥架、配管、设备。输出 IFC4 模型、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维示意 DXF、自然语言算量报告与预览图。用于“CAD→建筑模型→广联达算量/工程量核对”场景。
+description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割）生成参数化三维建筑模型并导出算量成果：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/非框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋，以及给排水/消防/暖通/电气管道、风管、桥架、配管、设备。输出 Revit 友好 IFC4 模型与 `revit_handoff/` 桥接包（Revit「文件→打开→IFC」→ 另存 .rvt → 广联达BIM算量 / Revit to GFC for GQI 导出 GFC → GTJ/GQI 导入）、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维示意 DXF、自然语言算量报告与预览图。用于“CAD→建筑模型→Revit→广联达算量/工程量核对”场景。
 ---
 
-# cad-building-modeler（v2.0.0）
+# cad-building-modeler（v2.1.0）
 
 > 配套技能：`cad-drawing-segmenter`（v1.3.0，同一插件仓库）先把整套 CAD 按图框/楼层/专业/图种切成单张图并建立系统图↔大样图↔平面图关联；本技能负责把分类后的图纸变成**可算量、可交换的参数化建筑模型**。
 
@@ -11,6 +11,7 @@ description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割
 
 - 用户要把建筑/结构/安装 CAD 图纸变成完整三维模型，并希望导入 **广联达 GTJ（土建计量）/ GQI（安装计量）**；
 - 用户要区分构件种类与结构类型（如框架柱 vs 构造柱，框架梁 vs 屋面框架梁/连梁/基础梁，剪力墙 vs 砌体墙，现浇板 vs 楼梯，独立基础 vs 承台/桩），并要工程量（混凝土/模板/钢筋/砌体/管道风管长度）；
+- 用户电脑上有 **Revit**，要求生成的模型能先导入 Revit，再导入广联达 GTJ/GQI；
 - 用户要做“图纸 → 构件参数 → 算量核对”，或要把 IFC 模型交给 Revit/BIMMAKE 后再走广联达官方 GFC 通道；
 - 用户提到 B 站 AI 算量平台/建模方式时：借鉴其“CAD 图纸分类 → 按专业分智能体识别 → 组装三维模型/校核 → 清单式输出”的流程，但**不冒充该平台**，也不伪造其未公开的文件格式。
 
@@ -21,10 +22,11 @@ description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割
 | 路径 | 文件 | 做法 | 适用 |
 |---|---|---|---|
 | **A. 直接添加图纸**（最快） | `glodon_cad_import.dxf` | GTJ/GQI 左上角「添加图纸」导入 DXF → 识别/绘制柱梁板墙门窗基础、管道风管桥架设备 | 无 Revit、只要 GTJ/GQI |
-| **B. 完整三维模型** | `building_model.ifc` | IFC → Revit/BIMMAKE 打开 → 广联达 BIM 算量插件导出 GFC(`.gfc2`) → GTJ「导入GFC」 | 要保留完整三维/钢筋模型 |
-| **C. 安装联动** | GTJ → `.gshmd` | GTJ 左上角 T → 导出 `gshmd` → GQI「导入土建模型」；GQI 安装构件也可用路径 A 的 `GQI-*` 图层识别 | 土建+安装联动 |
+| **B. Revit → GTJ（完整三维）** | `revit_handoff/revit_import.ifc` | Revit「文件 → 打开 → IFC」打开（不要用链接 IFC）→ 另存 `.rvt` → `广联达BIM算量` 选项卡：工程设置→楼层转化→构件转化→导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC | 有 Revit，要完整三维/土建/钢筋 |
+| **C. Revit → GQI（安装三维）** | `revit_handoff/revit_import.ifc` | Revit 安装 `Revit to GFC for GQI` → 导出安装计量文件 `.gfc` → GQI「导入Revit三维实体 / 导入GFC」 | 有 Revit，要安装三维 |
+| **D. 安装联动** | GTJ → `.gshmd` | GTJ 左上角 T → 导出 `gshmd` → GQI「导入土建模型」；也可用路径 A 的 `GQI-*` 图层 | 土建+安装联动 |
 
-> 已用 `ifcopenshell` 通过 IFC4 schema + EXPRESS 规则校验（0 错误），DXF 用 ezdxf 审计（0 错误）；**尚未在 Windows 广联达客户端实测**，导入后请按 `glodon/glodon_import_guide.md` 的核对清单人工复核。
+> v2.1.0 的 IFC 已针对 Revit 增强：中文 STEP 转义、`IfcXxxType` 类型名（如 `框架柱 KZ1`）、`IfcMaterial`、墙体 `IfcOpeningElement` 洞口、`IfcDistributionSystem` 机电系统、标准 MEP IFC 类；已用 `ifcopenshell` 通过 IFC4 schema + EXPRESS 规则校验（0 错误），DXF 用 ezdxf 审计（0 错误）；**尚未在 Windows Revit/广联达客户端实测**，导入后请按 `revit_handoff/revit_glodon_import_guide.md` 与 `glodon/glodon_import_guide.md` 的核对清单人工复核。
 
 ## 标准流程（对应 AI 算量平台建模方式）
 
@@ -34,8 +36,12 @@ description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割
    - 演示/标准标注语法：`cad_extract.py --segment-dir seg_out --out model_spec.json`；
    - 真实施工图：由 AI 按 `adapters/prompt/model-extraction-prompt.md` 阅读分割后的逐张图纸（图形 + 文字 + 系统图/平面图/大样图关系），输出同结构 `model.json`（坐标用米，详见 `references/model-schema.md`）。
 3. **规则校核**：`validate_model` 校验楼层 id、构件 id 唯一、`category` 属于内置结构类型表、洞口 `host_id` 存在；不可识别标注进入 `meta.extraction.unmatched`。
-4. **三维建模与算量**：`model_builder.py` 计算逐构件工程量（每个数都有 `formulas`），输出 IFC4、广联达分层 DXF、三维示意 DXF、桥接包、报告、预览图。
-5. **导入广联达**：按 `glodon/glodon_import_guide.md` 操作；算量差异逐项对账（GTJ/GQI 内置规则优先）。
+4. **三维建模与算量**：`model_builder.py` 计算逐构件工程量（每个数都有 `formulas`），输出 Revit 友好 IFC4、`revit_handoff/` 桥接包、广联达分层 DXF、三维示意 DXF、`glodon/` 桥接包、报告、预览图。
+5. **导入 Revit 与广联达**：
+   - Revit：`文件 → 打开 → IFC 选项` 检查类映射 → `文件 → 打开 → IFC` 打开 `revit_handoff/revit_import.ifc` → 另存为 `.rvt`；
+   - GTJ：`广联达BIM算量` 选项卡登录 → 工程设置 → 楼层转化 → 构件转化（对照 `revit_handoff/revit_type_mapping.csv`）→ 构件楼层归属 → 导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC；
+   - GQI：安装 `Revit to GFC for GQI` → 导出安装计量文件 `.gfc` → GQI「导入Revit三维实体 / 导入GFC」；或路径 A/D。
+   - 详见 `revit_handoff/revit_glodon_import_guide.md`；算量差异逐项对账（GTJ/GQI 内置规则优先）。
 
 ## 快速开始（演示：两层框架建筑，23 张图纸）
 
@@ -51,8 +57,11 @@ python3 skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/
 python3 skills/cad-building-modeler/scripts/cad_extract.py --segment-dir /tmp/building_seg_out --out /tmp/model_spec.json
 python3 skills/cad-building-modeler/scripts/model_builder.py --spec /tmp/model_spec.json --out /tmp/building_out
 
-# 3) 测试
-python3 tests/test_model_builder.py    # 7 项
+# 3) 单独重建 Revit 桥接包（通常 model_builder 已自动生成）
+python3 skills/cad-building-modeler/scripts/export_revit_bridge.py --model /tmp/building_out/model.json --out /tmp/building_out
+
+# 4) 测试
+python3 tests/test_model_builder.py    # 8 项
 python3 tests/test_segmenter.py        # 29 项（原能力回归）
 ```
 
@@ -64,7 +73,13 @@ python3 tests/test_segmenter.py        # 29 项（原能力回归）
 |---|---|
 | `model.json` | 规范化参数模型（storeys / grids / elements，含来源图号与置信度） |
 | `quantities.json` | 逐构件工程量、`formulas` 公式、按楼层/专业/结构类型汇总 |
-| `building_model.ifc` | IFC4：IfcColumn/Beam/Slab/Wall/Footing/Pile/Stair/Door/Window + IfcReinforcingBar + IfcDuctSegment/IfcPipeSegment/IfcCableCarrierSegment + `Pset_Glodon` + IfcElementQuantity |
+| `building_model.ifc` | IFC4（Revit 友好）：IfcColumn/Beam/Slab/Wall/Footing/Pile/Stair/Door/Window + IfcReinforcingBar + IfcPipeSegment/DuctSegment/CableCarrierSegment/Valve/Fan/ElectricDistributionBoard + IfcXxxType 类型定义 + IfcMaterial + IfcOpeningElement 洞口 + IfcDistributionSystem + `Pset_Glodon` + IfcElementQuantity |
+| `revit_handoff/revit_import.ifc` | 专供 Revit「文件→打开→IFC」的模型（与 `building_model.ifc` 相同） |
+| `revit_handoff/revit_type_mapping.csv` | 150 个构件的「Revit类型名（如 框架柱 KZ1）→ IFC 类 → Revit 建议类别 → GTJ/GQI 去向 → 规格/材质」逐条对照表 |
+| `revit_handoff/revit_ifc_class_map.csv` | IFC 类 → Revit 类别 → 广联达去向汇总 |
+| `revit_handoff/revit_glodon_import_guide.md` | Revit 打开 IFC、GTJ 导入 GFC、GQI 导入 GFC 的详细逐步指南与常见问题 |
+| `revit_handoff/revit_handoff.json` | 预检结果（IFC schema/EXPRESS 错误数、命名检查、`ready_for_revit`）、文件清单 |
+| `revit_handoff/revit_ifc_check.md` | 中文 IFC 预检报告（实体统计、类映射、警告） |
 | `glodon_cad_import.dxf` | 每层一张平面，`GTJ-轴网/柱边线/柱标注/梁边线/梁标注/板边线/板标注/墙边线/墙标注/基础/基础梁/门/窗/楼梯` 与 `GQI-给水/排水/消防/空调水/空调风/防排烟/强电/弱电/配管/设备/阀门` 图层 |
 | `model_3d.dxf` | 三维示意 DXF（按专业与钢筋分层，非广联达原生格式） |
 | `glodon/gtj_components.csv` | GTJ 构件表（楼层/构件类别/名称/截面/标高/配筋/体积/模板/钢筋量/来源图） |
@@ -103,7 +118,8 @@ python3 tests/test_segmenter.py        # 29 项（原能力回归）
 | `scripts/quantities.py` | 钢筋解析、逐构件工程量与公式 |
 | `scripts/cad_extract.py` | 从 `cad_segmenter` 输出目录按标准标注语法提取 `model.json` |
 | `scripts/model_builder.py` | 主入口：校验→算量→IFC/DXF/桥接包/报告/预览 |
-| `scripts/export_ifc.py` | 自研 IFC4 STEP 写出器（无 ifcopenshell 运行时依赖） |
+| `scripts/export_ifc.py` | 自研 Revit 友好 IFC4 STEP 写出器（无 ifcopenshell 运行时依赖；中文转义/类型/材料/洞口/机电系统） |
+| `scripts/export_revit_bridge.py` | 生成 `revit_handoff/`（Revit 打开用 IFC、逐构件映射表、逐步指南、IFC 预检报告与 JSON） |
 | `scripts/export_dxf.py` | 广联达分层二维 DXF、三维示意 DXF、预览 PNG |
 | `scripts/export_glodon.py` | GTJ/GQI CSV、Excel、桥接 JSON、导入指南 |
 | `scripts/make_demo_building_dxf.py` | 23 张两层建筑演示图纸生成器（含标准标注语法） |
@@ -116,5 +132,5 @@ python3 tests/test_segmenter.py        # 29 项（原能力回归）
 1. **自动提取语法**：`cad_extract.py` 识别的是 `make_demo_building_dxf.py` 同款标准标注（如 `KZ1 500×500 4C25 C8@100/200(2) @A1`）；真实设计院图纸命名千差万别，应使用 AI 提取提示词产出 `model_spec.json`，或扩展 `cad_extract.py` 的规则，不要假设自动提取万能。
 2. **模型精度**：参数化直棱柱/圆柱模型，不处理异形梁板、斜屋面、曲面、复杂节点；墙体洞口仅扣宿主门洞窗洞；板/梁重叠未做自动扣减（与 GTJ 的扣减规则不同，差异需在 GTJ 中复核）。
 3. **配筋**：是估算/核对口径，不做钢筋翻样、搭接分区、弯起筋、拉筋、措施筋；IFC 物理钢筋只展示柱/梁主要纵筋，完整钢筋信息在 `rebar_schedule.csv` 与 `Pset_Glodon/RebarSummary`。
-4. **广联达**：没有 Windows 客户端实测，不承诺“导入即 100% 正确”；DXF 导入后仍需识别/核对，IFC 走 GFC 的保真度取决于 Revit/BIMMAKE 与广联达插件版本。`.GTJ/.GQI/.gfc2/.gshmd` 不会生成。
+4. **Revit 与广联达**：没有 Windows Revit/GTJ/GQI 客户端实测，不承诺“导入即 100% 正确”；Revit 插件 `广联达BIM算量`、`Revit to GFC for GQI` 的可用性与版本相关（公开帮助常见支持 Revit 2015–2023），请先在 G+工作台→软件管家确认；IFC 走 GFC 的保真度取决于 Revit/样板/广联达插件版本。`.GTJ/.GQI/.gfc2/.gshmd` 不会生成。
 5. **参考来源**：B 站 `BV1FJs46rEHd`（Rudy的数字分身「AI 自动算量建模完整演示」）及同账号的 `BV1wdkSzTEJK`、`BV1s4mfz1Ek5` 展示的是其 AI 算量平台的流程（CAD 分类、多专业并行识别、自建三维模型、导出清单）；本技能只借鉴流程，不复刻其软件，也不声称与其有合作。广联达格式与导入方式来自公开帮助/服务新干线与 `gfc.glodon.com` 公开 GFC 标准说明。

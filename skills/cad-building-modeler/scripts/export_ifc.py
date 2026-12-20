@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_ifc.py — 将参数化模型导出为 IFC4（建筑/结构/钢筋/机电 + 工程量属性），v2.0.0
+export_ifc.py — 将参数化模型导出为 Revit 友好的 IFC4（v2.1.0）
 
-说明：
-  - IFC 是通用中间模型：可被 Revit / BIMMAKE / BIMvision / BlenderBIM 等打开；
-  - 广联达 GTJ/GQI 不直接导入 IFC，需用官方路径：
-        本项目 IFC → Revit/BIMMAKE 打开并另存/导出 GFC(gfc2) → GTJ 导入 GFC
-    或者直接使用本插件输出的广联达分层 DXF 在 GTJ/GQI 中识别建模。
-  - 每个构件写入 Pset_Glodon（广联达构件类别、来源图纸）与 IfcElementQuantity（体积/模板/钢筋重量等）。
+目标链路：
+  本插件模型 → building_model.ifc → Revit「文件→打开→IFC」转成可编辑原生模型
+  → 广联达BIM算量 Revit 插件导出 GFC → GTJ「导入 GFC」
+  → Revit to GFC for GQI 导出 GFC → GQI「导入Revit三维实体 / 导入GFC」
+
+v2.1.0 针对 Revit / 广联达兼容性做的增强：
+  - 中文 STEP 字符串按 ISO-10303-21 用 \\X2\\...\\X0\\ 转义，Revit 可正确显示中文；
+  - 每个构件增加 IfcXxxType 与 IfcRelDefinesByType，类型名 = \"广联达类别 + 图面编号\"
+    （如 \"框架柱 KZ1\"、\"框架梁 KL1\"、\"给水管道 JL-1\"），便于广联达构件转化识别；
+  - 机电使用标准 IFC4 类：IfcPipeSegment / IfcDuctSegment / IfcCableCarrierSegment /
+    IfcValve / IfcFan / IfcElectricDistributionBoard，并增加 IfcDistributionSystem 系统分组；
+  - 混凝土/砌体/钢材写入 IfcMaterial + IfcRelAssociatesMaterial；
+  - 门窗与宿主墙写入 IfcRelVoidsElement + IfcOpeningElement，Revit 打开后墙体真实开洞；
+  - 修正梁/墙/门窗/板的竖向定位，使 Revit 中几何与楼层标高一致；
+  - Body 使用 IfcGeometricRepresentationSubContext；保留 Pset_Glodon 与工程量属性集。
 """
 from __future__ import annotations
 
@@ -21,6 +30,7 @@ from quantities import compute_quantities, parse_main_bars
 
 IFC_NS = uuid.UUID("7d2f3c1e-5b7a-4c11-9e3a-2f6c8a1b4d5e")
 IFC_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
+EXPORT_VERSION = "2.1.0"
 
 
 def ifc_guid(key: str) -> str:
@@ -34,12 +44,42 @@ def ifc_guid(key: str) -> str:
 
 
 def _s(v: Any) -> str:
-    """IFC STEP 字符串转义。"""
+    """IFC STEP 字符串转义（ISO-10303-21）：ASCII 原样，非 ASCII 用 \\X2\\...\\X0\\。"""
     if v is None:
         return "$"
-    s = str(v).replace("\\", "\\\\").replace("'", "''")
-    s = s.replace("\r", "\\X\\0D").replace("\n", "\\X\\0A")
-    return "'" + s + "'"
+    s = str(v)
+    out: List[str] = []
+    buf: List[int] = []
+
+    def flush() -> None:
+        if buf:
+            out.append("\\X2\\" + "".join(f"{x:04X}" for x in buf) + "\\X0\\")
+            buf.clear()
+
+    for ch in s:
+        o = ord(ch)
+        if ch == "'":
+            flush()
+            out.append("''")
+        elif ch == "\\":
+            flush()
+            out.append("\\\\")
+        elif ch == "\r":
+            flush()
+            out.append("\\X\\0D")
+        elif ch == "\n":
+            flush()
+            out.append("\\X\\0A")
+        elif 32 <= o <= 126:
+            flush()
+            out.append(ch)
+        elif o <= 0xFFFF:
+            buf.append(o)
+        else:
+            o -= 0x10000
+            buf.extend((0xD800 + (o >> 10), 0xDC00 + (o & 0x3FF)))
+    flush()
+    return "'" + "".join(out) + "'"
 
 
 def _num(v: float) -> str:
@@ -77,8 +117,18 @@ def _unit_vec(dx: float, dy: float, dz: float) -> Tuple[float, float, float]:
     return (dx / L, dy / L, dz / L)
 
 
-def _cross(a, b):
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+def _dot(a, b) -> float:
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _stable_refdir(axis: Tuple[float, float, float]) -> Tuple[float, float, float]:
+    """给 3D 轴一个不与轴平行的参考方向，优先保持“上方向”。"""
+    if abs(axis[2]) < 0.9:
+        return (0.0, 0.0, 1.0)
+    # 立管/竖井：绕开 Z，取水平参考方向
+    ref = (1.0, 0.0, 0.0)
+    d = _dot(ref, axis)
+    return _unit_vec(ref[0] - axis[0] * d, ref[1] - axis[1] * d, ref[2] - axis[2] * d)
 
 
 def _add_placement(w: _Writer, origin: Tuple[float, float, float],
@@ -98,7 +148,7 @@ def _add_rect_solid(w: _Writer, ctx: int, origin: Tuple[float, float, float],
                     axis: Tuple[float, float, float], refdir: Tuple[float, float, float],
                     xdim: float, ydim: float, depth: float,
                     parent: Optional[int] = None) -> Tuple[int, int]:
-    """沿 local Z 拉伸矩形，返回 (placement_id, representation_id)。"""
+    """沿 local Z 拉伸矩形，返回 (placement_id, product_definition_shape_id)。"""
     place, _ = _add_placement(w, origin, axis, refdir, parent)
     loc2 = w.add("IFCCARTESIANPOINT", "(0.,0.)")
     pos2 = w.add("IFCAXIS2PLACEMENT2D", f"{_ref(loc2)},$")
@@ -125,7 +175,7 @@ def _add_circle_solid(w: _Writer, ctx: int, origin, axis, refdir, radius: float,
 
 def _add_swept_disk(w: _Writer, ctx: int, points: List[Tuple[float, float, float]], radius: float,
                     parent_place: Optional[int] = None) -> Tuple[int, int]:
-    """用 IfcSweptDiskSolid 表示钢筋/管道；points 为世界坐标，构件放置为全局原点。"""
+    """用 IfcSweptDiskSolid 表示钢筋/管道/配管；points 为世界坐标。"""
     place, _ = _add_placement(w, (0.0, 0.0, 0.0), parent=parent_place)
     pids = [w.add("IFCCARTESIANPOINT", _pt(p)) for p in points]
     poly = w.add("IFCPOLYLINE", "(" + ",".join(_ref(p) for p in pids) + ")")
@@ -136,7 +186,16 @@ def _add_swept_disk(w: _Writer, ctx: int, points: List[Tuple[float, float, float
 
 
 def _rect_geometry(e: Dict[str, Any]) -> Dict[str, Any]:
-    """为 IFC 计算 (origin, axis, refdir, xdim, ydim, depth, shape)。"""
+    """为 IFC 计算 (origin, axis, refdir, xdim, ydim, depth, shape)。
+
+    模型标高约定（v2.1.0 起与 cad_extract 对齐）：
+      - 柱/基础/设备: z 为底面，向上拉伸 height；
+      - 梁: z1 为梁顶，向下占 height；
+      - 板: z 为板顶，向下占 thickness；
+      - 墙: bottom_z 为墙底，向上占 height；
+      - 门窗: z 为洞口底，向上占 height；
+      - 风管/桥架: z1/z2 为中心线，截面围绕中心线。
+    """
     g = e["geometry"]
     k = e["kind"]
     up = (0.0, 0.0, 1.0)
@@ -151,15 +210,25 @@ def _rect_geometry(e: Dict[str, Any]) -> Dict[str, Any]:
         L = segment_length_2d(g)
         dx, dy = g["x2"] - g["x1"], g["y2"] - g["y1"]
         ax = _unit_vec(dx, dy, 0.0)
-        return dict(origin=(g["x1"], g["y1"], g.get("z1", 0.0)), axis=ax, refdir=up,
-                    xdim=g["height"], ydim=g["width"], depth=L, shape="rect")
+        h = g["height"]
+        # z1 为梁顶：截面中心放在 z1 - h/2，使梁占 [z1-h, z1]
+        return dict(origin=(g["x1"], g["y1"], g.get("z1", 0.0) - h / 2.0), axis=ax, refdir=up,
+                    xdim=h, ydim=g["width"], depth=L, shape="rect")
     if k == "wall":
         L = segment_length_2d(g)
         dx, dy = g["x2"] - g["x1"], g["y2"] - g["y1"]
         ax = _unit_vec(dx, dy, 0.0)
-        return dict(origin=(g["x1"], g["y1"], g.get("bottom_z", 0.0)), axis=ax, refdir=up,
-                    xdim=g.get("height", 3.6), ydim=g.get("thickness", 0.2), depth=L, shape="rect")
-    if k in {"slab", "stair"}:
+        h = g.get("height", 3.6)
+        # 截面中心放在 bottom_z + h/2，使墙占 [bottom_z, bottom_z+h]
+        return dict(origin=(g["x1"], g["y1"], g.get("bottom_z", 0.0) + h / 2.0), axis=ax, refdir=up,
+                    xdim=h, ydim=g.get("thickness", 0.2), depth=L, shape="rect")
+    if k == "slab":
+        t = g["thickness"]
+        # z 为板顶：从 z-t 拉伸到 z
+        return dict(origin=(g["x"] + g["width"] / 2.0, g["y"] + g["depth"] / 2.0, g.get("z", 0.0) - t),
+                    axis=up, refdir=(1.0, 0.0, 0.0), xdim=g["width"], ydim=g["depth"],
+                    depth=t, shape="rect")
+    if k == "stair":
         return dict(origin=(g["x"] + g["width"] / 2.0, g["y"] + g["depth"] / 2.0, g.get("z", 0.0)),
                     axis=up, refdir=(1.0, 0.0, 0.0), xdim=g["width"], ydim=g["depth"],
                     depth=g["thickness"], shape="rect")
@@ -167,32 +236,50 @@ def _rect_geometry(e: Dict[str, Any]) -> Dict[str, Any]:
         ang = math.radians(g.get("angle_deg", 0.0))
         ax = _unit_vec(math.cos(ang), math.sin(ang), 0.0)
         w = g["width"]
-        origin = (g["x"] - w / 2.0 * ax[0], g["y"] - w / 2.0 * ax[1], g.get("z", 0.0))
+        h = g["height"]
+        origin = (g["x"] - w / 2.0 * ax[0], g["y"] - w / 2.0 * ax[1], g.get("z", 0.0) + h / 2.0)
         return dict(origin=origin, axis=ax, refdir=up,
-                    xdim=g["height"], ydim=g.get("thickness", 0.04), depth=w, shape="rect")
-    if k == "duct":
+                    xdim=h, ydim=g.get("thickness", 0.04), depth=w, shape="rect")
+    if k in {"duct", "cable_tray"}:
         L = segment_length_3d(g)
         dx, dy, dz = g["x2"] - g["x1"], g["y2"] - g["y1"], g.get("z2", g.get("z1", 0.0)) - g.get("z1", 0.0)
         ax = _unit_vec(dx, dy, dz)
-        return dict(origin=(g["x1"], g["y1"], g.get("z1", 0.0)), axis=ax, refdir=up,
-                    xdim=g.get("height_mm", 400.0) / 1000.0, ydim=g.get("width_mm", 800.0) / 1000.0,
-                    depth=L, shape="rect")
-    if k == "cable_tray":
-        L = segment_length_3d(g)
-        dx, dy, dz = g["x2"] - g["x1"], g["y2"] - g["y1"], g.get("z2", g.get("z1", 0.0)) - g.get("z1", 0.0)
-        ax = _unit_vec(dx, dy, dz)
-        return dict(origin=(g["x1"], g["y1"], g.get("z1", 0.0)), axis=ax, refdir=up,
-                    xdim=g.get("height_mm", 100.0) / 1000.0, ydim=g.get("width_mm", 300.0) / 1000.0,
-                    depth=L, shape="rect")
+        if k == "duct":
+            w, h = g.get("width_mm", 800.0) / 1000.0, g.get("height_mm", 400.0) / 1000.0
+        else:
+            w, h = g.get("width_mm", 300.0) / 1000.0, g.get("height_mm", 100.0) / 1000.0
+        return dict(origin=(g["x1"], g["y1"], g.get("z1", 0.0)), axis=ax, refdir=_stable_refdir(ax),
+                    xdim=h, ydim=w, depth=L, shape="rect")
     return {}
+
+
+def _equipment_entity(e: Dict[str, Any]) -> str:
+    cat = e.get("category", "")
+    if cat in {"配电箱", "弱电箱", "消防电箱"}:
+        return "IFCELECTRICDISTRIBUTIONBOARD"
+    if "风机" in cat:
+        return "IFCFAN"
+    return "IFCBUILDINGELEMENTPROXY"
 
 
 _ENTITY_TYPE = {
     "footing": "IFCFOOTING", "pile_cap": "IFCFOOTING", "pile": "IFCPILE",
     "column": "IFCCOLUMN", "beam": "IFCBEAM", "slab": "IFCSLAB", "wall": "IFCWALL",
     "stair": "IFCSTAIR", "door": "IFCDOOR", "window": "IFCWINDOW",
-    "duct": "IFCDUCTSEGMENT", "cable_tray": "IFCCABLECARRIERSEGMENT",
-    "equipment": "IFCBUILDINGELEMENTPROXY", "valve": "IFCBUILDINGELEMENTPROXY",
+    "pipe": "IFCPIPESEGMENT", "duct": "IFCDUCTSEGMENT",
+    "cable_tray": "IFCCABLECARRIERSEGMENT", "conduit": "IFCCABLECARRIERSEGMENT",
+    "valve": "IFCVALVE",
+}
+
+_TYPE_ENTITY = {
+    "IFCFOOTING": "IFCFOOTINGTYPE", "IFCPILE": "IFCPILETYPE", "IFCCOLUMN": "IFCCOLUMNTYPE",
+    "IFCBEAM": "IFCBEAMTYPE", "IFCSLAB": "IFCSLABTYPE", "IFCWALL": "IFCWALLTYPE",
+    "IFCSTAIR": "IFCSTAIRTYPE", "IFCDOOR": "IFCDOORTYPE", "IFCWINDOW": "IFCWINDOWTYPE",
+    "IFCPIPESEGMENT": "IFCPIPESEGMENTTYPE", "IFCDUCTSEGMENT": "IFCDUCTSEGMENTTYPE",
+    "IFCCABLECARRIERSEGMENT": "IFCCABLECARRIERSEGMENTTYPE",
+    "IFCVALVE": "IFCVALVETYPE", "IFCFAN": "IFCFANTYPE",
+    "IFCELECTRICDISTRIBUTIONBOARD": "IFCELECTRICDISTRIBUTIONBOARDTYPE",
+    "IFCBUILDINGELEMENTPROXY": "IFCBUILDINGELEMENTPROXYTYPE",
 }
 
 
@@ -218,12 +305,83 @@ def _predefined(e: Dict[str, Any]) -> str:
         return ".DOOR."
     if k == "window":
         return ".WINDOW."
+    if k == "pipe":
+        return ".RIGIDSEGMENT."
     if k == "duct":
         return ".RIGIDSEGMENT."
     if k == "cable_tray":
         return ".CABLETRAYSEGMENT."
-    if k == "equipment":
+    if k == "conduit":
+        return ".CONDUITSEGMENT."
+    if k == "valve":
+        nm = str(e.get("name", ""))
+        if "止回" in nm or "HC" in nm.upper():
+            return ".CHECK."
+        if "闸阀" in nm or "ZJ" in nm.upper() or "蝶阀" in nm:
+            return ".ISOLATING."
         return ".NOTDEFINED."
+    if k == "equipment":
+        cat = e.get("category", "")
+        if cat in {"配电箱", "弱电箱", "消防电箱"}:
+            return ".DISTRIBUTIONBOARD."
+        if "风机" in cat:
+            return ".TUBEAXIAL."
+        return ".NOTDEFINED."
+    return ".NOTDEFINED."
+
+
+def _entity_type(e: Dict[str, Any]) -> str:
+    if e["kind"] == "equipment":
+        return _equipment_entity(e)
+    return _ENTITY_TYPE.get(e["kind"], "IFCBUILDINGELEMENTPROXY")
+
+
+def _revit_type_name(e: Dict[str, Any]) -> str:
+    """Revit 类型名：广联达类别 + 图面编号，例如 \"框架柱 KZ1\"、\"给水管道 JL-1\"。"""
+    cat = e.get("category", "")
+    name = e.get("name") or e.get("id", "")
+    name = str(name).strip()
+    if not name:
+        return cat
+    if name.startswith(cat):
+        return name
+    return f"{cat} {name}"
+
+
+def _material_name(e: Dict[str, Any]) -> str:
+    m = str(e.get("material", "") or "").lower()
+    grade = str(e.get("concrete_grade", "") or "").strip()
+    if "masonry" in m:
+        return "砌体"
+    if "reinforced" in m or "concrete" in m:
+        return f"{grade} 混凝土".strip() if grade else "混凝土"
+    if "galvanized" in m:
+        return "镀锌钢板"
+    if "steel" in m:
+        return "钢"
+    if "plastic" in m or "upvc" in m or "pvc" in m:
+        return "塑料（UPVC）"
+    return m or "未指定材料"
+
+
+def _system_predefined(system: str) -> str:
+    s = str(system or "")
+    if "给水" in s:
+        return ".DOMESTICCOLDWATER."
+    if "排水" in s:
+        return ".DRAINAGE."
+    if "消防" in s or "火灾" in s:
+        return ".FIREPROTECTION."
+    if "空调水" in s:
+        return ".CHILLEDWATER."
+    if "防排烟" in s:
+        return ".EXHAUST."
+    if "空调风" in s or "通风" in s:
+        return ".VENTILATION."
+    if "弱电" in s:
+        return ".COMMUNICATION."
+    if "强电" in s:
+        return ".ELECTRICAL."
     return ".NOTDEFINED."
 
 
@@ -264,7 +422,7 @@ def _add_quantities(w: _Writer, owner: int, element_id: int, q: Dict[str, Any]) 
     return rel
 
 
-def _rebar_entities(w: _Writer, owner: int, ctx: int, e: Dict[str, Any], storey_rel_list: List[int]) -> List[int]:
+def _rebar_entities(w: _Writer, owner: int, ctx: int, e: Dict[str, Any]) -> List[int]:
     """为柱、梁生成主要纵筋的 IfcReinforcingBar 实体（直观显示，不代替钢筋翻样）。"""
     k = e["kind"]
     g = e["geometry"]
@@ -274,14 +432,12 @@ def _rebar_entities(w: _Writer, owner: int, ctx: int, e: Dict[str, Any], storey_
         groups = parse_main_bars(rb.get("main"))
         if not groups:
             return []
-        # 仅取第一组纵筋用于三维展示，数量多时按周边均匀布点（最多 12 根）
         grp = groups[0]
         d = grp["diameter_mm"] / 1000.0
         b, h, H = g["width"], g["depth"], g["height"]
         cover = 0.04
         cnt = min(grp["count"], 12)
         pts = []
-        # 沿矩形截面周边均匀布点
         per = 2 * (max(b - 2 * cover, 0.05) + max(h - 2 * cover, 0.05))
         cx, cy = g["x"], g["y"]
         x0, y0 = cx - b / 2 + cover, cy - h / 2 + cover
@@ -305,7 +461,8 @@ def _rebar_entities(w: _Writer, owner: int, ctx: int, e: Dict[str, Any], storey_
         nx, ny = -uy, ux
         b, h = g["width"], g["height"]
         cover = 0.04
-        for key, zfrac in (("top", 1.0 - 0.0), ("bottom", 0.0)):
+        top_z = g.get("z1", 0.0)  # z1 为梁顶
+        for key, z in (("top", top_z - cover), ("bottom", top_z - h + cover)):
             groups = parse_main_bars(rb.get(key))
             if not groups:
                 continue
@@ -314,10 +471,6 @@ def _rebar_entities(w: _Writer, owner: int, ctx: int, e: Dict[str, Any], storey_
             cnt = min(grp["count"], 6)
             for i in range(cnt):
                 off = (i - (cnt - 1) / 2.0) * (b - 2 * cover) / max(cnt, 1) if cnt > 1 else 0.0
-                if key == "top":
-                    z = g.get("z1", 0.0) + h - cover
-                else:
-                    z = g.get("z1", 0.0) + cover
                 p1 = (g["x1"] + nx * off + ux * cover, g["y1"] + ny * off + uy * cover, z)
                 p2 = (g["x2"] + nx * off - ux * cover, g["y2"] + ny * off - uy * cover, z)
                 bars.append((f"{e['id']}-{key.upper()}-{i+1}", [p1, p2], d, max(math.dist(p1, p2), 0.01)))
@@ -332,8 +485,43 @@ def _rebar_entities(w: _Writer, owner: int, ctx: int, e: Dict[str, Any], storey_
     return out
 
 
+def _add_type(w: _Writer, owner: int, ent_type: str, type_name: str, pre: str, tag: str) -> int:
+    """创建 IfcXxxType；返回 id。"""
+    type_ent = _TYPE_ENTITY.get(ent_type, "IFCBUILDINGELEMENTPROXYTYPE")
+    gid = _s(ifc_guid(f"type-{ent_type}-{type_name}"))
+    desc = _s(f"Glodon/Revit 类型名：{type_name}")
+    if type_ent in {"IFCDOORTYPE", "IFCWINDOWTYPE"}:
+        return w.add(type_ent,
+                     f"{gid},{_ref(owner)},{_s(type_name)},{desc},$,$,$,{_s(tag)},$,{pre},$,$,$")
+    return w.add(type_ent,
+                 f"{gid},{_ref(owner)},{_s(type_name)},{desc},$,$,$,{_s(tag)},$,{pre}")
+
+
+def _add_wall_opening(w: _Writer, owner: int, ctx: int, door: Dict[str, Any], wall: Dict[str, Any],
+                      wall_ref: int) -> int:
+    """在宿主墙上开洞：IfcOpeningElement + IfcRelVoidsElement。返回 opening id（失败返回 0）。"""
+    gd, gw = door["geometry"], wall["geometry"]
+    ang = math.radians(gd.get("angle_deg", 0.0))
+    n = (-math.sin(ang), math.cos(ang), 0.0)
+    thickness = float(gw.get("thickness", 0.2))
+    depth = thickness + 0.4  # 两边各留 0.2m，保证切穿
+    wdt = float(gd["width"])
+    hgt = float(gd["height"])
+    z0 = float(gd.get("z", 0.0))
+    # 以洞口中心为原点，沿墙法线 n 拉伸；局部 X=上，局部 Y=沿墙
+    origin = (gd["x"] - n[0] * depth / 2.0, gd["y"] - n[1] * depth / 2.0, z0 + hgt / 2.0)
+    place, pds = _add_rect_solid(w, ctx, origin, n, (0.0, 0.0, 1.0), hgt, wdt, depth)
+    op_name = f"{door.get('name', door['id'])} 洞口"
+    op = w.add("IFCOPENINGELEMENT",
+               f"{_s(ifc_guid('opening-' + door['id']))},{_ref(owner)},{_s(op_name)},$,{_s('Opening')},"
+               f"{_ref(place)},{_ref(pds)},{_s(op_name)},.OPENING.")
+    w.add("IFCRELVOIDSELEMENT",
+          f"{_s(ifc_guid('void-' + door['id']))},{_ref(owner)},$,$,{_ref(wall_ref)},{_ref(op)}")
+    return op
+
+
 def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = None) -> str:
-    """返回 IFC4 STEP 文本。"""
+    """返回 Revit 友好的 IFC4 STEP 文本。"""
     qall = quantities or compute_quantities(model)
     settings = model["settings"]
     now = "2026-12-21T00:00:00"
@@ -341,7 +529,7 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
     person = w.add("IFCPERSON", "$,qxqafs,$,$,$,$,$,$")
     org = w.add("IFCORGANIZATION", "$,cad-building-modeler,$,$,$")
     po = w.add("IFCPERSONANDORGANIZATION", f"{_ref(person)},{_ref(org)},$")
-    app = w.add("IFCAPPLICATION", f"{_ref(org)},'2.0.0',$,'CAD Building Modeler')")
+    app = w.add("IFCAPPLICATION", f"{_ref(org)},'{EXPORT_VERSION}',$,'CAD Building Modeler')")
     owner = w.add("IFCOWNERHISTORY", f"{_ref(po)},{_ref(app)},$,.ADDED.,$,$,$,1766275200")
 
     # 单位
@@ -351,25 +539,29 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
     mu = w.add("IFCSIUNIT", "$,.MASSUNIT.,$,.KILOGRAM.")
     pa = w.add("IFCSIUNIT", "$,.PLANEANGLEUNIT.,$,.RADIAN.")
     units = w.add("IFCUNITASSIGNMENT", f"({_ref(lu)},{_ref(au)},{_ref(vu)},{_ref(mu)},{_ref(pa)})")
-    # 上下文
+    # 几何上下文 + Body 子上下文
     world = w.add("IFCAXIS2PLACEMENT3D", "$,$,$")
     ctx = w.add("IFCGEOMETRICREPRESENTATIONCONTEXT", f"$,'Model',3,$,{_ref(world)},$")
+    body_ctx = w.add("IFCGEOMETRICREPRESENTATIONSUBCONTEXT",
+                     f"'Body','Model',3,$,{_ref(world)},$,{_ref(ctx)},$,.MODEL_VIEW.,$")
 
-    proj = w.add("IFCPROJECT", f"{_s(ifc_guid('project'))},{_ref(owner)},{_s(model.get('meta', {}).get('project', '建筑算量模型'))},"
-                 f"{_s('cad-building-modeler v2.0.0；' + str(settings.get('quota_basis', '')))},$,{_s(model.get('meta', {}).get('project', ''))},"
+    proj_name = model.get("meta", {}).get("project", "建筑算量模型") or "建筑算量模型"
+    proj = w.add("IFCPROJECT", f"{_s(ifc_guid('project'))},{_ref(owner)},{_s(proj_name)},"
+                 f"{_s('cad-building-modeler v' + EXPORT_VERSION + '；' + str(settings.get('quota_basis', '')))},$,{_s(proj_name)},"
                  f"$,({_ref(ctx)}),{_ref(units)})")
     # 场地/建筑/楼层
     site_pl, _ = _add_placement(w, (0.0, 0.0, 0.0))
     site = w.add("IFCSITE", f"{_s(ifc_guid('site'))},{_ref(owner)},'Site',$,$,{_ref(site_pl)},$,"
                  f"$,'ELEMENT',$, $,$,$,$")
     bldg_pl, _ = _add_placement(w, (0.0, 0.0, 0.0))
-    building = w.add("IFCBUILDING", f"{_s(ifc_guid('building'))},{_ref(owner)},{_s(model.get('meta', {}).get('project', '建筑'))},"
-                     f"{_s('cad-building-modeler 自动生成')},$,{_ref(bldg_pl)},$,$,'ELEMENT',0.,0.,$")
+    building = w.add("IFCBUILDING", f"{_s(ifc_guid('building'))},{_ref(owner)},{_s(proj_name)},"
+                     f"{_s('cad-building-modeler 自动生成；Revit/广联达桥接')},$,{_ref(bldg_pl)},$,$,'ELEMENT',0.,0.,$")
     w.add("IFCRELAGGREGATES", f"{_s(ifc_guid('rel-proj-site'))},{_ref(owner)},$,$,{_ref(proj)},({_ref(site)})")
     w.add("IFCRELAGGREGATES", f"{_s(ifc_guid('rel-site-bldg'))},{_ref(owner)},$,$,{_ref(site)},({_ref(building)})")
 
     storey_place: Dict[str, int] = {}
     storey_entities: Dict[str, int] = {}
+    storey_names: Dict[str, str] = {}
     for s in model["storeys"]:
         pl, _ = _add_placement(w, (0.0, 0.0, float(s.get("elevation", 0.0))), parent=bldg_pl)
         storey_place[s["id"]] = pl
@@ -377,11 +569,18 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
         st = w.add("IFCBUILDINGSTOREY", f"{_s(ifc_guid('storey-' + s['id']))},{_ref(owner)},{_s(s['name'])},$,{_s(s['id'])},"
                    f"{_ref(pl)},$,{_s(s.get('name', ''))},{typ},{_num(float(s.get('elevation', 0.0)))})")
         storey_entities[s["id"]] = st
+        storey_names[s["id"]] = s.get("name", s["id"])
     w.add("IFCRELAGGREGATES", f"{_s(ifc_guid('rel-bldg-storeys'))},{_ref(owner)},$,$,{_ref(building)},(" +
           ",".join(_ref(storey_entities[s["id"]]) for s in model["storeys"]) + "))")
 
     contained_by_storey: Dict[str, List[int]] = {s["id"]: [] for s in model["storeys"]}
-    owner_hist_placeholder = owner
+    element_refs: Dict[str, int] = {}
+    element_by_id: Dict[str, Dict[str, Any]] = {}
+    material_refs: Dict[str, List[int]] = {}
+    type_refs: Dict[str, List[int]] = {}
+    type_meta: Dict[str, Tuple[str, str, str]] = {}
+    system_refs: Dict[str, List[int]] = {}
+    system_pre: Dict[str, str] = {}
     for e in model["elements"]:
         k = e["kind"]
         g = e["geometry"]
@@ -391,18 +590,24 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
         if k in {"pipe", "conduit"}:
             pts = [(g["x1"], g["y1"], g.get("z1", 0.0)), (g["x2"], g["y2"], g.get("z2", g.get("z1", 0.0)))]
             dia = g.get("diameter_mm", 100.0 if k == "pipe" else 20.0) / 1000.0
-            rep_place, pds = _add_swept_disk(w, ctx, pts, max(dia / 2.0, 0.005))
+            rep_place, pds = _add_swept_disk(w, body_ctx, pts, max(dia / 2.0, 0.005))
         else:
             geo = _rect_geometry(e)
             if geo.get("shape") == "circle":
-                rep_place, pds = _add_circle_solid(w, ctx, geo["origin"], geo["axis"], geo["refdir"],
+                rep_place, pds = _add_circle_solid(w, body_ctx, geo["origin"], geo["axis"], geo["refdir"],
                                                    geo["radius"], geo["depth"])
             elif geo.get("shape") == "rect":
-                rep_place, pds = _add_rect_solid(w, ctx, geo["origin"], geo["axis"], geo["refdir"],
+                rep_place, pds = _add_rect_solid(w, body_ctx, geo["origin"], geo["axis"], geo["refdir"],
                                                  geo["xdim"], geo["ydim"], geo["depth"])
-        ent_type = _ENTITY_TYPE.get(k, "IFCBUILDINGELEMENTPROXY")
-        base = f"{_s(ifc_guid('el-' + eid))},{_ref(owner_hist_placeholder)},{_s(e.get('name', eid))},{_s(e.get('source', {}).get('title', ''))},{_s(e['category'])},{_ref(rep_place) if rep_place else '$'},{_ref(pds) if pds else '$'},{_s(e.get('name', eid))}"
+        ent_type = _entity_type(e)
         pre = _predefined(e)
+        type_name = _revit_type_name(e)
+        desc_parts = [str(e.get("source", {}).get("title", "")), f"GlodonCategory={e['category']}", f"Storey={storey_names.get(e['storey'], e['storey'])}"]
+        if e.get("system"):
+            desc_parts.append(f"System={e['system']}")
+        desc = "；".join(x for x in desc_parts if x)
+        base = (f"{_s(ifc_guid('el-' + eid))},{_ref(owner)},{_s(type_name)},{_s(desc)},{_s(e['category'])},"
+                f"{_ref(rep_place) if rep_place else '$'},{_ref(pds) if pds else '$'},{_s(e.get('name', eid))}")
         if ent_type == "IFCDOOR":
             args = base + f",{_num(g['height'])},{_num(g['width'])},{pre},.NOTDEFINED.,$"
         elif ent_type == "IFCWINDOW":
@@ -412,7 +617,26 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
         else:
             args = base + f",{pre}"
         eid_ref = w.add(ent_type, args)
+        element_refs[eid] = eid_ref
+        element_by_id[eid] = e
         contained_by_storey[e["storey"]].append(eid_ref)
+
+        # 材料
+        mat = _material_name(e)
+        material_refs.setdefault(mat, []).append(eid_ref)
+
+        # 类型定义（Revit 中尽量生成带中文构件类型名的 Family/Type）
+        tkey = f"{ent_type}|{type_name}|{pre}"
+        type_refs.setdefault(tkey, []).append(eid_ref)
+        type_meta.setdefault(tkey, (ent_type, type_name, pre))
+
+        # 机电系统
+        if e.get("system"):
+            sysname = str(e["system"]).strip()
+            if sysname:
+                system_refs.setdefault(sysname, []).append(eid_ref)
+                system_pre.setdefault(sysname, _system_predefined(sysname))
+
         # 属性集
         rb = e.get("rebar") or {}
         rebar_txt = "；".join(f"{k2}:{v2}" for k2, v2 in rb.items() if v2)
@@ -420,23 +644,64 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
             ("GlodonCategory", e["category"]),
             ("GlodonDiscipline", e["discipline"]),
             ("GlodonSystem", e.get("system", "")),
+            ("RevitTypeName", type_name),
             ("StoreyId", e["storey"]),
+            ("StoreyName", storey_names.get(e["storey"], e["storey"])),
             ("ConcreteGrade", e.get("concrete_grade", "")),
-            ("Material", str(e.get("material", ""))),
+            ("Material", mat),
             ("RebarSummary", rebar_txt),
             ("SourceSheet", str(e.get("source", {}).get("sheet", ""))),
             ("SourceTitle", str(e.get("source", {}).get("title", ""))),
             ("Confidence", str(e.get("confidence", ""))),
-            ("Note", "IFC is an exchange model; for GTJ/GQI import use DXF or Revit/BIMMAKE GFC path."),
+            ("ExportNote", "Revit：文件→打开→IFC；再用广联达BIM算量/Revit to GFC for GQI导出GFC。"),
         ]
         _add_pset(w, owner, eid_ref, props)
         _add_quantities(w, owner, eid_ref, q)
         # 钢筋实体（柱、梁纵筋）
         try:
-            bar_refs = _rebar_entities(w, owner, ctx, e, contained_by_storey[e["storey"]])
+            bar_refs = _rebar_entities(w, owner, body_ctx, e)
             contained_by_storey[e["storey"]].extend(bar_refs)
         except Exception:
             pass
+
+    # 类型关系
+    for tkey, refs in type_refs.items():
+        ent_type, type_name, pre = type_meta[tkey]
+        type_id = _add_type(w, owner, ent_type, type_name, pre, type_name)
+        w.add("IFCRELDEFINESBYTYPE",
+              f"{_s(ifc_guid('reltype-' + tkey))},{_ref(owner)},$,$,(" + ",".join(_ref(r) for r in refs) + f"),{_ref(type_id)})")
+
+    # 材料关系
+    for mat, refs in material_refs.items():
+        mat_id = w.add("IFCMATERIAL", f"{_s(mat)},$,$")
+        w.add("IFCRELASSOCIATESMATERIAL",
+              f"{_s(ifc_guid('matrel-' + mat))},{_ref(owner)},$,$,(" + ",".join(_ref(r) for r in refs) + f"),{_ref(mat_id)})")
+
+    # 机电系统分组（IfcDistributionSystem）
+    for sysname, refs in system_refs.items():
+        pre = system_pre.get(sysname, ".NOTDEFINED.")
+        sys_id = w.add("IFCDISTRIBUTIONSYSTEM",
+                       f"{_s(ifc_guid('system-' + sysname))},{_ref(owner)},{_s(sysname + '系统')},"
+                       f"{_s('由 CAD 模型自动分组')},$,$,{pre}")
+        w.add("IFCRELASSIGNSTOGROUP",
+              f"{_s(ifc_guid('sysrel-' + sysname))},{_ref(owner)},$,$,(" +
+              ",".join(_ref(r) for r in refs) + f"),$,{_ref(sys_id)})")
+
+    # 门窗洞口：宿主墙真实开洞（Revit 打开后可见洞口）
+    for eid, e in element_by_id.items():
+        if e["kind"] not in {"door", "window"}:
+            continue
+        host_id = e["geometry"].get("host_id")
+        if not host_id or host_id not in element_refs:
+            continue
+        host = element_by_id.get(host_id)
+        if not host or host["kind"] != "wall":
+            continue
+        try:
+            _add_wall_opening(w, owner, body_ctx, e, host, element_refs[host_id])
+        except Exception:
+            pass
+
     for sid, refs in contained_by_storey.items():
         if not refs:
             continue
@@ -446,8 +711,8 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
     header = [
         "ISO-10303-21;",
         "HEADER;",
-        "FILE_DESCRIPTION(('ViewDefinition [CoordinationView]'),'2;1');",
-        f"FILE_NAME('building_model.ifc','{now}',('cad-building-modeler'),('qxqafs'),'cad-building-modeler 2.0.0','Python','');",
+        "FILE_DESCRIPTION(('ViewDefinition [CoordinationView_V2.0]'),'2;1');",
+        f"FILE_NAME('building_model.ifc','{now}',('cad-building-modeler'),('qxqafs'),'cad-building-modeler {EXPORT_VERSION}','Python','');",
         "FILE_SCHEMA(('IFC4'));",
         "ENDSEC;",
         "DATA;",

@@ -1,4 +1,4 @@
-# cad-building-modeler 模型 Schema（v2.0.0）
+# cad-building-modeler 模型 Schema（v2.1.0）
 
 单位统一：长度 **米(m)**、标高 **米(m)**、角度 **度(°)**、截面/直径标注 **毫米(mm)**（写进字段名，如 `width_mm`、`diameter_mm`）。坐标：X 向右、Y 向上（平面），Z 向上；`z`/`z1` 为绝对标高。
 
@@ -6,7 +6,7 @@
 
 ```json
 {
-  "meta": {"tool": "cad-building-modeler/extract", "version": "2.0.0", "project": "项目名", "generated_at": "2026-12-21"},
+  "meta": {"tool": "cad-building-modeler/extract", "version": "2.1.0", "project": "项目名", "generated_at": "2026-12-21"},
   "settings": {"region": "江西", "quota_basis": "江西省2024清单计价规范、江西省2017定额",
                "concrete_cover_mm": 25, "stirrup_hook_factor": 11.9, "bar_anchor_factor": 35,
                "rebar_kg_per_m_factor": 0.00617, "dense_zone_min_m": 0.5,
@@ -20,6 +20,7 @@
 ```
 
 - `storeys[]`：`id` 唯一，`elevation` 为楼层地面标高，`height` 为层高；梁/板构件的 `storey` 表示“该层顶”（例如 `F1` 梁板 `z = 0 + 3.6 = 3.6`）。
+- 竖向定位约定（v2.1.0 与 `cad_extract.py`、IFC 导出统一）：梁 `z1` = **梁顶**（梁向下占 `height`）；板 `z` = **板顶**（板向下占 `thickness`）；墙 `bottom_z` = **墙底**；门窗 `z` = **洞口底**；柱/基础/设备 `z` = **底面**。旧版文档写的“梁底/板底”已废止。
 - `grids`：可写 `{"x": {"A": 0}, "y": {"1": 0}}`，也可写 `{"A1": [0, 0], ...}`；`cad_extract` 从图纸 `轴网/轴线` 图层上的 `A1` 交点文字反算（取最小 X/Y 为 A/1 原点）。
 - `meta.extraction`（自动提取时写入）：`sheets`、`elements`、`parsed_labels`、`unmatched_count`、`unmatched[]`。
 
@@ -72,8 +73,8 @@
 |---|---|---|
 | 点式 | column / footing / pile_cap / equipment / valve | `x, y, z`（底面中心）；`width`（X 向）、`depth`（Y 向）、`height`（Z 向），单位 m |
 | 圆柱桩 | pile | `x, y, z, diameter, height` |
-| 线式梁/墙 | beam / wall | `x1,y1,z1,x2,y2,z2`；梁：`width`（水平宽）、`height`（竖向高），`z1` 为梁底；墙：`thickness`、`height`、`bottom_z`、`z1/z2` 兼容字段 |
-| 面式板/楼梯 | slab / stair | `x,y,z`（左下角底面）、`width`（X 向）、`depth`（Y 向）、`thickness` |
+| 线式梁/墙 | beam / wall | `x1,y1,z1,x2,y2,z2`；梁：`width`（水平宽）、`height`（竖向高），**`z1` 为梁顶**；墙：`thickness`、`height`、`bottom_z`（墙底）、`z1/z2` 兼容字段 |
+| 面式板/楼梯 | slab / stair | 板：`x,y,z`（左下角、**板顶**）、`width`（X 向）、`depth`（Y 向）、`thickness`；楼梯：`x,y,z`（左下角、底面）、`thickness` |
 | 门窗 | door / window | `x,y,z`（底边中心）、`width,height,angle_deg`、可选 `host_id`（宿主墙 id，用于扣洞口）；窗 `z` 默认含 0.9m 窗台 |
 | 管道/配管 | pipe / conduit | `x1,y1,z1,x2,y2,z2`、`diameter_mm`、可选 `wall_thickness_mm`、`wires`（配管穿线根数，默认 3） |
 | 风管/桥架 | duct / cable_tray | `x1,y1,z1,x2,y2,z2`、`width_mm,height_mm`；风管可选 `thickness_mm`（默认 0.75） |
@@ -116,12 +117,18 @@
 
 可配置项均在 `settings`，`quantities.json.meta.settings` 原样回写，`note` 说明“参数化估算口径，最终以广联达内置规则及地方定额为准”。
 
-## 6. IFC 导出约定（`export_ifc.py`）
+## 6. IFC 导出约定（`export_ifc.py`，v2.1.0 Revit 友好）
 
-- `FILE_SCHEMA(('IFC4'))`，单位：m、m²、m³、kg、rad。
-- 空间层级：`IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey → 构件`（`IfcRelAggregates` / `IfcRelContainedInSpatialStructure`）。
-- 构件映射：footing/pile_cap→`IfcFooting`（条形 `.STRIP_FOOTING.` / 其他 `.PAD_FOOTING.` / 承台 `.PILE_CAP.`）、pile→`IfcPile(.BORED.)`、column→`IfcColumn(.COLUMN.)`、beam→`IfcBeam(.BEAM.)`、slab→`IfcSlab(.FLOOR.)`、wall→`IfcWall(.SHEAR./.STANDARD.)`、stair→`IfcStair(.STRAIGHT_RUN_STAIR.)`、door→`IfcDoor`、window→`IfcWindow`、pipe→`IfcPipeSegment(.RIGIDSEGMENT.)`、duct→`IfcDuctSegment(.RIGIDSEGMENT.)`、cable_tray/conduit→`IfcCableCarrierSegment(.CABLETRAYSEGMENT./.CONDUITSEGMENT.)`、equipment/valve→`IfcBuildingElementProxy`。
-- 属性：每个构件一个 `Pset_Glodon`（`GlodonCategory/GlodonDiscipline/GlodonSystem/StoreyId/ConcreteGrade/Material/RebarSummary/SourceSheet/SourceTitle/Confidence/Note`）与一个 `IfcElementQuantity`（`NetVolume/FormworkArea/RebarWeight/Length/SurfaceArea/Weight/Count`，只写非零项）。
+- `FILE_SCHEMA(('IFC4'))`，单位：m、m²、m³、kg、rad；Body 使用 `IfcGeometricRepresentationSubContext`（`Body/Model/MODEL_VIEW`）。
+- STEP 字符串中的中文等非 ASCII 字符按 ISO-10303-21 转义为 `\X2\...\X0\`，保证 Revit 正确显示中文类型名。
+- 空间层级：`IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey → 构件`（`IfcRelAggregates` / `IfcRelContainedInSpatialStructure`）；两层示例：`一层 0.000m`、`二层 3.600m`。
+- 每个构件生成 `IfcXxxType`（`IfcColumnType`/`IfcBeamType`/`IfcSlabType`/`IfcWallType`/`IfcDoorType`/`IfcWindowType`/`IfcPipeSegmentType`/`IfcDuctSegmentType` 等）并通过 `IfcRelDefinesByType` 关联；类型名 = **广联达类别 + 图面编号**（如 `框架柱 KZ1`、`框架梁 KL1`、`屋面框架梁 WKL1`、`基础梁 JCL1`、`现浇板 LB1`、`剪力墙 Q1`、`砌体墙 MQ1`、`门 M1021`、`窗 C…`、`楼梯 LT1`、`给水管道 JL-1`、`电缆桥架 AL1-TR`），便于广联达 Revit 插件的「构件转化」识别；构件 `Name` 与 `Pset_Glodon/RevitTypeName` 同步写入该类型名。
+- 构件映射：footing/pile_cap→`IfcFooting`（条形 `.STRIP_FOOTING.` / 其他 `.PAD_FOOTING.` / 承台 `.PILE_CAP.`）、pile→`IfcPile(.BORED.)`、column→`IfcColumn(.COLUMN.)`、beam→`IfcBeam(.BEAM.)`、slab→`IfcSlab(.FLOOR.)`、wall→`IfcWall(.SHEAR./.STANDARD.)`、stair→`IfcStair(.STRAIGHT_RUN_STAIR.)`、door→`IfcDoor(.DOOR.)`、window→`IfcWindow(.WINDOW.)`、pipe→`IfcPipeSegment(.RIGIDSEGMENT.)`、conduit→`IfcCableCarrierSegment(.CONDUITSEGMENT.)`、duct→`IfcDuctSegment(.RIGIDSEGMENT.)`、cable_tray→`IfcCableCarrierSegment(.CABLETRAYSEGMENT.)`、valve→`IfcValve(.CHECK./.ISOLATING./.NOTDEFINED.)`、配电箱→`IfcElectricDistributionBoard(.DISTRIBUTIONBOARD.)`、风机→`IfcFan(.TUBEAXIAL.)`、其他设备→`IfcBuildingElementProxy(.NOTDEFINED.)`。
+- 材料：按 `material` / `concrete_grade` 生成 `IfcMaterial`（如 `C30 混凝土`、`砌体`、`钢`、`镀锌钢板`、`塑料（UPVC）`）并通过 `IfcRelAssociatesMaterial` 关联。
+- 门窗洞口：门窗 `geometry.host_id` 指向同层 `wall` 时生成 `IfcOpeningElement(.OPENING.)` + `IfcRelVoidsElement`，Revit 打开 IFC 后墙体真实开洞；墙体工程量仍按尺寸扣洞口。
+- 机电系统：按 `system` 生成 `IfcDistributionSystem`（给水 `.DOMESTICCOLDWATER.`、排水 `.DRAINAGE.`、消防 `.FIREPROTECTION.`、空调水 `.CHILLEDWATER.`、空调风/通风 `.VENTILATION.`、防排烟 `.EXHAUST.`、弱电 `.COMMUNICATION.`、强电 `.ELECTRICAL.`）并用 `IfcRelAssignsToGroup` 分组。
+- 几何：由 `IfcRectangleProfileDef`/`IfcCircleProfileDef` + `IfcExtrudedAreaSolid` 或 `IfcSweptDiskSolid` 构成；竖向定位按第 3 节约定；风管/桥架截面围绕中心线。
+- 属性：每个构件一个 `Pset_Glodon`（`GlodonCategory/GlodonDiscipline/GlodonSystem/RevitTypeName/StoreyId/StoreyName/ConcreteGrade/Material/RebarSummary/SourceSheet/SourceTitle/Confidence/ExportNote`）与一个 `IfcElementQuantity`（`NetVolume/FormworkArea/RebarWeight/Length/SurfaceArea/Weight/Count`，只写非零项）。
 - 钢筋：柱主筋（按截面周边均布，最多 12 根）、梁顶/底主筋（最多各 6 根）生成物理 `IfcReinforcingBar`（`IfcSweptDiskSolid` 圆柱）；其余钢筋以 `RebarSummary`/`RebarWeight` 表达，完整明细在 `rebar_schedule.csv`。
-- 几何由 `IfcRectangleProfileDef`/`IfcCircleProfileDef` + `IfcExtrudedAreaSolid` 或 `IfcSweptDiskSolid` 构成；门/窗在 IFC 中为独立薄体，墙体几何不切洞（洞口只在工程量中扣减，`glodon_import_guide.md` 已注明）。
+- Revit 桥接：`export_revit_bridge.py` 另生成 `revit_handoff/`（`revit_import.ifc`、逐构件映射 CSV、IFC 类映射 CSV、逐步导入指南、预检 JSON/MD）。
 - `GlobalId` 由 `uuid5` 压缩为 22 位 IFC 字符生成，同一构件稳定可复现。

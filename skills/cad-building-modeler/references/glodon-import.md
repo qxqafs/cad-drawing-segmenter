@@ -1,4 +1,4 @@
-# 广联达 GTJ / GQI 导入事实与操作（v2.0.0）
+# 广联达 GTJ / GQI 导入事实与操作（v2.1.0）
 
 ## 1. 公开资料结论（截至 2026-12）
 
@@ -66,25 +66,35 @@
 5. GQI 新建工程 → 添加同一 DXF → 分给排水/电气/暖通/消防专业识别或绘制；对照 `glodon_workbook.xlsx` 的「GQI安装构件」表核对规格与系统编号。
 6. 有 GTJ 模型时：GTJ 左上角 T → 导出 gshmd → GQI 导入土建模型。
 
-### 路径 B：GTJ 导入 GFC（保留三维）
+### 路径 B：Revit → GTJ（保留三维；**文档主推路径**）
 
-1. Revit（或 BIMMAKE）打开 `building_model.ifc`；按 IFC 的 `ObjectType`（中文结构类型）与 `Pset_Glodon` 核对柱/梁/板/墙/基础/门窗/管道/风管归属。
-2. 在 Revit 的「广联达 BIM 算量」插件完成工程设置，导出 GFC（`.gfc2`/`.gsm`）。
-3. GTJ 新建工程（同地区规则）→ 左上角 T → 导入 → 导入 GFC → 选择导出文件。
-4. 逐层复核截面、标高、材质、钢筋；钢筋在 GFC 转换中可能只保留参数/需重配，以 GTJ 配筋输入为准。
+1. **Revit 打开 IFC 前的准备**：`文件 → 打开 → IFC 选项`，模板选最少族/视图的空白或建筑样板；核对 `导入 IFC 类映射`：IfcColumn→结构柱、IfcBeam→结构框架、IfcSlab→楼板、IfcWall→墙、IfcFooting/IfcPile→结构基础、IfcDoor/IfcWindow→门/窗、IfcStair→楼梯、IfcPipeSegment→管道、IfcDuctSegment→风管、IfcCableCarrierSegment→电缆桥架（`.CONDUITSEGMENT.` 映射电线管）、IfcValve→管道附件、IfcFan→机械设备、IfcElectricDistributionBoard→电气设备。
+2. **打开（不是链接）**：`文件 → 打开 → IFC`，选择 `revit_handoff/revit_import.ifc`；`插入 → 链接 IFC` 生成的是只读参照，不能作为可编辑原生模型导出 GFC。
+3. 等待导入后检查楼层（一层 0.000、二层 3.600）、构件类型名（`框架柱 KZ1`、`框架梁 KL1`、`屋面框架梁 WKL1`、`基础梁 JCL1`、`现浇板 LB1`、`剪力墙 Q1`、`砌体墙 MQ1` 等），并 `文件 → 另存为 → 项目` 保存 `.rvt`。
+4. **安装插件**：G+工作台 → 软件管家 → 搜 `revit`，安装 GTJ 对应的接口插件（Revit 出现 `广联达BIM算量` 选项卡）；安装完成后重启 Revit。
+5. **导出 GFC**：`广联达BIM算量` 选项卡 → `登录` → `工程设置` → `工程概况`（工程名称/结构类型/设防烈度/檐高/抗震等级/室外地坪标高）→ 下一步 → `楼层转化`（勾选一层/二层，设首层为一层，改砼标号）→ 下一步 → `构件转化`（逐行核对类别，对照 `revit_handoff/revit_type_mapping.csv`）→ 下一步 → `构件楼层归属`（可按楼层分割柱）→ 完成 → `导出全部图元`（或可见图元）→ 选楼层/构件 → `导出`，保存 `.gfc`/`.gfc2`。
+6. **GTJ 导入**：GTJ 新建工程（同地区/规则）→ 左上角橙色 T → `导入` → `导入 GFC` → 选择文件 → 原点对齐/楼层匹配 → 逐层复核截面、标高、材质、钢筋 → 汇总计算。
+7. 钢筋说明：GFC 不保证携带完整国标钢筋，需在 GTJ 中复核/重配；本插件 `quantities.json`/`rebar_schedule.csv` 可作为对量依据。
 
-### 路径 C：GQI 导入 GFC（安装三维）
+### 路径 C：Revit → GQI（安装三维）
 
-1. 安装广联达 G+ 工作台的 Revit 插件（Revit to GFC for GQI）；
-2. Revit 打开 `building_model.ifc`，运行 GQI 导出插件生成 GFC；
-3. GQI 新工程 → 导入 GFC（Revit 三维实体）→ 分专业核对系统/规格；或直接用路径 A 的 DXF。
+1. G+工作台 → 软件管家 → 搜 `Revit to GFC for GQI` → 一键安装 → 重启 Revit（支持版本以 G+工作台实际显示为准；公开帮助常见 Revit 2015–2023）。
+2. Revit 打开 `revit_handoff/revit_import.ifc` 并另存 `.rvt`（同路径 B 的步骤 1–3）；确认管道/风管/桥架/配管/设备在 Revit 中分别属于 `管道`、`风管`、`电缆桥架`、`电线管`、`机械设备/电气设备`等类别（若在 `常规模型`，回到 `IFC 选项` 调整类映射重开）。
+3. 在 Revit 顶部 GQI 插件选项卡点击 `导出安装计量文件`/`导出GFC`（不同版本名称略有差异），选楼层与安装专业 → 保存 `building_model_gqi.gfc`。
+4. GQI 新建工程 → `导入Revit三维实体`（部分版本叫 `导入GFC`/`导入BIM模型`）→ 选择 `.gfc` → 楼层匹配/定位 → 分专业核对系统、管径、风管截面、桥架/配管规格、设备数量 → 汇总计算。
+5. 备选：路径 A 的 DXF；或 GTJ 左上角 T → `导出` → `导出 gshmd` → GQI `导入土建模型`。
+
+> 详细逐步指南（含常见问题）见输出目录 `revit_handoff/revit_glodon_import_guide.md`。
 
 ## 5. 已做验证与未做验证
 
 | 项 | 状态 |
 |---|---|
-| `building_model.ifc` 文本结构 | `ifcopenshell.open` 成功；`validate(..., express_rules=True)` 0 条记录 |
+| `building_model.ifc` 文本结构 | `ifcopenshell.open` 成功；`validate(..., express_rules=True)` 0 条记录（v2.1.0） |
 | IFC 构件/属性/工程量 | 24 柱、39 梁、12 板、10 墙、12 基础、2 楼梯、4 门、6 窗、458 钢筋实体；`NetVolume` 合计 = 混凝土 + 砌体 = 170.142 m³ |
+| v2.1 Revit 增强 | 中文 `\X2\` 转义；10 个 `IfcOpeningElement`+`IfcRelVoidsElement`；9 个 `IfcDistributionSystem`；5 种 `IfcMaterial`；各构件 `IfcXxxType`（如 `框架柱 KZ1`）；MEP：23 `IfcPipeSegment`、4 `IfcDuctSegment`、8 `IfcCableCarrierSegment`、1 `IfcValve`、1 `IfcElectricDistributionBoard`、4 代理设备；`ifcopenshell.geom` 抽检 48 个构件无异常 |
+| `revit_handoff/` | 6 个文件齐全：`revit_import.ifc`、`revit_type_mapping.csv`（150 行）、`revit_ifc_class_map.csv`、`revit_glodon_import_guide.md`、`revit_handoff.json`（`ready_for_revit: true`，命名检查 150/150 通过）、`revit_ifc_check.md` |
+| Windows Revit 实测 | **未做**（当前 Linux 云主机无 Revit/Windows）；IFC 通过 schema/EXPRESS/几何抽检，不替代客户端打开实测 |
 | `glodon_cad_import.dxf` | `ezdxf.audit()` 0 errors / 0 fixes；图层齐全（GTJ-*/GQI-*） |
 | `model_3d.dxf` | `ezdxf.audit()` 0 errors / 0 fixes |
 | Excel/CSV | openpyxl 读取 4 个工作表；行数 109 / 41 / 245 / 150 |
@@ -95,4 +105,10 @@
 
 - B 站视频：`https://www.bilibili.com/video/BV1FJs46rEHd/`（同账号：`BV1wdkSzTEJK`、`BV1s4mfz1Ek5`）
 - 广联达 GFC 标准公开页：`https://gfc.glodon.com/GFC2/`
-- 广联达官方帮助/服务新干线关于 GTJ 导入 GFC、GQI 导入 GTJ gshmd 与 Revit 插件的公开问答（具体菜单名以所用 2021/2025/2026 版本为准，版本间入口可能略有差异）。
+- 广联达官方帮助/服务新干线关于 GTJ 导入 GFC、GQI 导入 GTJ gshmd 与 Revit 插件的公开问答（具体菜单名以所用 2021/2025/2026 版本为准，版本间入口可能略有差异）：
+  - Autodesk：在 Revit 中使用 IFC 文件（文件→打开→IFC vs 插入→链接 IFC）：`https://www.autodesk.com.cn/support/technical/article/caas/tsarticles/tsarticles/CHS/ts/15wosBcKG2bZBu4NU5VcIT.html`
+  - 广联达 BIMMAKE 帮助：导入 Revit（广联达BIM算量插件 GFC 导出流程，支持 revit2015–2023）：`http://bimhelp.glodon.com/@bimmake/daoruRevit.html`
+  - 广联达服务新干线：Revit 图怎么导入安装计量 GQI（安装 `Revit to GFC for GQI`，GQI `导入Revit三维实体`）：`https://m.fwxgx.com/articles/231595`
+  - 广联达服务新干线：GQI 软件中如何导入 GTJ 模型（gshmd）：`https://www.fwxgx.com/questions/4628321`
+  - 广联达 AECORE：安装计量 GQI2021 土建模型共享（GTJ 导出 gshmd）：`https://aecore.glodon.com/doc/GQI2021/ca78ba8882d446beac2451cc8d549a7d`
+  - 广联达《Revit 导入广联达 GTJ 建模交互规范》（梁/柱族类型命名关键字）：`http://np.gov.cn/cms/pages/40480284615250000/attachments/%E5%B9%BF%E8%81%94%E8%BE%BE%E7%AE%97%E9%87%8F%E6%A8%A1%E5%9E%8B%E4%B8%8ERevit%E5%9C%9F%E5%BB%BA%E4%B8%89%E7%BB%B4%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%9E%8B%E5%BB%BA%E6%A8%A1%E4%BA%A4%E4%BA%92%E8%A7%84%E8%8C%83-GTJ.pdf`

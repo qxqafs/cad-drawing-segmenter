@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""cad-building-modeler v2.0.0 单元测试：演示图纸→分割→提取→建模→IFC/广联达桥接包。"""
+"""cad-building-modeler v2.1.0 单元测试：演示图纸→分割→提取→建模→IFC/广联达桥接包。"""
 import json
 import sys
 import tempfile
@@ -138,6 +138,24 @@ class TestBuildingModel(unittest.TestCase):
         rebar = sum(q.WeightValue or 0 for q in f.by_type("IfcQuantityWeight") if q.Name == "RebarWeight")
         self.assertAlmostEqual(vol, 170.142, places=1)  # 混凝土 122.484 + 砌体 47.658
         self.assertAlmostEqual(rebar, 15303.774, places=0)
+        # v2.1 Revit/广联达增强：类型、材料、洞口、机电系统、中文转义
+        self.assertEqual(len(f.by_type("IfcOpeningElement")), 10)
+        self.assertEqual(len(f.by_type("IfcRelVoidsElement")), 10)
+        self.assertEqual(len(f.by_type("IfcMaterial")), 5)
+        self.assertEqual(len(f.by_type("IfcDistributionSystem")), 9)
+        self.assertEqual(len(f.by_type("IfcPipeSegment")), 23)
+        self.assertEqual(len(f.by_type("IfcDuctSegment")), 4)
+        self.assertEqual(len(f.by_type("IfcCableCarrierSegment")), 8)
+        self.assertEqual(len(f.by_type("IfcValve")), 1)
+        self.assertEqual(len(f.by_type("IfcElectricDistributionBoard")), 1)
+        self.assertEqual(len(f.by_type("IfcGeometricRepresentationSubContext")), 1)
+        wall_names = {w.Name for w in f.by_type("IfcWall")}
+        self.assertIn("剪力墙 Q1", wall_names)
+        self.assertIn("砌体墙 MQ1", wall_names)
+        col = next(c for c in f.by_type("IfcColumn") if c.Name == "框架柱 KZ1")
+        self.assertEqual(col.IsTypedBy[0].RelatingType.Name, "框架柱 KZ1")
+        raw = ifc_path.read_text(encoding="utf-8")
+        self.assertIn("\\X2\\", raw)  # 中文按 STEP 标准转义
         # express rules
         logger = logging.getLogger("ifc_validate_test"); logger.setLevel(logging.CRITICAL)
         recs = []
@@ -176,6 +194,47 @@ class TestBuildingModel(unittest.TestCase):
         d3 = ezdxf.readfile(str(out / "model_3d.dxf"))
         self.assertEqual(len(d3.audit().errors), 0)
         self.assertIn("IFC-钢筋", {e.dxf.layer for e in d3.modelspace()})
+
+    def test_revit_handoff_package(self):
+        hd = self.out / "revit_handoff"
+        for f in ("revit_import.ifc", "revit_type_mapping.csv", "revit_ifc_class_map.csv",
+                  "revit_glodon_import_guide.md", "revit_handoff.json", "revit_ifc_check.md"):
+            self.assertTrue((hd / f).exists(), f)
+        self.assertEqual((hd / "revit_import.ifc").read_bytes(), (self.out / "building_model.ifc").read_bytes())
+        m = json.loads((hd / "revit_handoff.json").read_text(encoding="utf-8"))
+        self.assertTrue(m["ready_for_revit"])
+        self.assertEqual(m["counts"]["elements"], 150)
+        self.assertEqual(m["naming"]["checked"], 150)
+        self.assertEqual(m["naming"]["failed"], 0)
+        self.assertEqual(m["ifc_check"]["schema"], "IFC4")
+        self.assertEqual(m["ifc_check"]["validation_errors"], [])
+        self.assertTrue(m["ifc_check"]["required_ok"])
+        self.assertTrue(m["ifc_check"]["chinese_escaped"])
+        self.assertFalse(m["native_glodon_test"])
+        # 对照表
+        import csv
+        rows = list(csv.DictReader((hd / "revit_type_mapping.csv").open(encoding="utf-8-sig")))
+        self.assertEqual(len(rows), 150)
+        self.assertTrue(any(r["Revit类型名（建议）"] == "框架柱 KZ1" and r["广联达去向"] == "GTJ" for r in rows))
+        self.assertTrue(any(r["Revit类型名（建议）"] == "给水管道 JL-1" and r["广联达去向"] == "GQI" for r in rows))
+        self.assertTrue(all(r["Revit建议类别"] for r in rows))
+        # 指南覆盖关键步骤
+        g = (hd / "revit_glodon_import_guide.md").read_text(encoding="utf-8")
+        for kw in ("文件", "打开", "IFC 选项", "另存为", "广联达BIM算量", "构件转化", "导入 GFC",
+                   "Revit to GFC for GQI", "导入Revit三维实体", "gshmd", "链接 IFC"):
+            self.assertIn(kw, g)
+        # 类别汇总
+        cm = list(csv.DictReader((hd / "revit_ifc_class_map.csv").open(encoding="utf-8-sig")))
+        cdict = {r["IFC类"]: int(r["数量"]) for r in cm}
+        self.assertEqual(cdict.get("IfcColumn"), 24)
+        self.assertEqual(cdict.get("IfcPipeSegment"), 23)
+        # glodon manifest 指向 revit 文件
+        gm = json.loads((self.out / "glodon/glodon_bridge.json").read_text(encoding="utf-8"))
+        self.assertIn("revit_import_guide", gm["files"])
+        # 报告追加 Revit 章节
+        rep = (self.out / "report.md").read_text(encoding="utf-8")
+        self.assertIn("Revit → 广联达 GTJ / GQI", rep)
+        self.assertIn("revit_handoff/revit_import.ifc", rep)
 
     def test_invalid_model_rejected(self):
         bad = {"storeys": [{"id": "F1", "name": "一层"}], "elements": [{"id": "x", "category": "不存在的构件", "storey": "F1", "geometry": {"x": 0, "y": 0}}]}
