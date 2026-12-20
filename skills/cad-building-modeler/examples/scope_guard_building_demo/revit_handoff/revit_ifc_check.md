@@ -1,9 +1,9 @@
-# Revit / IFC 预检报告（v2.5.0）
+# Revit / IFC 预检报告（v2.6.0）
 
 - 项目：两层框架建筑（CAD 自动提取）
 - IFC 文件：`revit_import.ifc`（118206 字节）
 - schema：`IFC4`；实体总数：1718
-- 校验模式：`express+basic`（`express_rules_checked=True`，缓存命中 `None`）
+- 校验模式：`express+basic`（`express_rules_checked=True`，缓存命中 `strict`）
 - 校验错误：**0** 条（EXPRESS 规则）
 - 空间层级（Project/Site/Building/Storey）：完整
 - 中文 STEP 转义：已启用（\X2\...\X0\）

@@ -1,4 +1,4 @@
-# cad-building-modeler 模型 Schema（v2.5.0）
+# cad-building-modeler 模型 Schema（v2.6.0）
 
 单位统一：长度 **米(m)**、标高 **米(m)**、角度 **度(°)**、截面/直径标注 **毫米(mm)**（写进字段名，如 `width_mm`、`diameter_mm`）。坐标：X 向右、Y 向上（平面），Z 向上；`z`/`z1` 为绝对标高。
 
@@ -6,7 +6,7 @@
 
 ```json
 {
-  "meta": {"tool": "cad-building-modeler/extract", "version": "2.5.0", "project": "项目名", "generated_at": "2026-12-21"},
+  "meta": {"tool": "cad-building-modeler/extract", "version": "2.6.0", "project": "项目名", "generated_at": "2026-12-21"},
   "settings": {"region": "江西", "quota_basis": "江西省2024清单计价规范、江西省2017定额",
                "concrete_cover_mm": 25, "stirrup_hook_factor": 11.9, "bar_anchor_factor": 35,
                "rebar_kg_per_m_factor": 0.00617, "dense_zone_min_m": 0.5,
@@ -23,7 +23,7 @@
 
 - `storeys[]`：`id` 唯一，`elevation` 为楼层地面标高，`height` 为层高；梁/板构件的 `storey` 表示“该层顶”（例如 `F1` 梁板 `z = 0 + 4.2 = 4.2`）。v2.2 起支持由图纸动态推断任意层数：`BASE`（基础层，`elevation` 记基础底面 = −基础层高）、`F1…Fn`、`RF`（屋面层）。
 - **基础层竖向约定（v2.2）**：DEMO/复杂图纸中的基础平面归入 `BASE` 层。`基础层` 的 `elevation=-1.8` 表示基础底面、层高 1.8；独立/条形/筏板基础、承台 `z = BASE.elevation`（底面）；桩 `z = BASE.elevation − 桩长`；基础梁 `z1 = BASE.elevation + BASE.height = 0.0`（梁顶）。非基础层的其他构件仍按上条常规约定。
-- 竖向定位约定（v2.5.0 与 `cad_extract.py`、IFC 导出统一）：梁 `z1` = **梁顶**（梁向下占 `height`）；板 `z` = **板顶**（板向下占 `thickness`）；墙 `bottom_z` = **墙底**；门窗 `z` = **洞口底**；柱/基础/设备 `z` = **底面**。旧版文档写的“梁底/板底”已废止。
+- 竖向定位约定（v2.6.0 与 `cad_extract.py`、IFC 导出统一）：梁 `z1` = **梁顶**（梁向下占 `height`）；板 `z` = **板顶**（板向下占 `thickness`）；墙 `bottom_z` = **墙底**；门窗 `z` = **洞口底**；柱/基础/设备 `z` = **底面**。旧版文档写的“梁底/板底”已废止。
 - `grids`：可写 `{"x": {"A": 0}, "y": {"1": 0}}`，也可写 `{"A1": [0, 0], ...}`；`cad_extract` 从图纸 `轴网/轴线` 图层上的 `A1` 交点文字反算（取最小 X/Y 为 A/1 原点）。
 - `meta.extraction`（自动提取时写入）：`sheets`、`elements`、`parsed_labels`、`unmatched_count`、`unmatched[]`。
 - `meta.extraction.recognition`（v2.3 新增）：`normalized_texts`（归一化文本数）、`layer_roles`（图层角色计数）、`methods`（`anchor/multiline_concentrated/inferred_grid_point/inferred_span/inferred_bay/inferred_wall/beam_original` 等定位方式计数）、`confidence_buckets`、`multiline_clusters`、`inferred_positions`、`original_annotations`、`floor_table_rows`、`low_confidence_count`、`low_confidence_sample`。
@@ -126,7 +126,7 @@
 
 可配置项均在 `settings`，`quantities.json.meta.settings` 原样回写，`note` 说明“参数化估算口径，最终以广联达内置规则及地方定额为准”。
 
-## 6. IFC 导出约定（`export_ifc.py`，v2.5.0 Revit 友好）
+## 6. IFC 导出约定（`export_ifc.py`，v2.6.0 Revit 友好）
 
 - `FILE_SCHEMA(('IFC4'))`，单位：m、m²、m³、kg、rad；Body 使用 `IfcGeometricRepresentationSubContext`（`Body/Model/MODEL_VIEW`）。
 - STEP 字符串中的中文等非 ASCII 字符按 ISO-10303-21 转义为 `\X2\...\X0\`，保证 Revit 正确显示中文类型名。

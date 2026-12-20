@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "cad-building-modeler/kb-bridge",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "project": "CAD 识图知识库桥接演示（合成数据）",
     "generated_at": "2026-12-21",
     "knowledge_base": {

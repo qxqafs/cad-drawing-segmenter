@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/revit-bridge",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "project": "CAD 识图知识库桥接演示（合成数据）",
   "files": {
     "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -54,8 +54,8 @@
     "warnings": [],
     "express_rules_checked": true,
     "validation_mode": "express+basic",
-    "cache_hit": null,
-    "ifc_sha256": "17c131a7348f9f62683b61563740334c9320ae32765f3c6a050e6673a99e7780",
+    "cache_hit": "strict",
+    "ifc_sha256": "eda55aaf3e5e8ba13614397a323548f5e3ac641202177dabcc29cae707ae8c1c",
     "basic_errors": [],
     "express_errors": []
   },

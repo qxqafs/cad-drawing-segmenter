@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-make_realworld_building_dxf.py — B 站施工图习惯“脏数据”验证图纸（v2.5.0）
+make_realworld_building_dxf.py — B 站施工图习惯“脏数据”验证图纸（v2.6.0）
 
 模拟真实设计院/广联达 CAD 识别痛点（不照搬任何受版权保护图纸，全部程序合成）：
   1. 非标准中文图层：S-柱平法标注 / S-梁集中标注 / S-梁原位标注 / A-门窗标注 / P-给水管道；

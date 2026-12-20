@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
     "generated_at": "2026-12-21",
     "source_segment_dir": "/tmp/regen_v24/complex_building_demo_seg",
@@ -27,6 +27,46 @@
           "valve": 2,
           "wall": 35,
           "window": 22
+        },
+        "reading_profile": {
+          "sheets": 63,
+          "entity_totals": {
+            "TEXT": 2069,
+            "LINE": 1513,
+            "LWPOLYLINE": 281
+          },
+          "layers": [
+            "GQI-弱电",
+            "GQI-强电",
+            "GQI-排水",
+            "GQI-消防",
+            "GQI-火灾报警",
+            "GQI-空调水",
+            "GQI-空调风",
+            "GQI-给水",
+            "GQI-设备",
+            "GQI-通风",
+            "GQI-配管",
+            "GQI-阀门",
+            "GQI-防排烟",
+            "GTJ-基础",
+            "GTJ-基础梁",
+            "GTJ-墙",
+            "GTJ-板",
+            "GTJ-柱",
+            "GTJ-梁",
+            "GTJ-楼梯",
+            "GTJ-窗",
+            "GTJ-轴网",
+            "GTJ-门",
+            "图名",
+            "图框",
+            "图签",
+            "轴网"
+          ],
+          "inserts": 0,
+          "insert_attrib_texts": 0,
+          "blocks_sample": {}
         },
         "methods": {
           "anchor": 480

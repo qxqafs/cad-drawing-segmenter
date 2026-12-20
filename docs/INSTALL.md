@@ -73,7 +73,7 @@ npx skills list
 /plugin install cad-drawing-segmenter@cad-drawing-segmenter
 ```
 
-- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 与 `cad-building-modeler` 两个技能（插件版本 2.5.0）。
+- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 与 `cad-building-modeler` 两个技能（插件版本 2.6.0）。
 - 本地开发：`claude --plugin-dir /path/to/cad-drawing-segmenter`
 - 校验清单：`claude plugin validate /path/to/cad-drawing-segmenter`
 
@@ -113,7 +113,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -All -ProjectDir 
 
 ### 手动：把 `skills/cad-drawing-segmenter/` 与 `skills/cad-building-modeler/` 复制到对应目录
 
-> v2.0 起安装脚本会自动安装两个技能；v2.1 新增 `revit_handoff/` 输出；v2.2 新增逐层 `glodon_cad/` 图纸包与 `glodon/glodon_recognition_check.md` 静态自检；v2.3 新增多行梁集中标注/无轴号坐标推断/原位标注/楼层表/端柱暗柱别名与 IFC 快速校验+缓存（默认快速模式，`--strict-ifc` 跑 EXPRESS）；v2.4 新增图纸范围门控与误判拦截；v2.5 新增 `kb_bridge.py` 识图知识库（SQLite+Wiki）桥接（无需额外安装依赖，仍只需 Python 3.9+ 与 `ezdxf`；`ifcopenshell`/`openpyxl` 可选，用于更严格的 IFC 预检与 Excel 输出）。若手动复制，请把两个目录都放到对应客户端的 skills 目录。
+> v2.0 起安装脚本会自动安装两个技能；v2.1 新增 `revit_handoff/` 输出；v2.2 新增逐层 `glodon_cad/` 图纸包与 `glodon/glodon_recognition_check.md` 静态自检；v2.3 新增多行梁集中标注/无轴号坐标推断/原位标注/楼层表/端柱暗柱别名与 IFC 快速校验+缓存（默认快速模式，`--strict-ifc` 跑 EXPRESS）；v2.4 新增图纸范围门控与误判拦截；v2.5 新增 `kb_bridge.py` 识图知识库（SQLite+Wiki）桥接；v2.6 新增块属性识图、CAD 读取画像、GTJ/GQI 风格三维预览（`preview_gtj.png`/`preview_gqi.png`）与 `glodon_cad/layer_mapping.csv`（无需额外安装依赖，仍只需 Python 3.9+ 与 `ezdxf`；`ifcopenshell`/`openpyxl` 可选，用于更严格的 IFC 预检与 Excel 输出）。若手动复制，请把两个目录都放到对应客户端的 skills 目录。
 
 | 客户端 | 项目级 | 用户全局 |
 |---|---|---|
@@ -160,7 +160,7 @@ Copy-Item -Recurse -Force ".\skills\cad-building-modeler" "$env:USERPROFILE\.cla
    python3 scripts/build_skill_zip.py
    # → dist/cad-drawing-segmenter.zip（分图技能单包）
    # → dist/cad-building-modeler.zip（建模技能单包）
-   # → dist/cad-drawing-segmenter-plugin-v2.5.0.zip（完整插件包：.claude-plugin + 两技能 + mcp + docs + tests）
+   # → dist/cad-drawing-segmenter-plugin-v2.6.0.zip（完整插件包：.claude-plugin + 两技能 + mcp + docs + tests）
    ```
 2. Claude 网页版/桌面端：Settings → Capabilities（或 Features）→ Skills → Upload skill → 选择 zip。
 3. 需要开启 Code execution（代码执行）与 Files 能力，Skill 里的 Python 脚本才能在沙箱里运行。

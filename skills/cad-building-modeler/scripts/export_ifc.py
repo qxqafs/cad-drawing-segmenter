@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_ifc.py — 将参数化模型导出为 Revit 友好的 IFC4（v2.5.0）
+export_ifc.py — 将参数化模型导出为 Revit 友好的 IFC4（v2.6.0）
 
 目标链路：
   本插件模型 → building_model.ifc → Revit「文件→打开→IFC」转成可编辑原生模型
@@ -30,7 +30,7 @@ from quantities import compute_quantities, parse_main_bars
 
 IFC_NS = uuid.UUID("7d2f3c1e-5b7a-4c11-9e3a-2f6c8a1b4d5e")
 IFC_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
-EXPORT_VERSION = "2.5.0"
+EXPORT_VERSION = "2.6.0"
 
 
 def ifc_guid(key: str) -> str:

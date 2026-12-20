@@ -1,4 +1,4 @@
-# 通用提示词：从分类后的 CAD 图纸生成 model.json（cad-building-modeler v2.5.0）
+# 通用提示词：从分类后的 CAD 图纸生成 model.json（cad-building-modeler v2.6.0）
 
 > 使用方法：先运行 `cad-drawing-segmenter.py` 得到 `segments/*.dxf`、`result.json`、`relations.json`；把本提示词 + 这三个文件（或逐张图纸文本/截图/坐标）交给任意支持读文件或视觉的 AI，要求它只输出符合 `model-schema.md` 的 `model.json`。之后运行：
 > `python3 skills/cad-building-modeler/scripts/model_builder.py --spec model.json --out ./building_model_out`

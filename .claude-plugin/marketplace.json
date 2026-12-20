@@ -9,8 +9,8 @@
     {
       "name": "cad-drawing-segmenter",
       "source": "./",
-      "description": "v2.5：新增识图知识库桥接（SQLite+Wiki→model_spec）；CAD 图纸分割识别 + 参数化建筑算量模型（Revit 友好 IFC4 与 revit_handoff 桥接包 / 广联达 GTJ·GQI 分层 DXF / 工程量报告）；含安装专业三图对应与完整土建/钢筋/安装建模；v2.4 新增图纸范围门控与误判拦截（内装子图/详图/系统图）、混层文字回退与可追溯统计；保留 v2.3 真实风格识别与 IFC 快速校验缓存。",
-      "version": "2.5.0",
+      "description": "v2.6：新增块属性识图、CAD 读取画像、GTJ/GQI 风格三维预览与图层识别对照表；含 v2.5 识图知识库桥接（SQLite+Wiki→model_spec）；CAD 图纸分割识别 + 参数化建筑算量模型（Revit 友好 IFC4 与 revit_handoff 桥接包 / 广联达 GTJ·GQI 分层 DXF / 工程量报告）；含安装专业三图对应与完整土建/钢筋/安装建模；v2.4 新增图纸范围门控与误判拦截（内装子图/详图/系统图）、混层文字回退与可追溯统计；保留 v2.3 真实风格识别与 IFC 快速校验缓存。",
+      "version": "2.6.0",
       "author": {
         "name": "qxqafs"
       },
@@ -33,5 +33,5 @@
       ]
     }
   ],
-  "version": "2.5.0"
+  "version": "2.6.0"
 }

@@ -1,9 +1,9 @@
 ---
 name: cad-building-modeler
-description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割）先做图纸范围门控/误判拦截，再生成参数化三维建筑模型并导出算量成果：区分框架柱/构造柱/暗柱/端柱、框架梁/屋面框架梁/非框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋，以及给排水/消防/暖通/电气管道、风管、桥架、配管、设备。输出 Revit 友好 IFC4 模型与 `revit_handoff/` 桥接包、逐层 GTJ + 逐层逐专业 GQI 的 `glodon_cad/` 图纸包与识别前格式自检（Revit「文件→打开→IFC」→ 另存 .rvt → 广联达BIM算量 / Revit to GFC for GQI 导出 GFC → GTJ/GQI 导入）、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维示意 DXF、自然语言算量报告与预览图。用于“CAD→建筑模型→Revit→广联达算量/工程量核对”场景。
+description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割）先做图纸范围门控/误判拦截，再生成参数化三维建筑模型并导出算量成果：区分框架柱/构造柱/暗柱/端柱、框架梁/屋面框架梁/非框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋，以及给排水/消防/暖通/电气管道、风管、桥架、配管、设备。输出 Revit 友好 IFC4 模型与 `revit_handoff/` 桥接包、逐层 GTJ + 逐层逐专业 GQI 的 `glodon_cad/` 图纸包与识别前格式自检（Revit「文件→打开→IFC」→ 另存 .rvt → 广联达BIM算量 / Revit to GFC for GQI 导出 GFC → GTJ/GQI 导入）、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维示意 DXF、GTJ/GQI 风格三维预览图（`preview_gtj.png`/`preview_gqi.png`）、自然语言算量报告。支持读取 TEXT/MTEXT 与 INSERT 块属性并输出 CAD 读取画像；用于“CAD→建筑模型→Revit→广联达算量/工程量核对”场景。
 ---
 
-# cad-building-modeler（v2.5.0）
+# cad-building-modeler（v2.6.0）
 
 > 配套技能：`cad-drawing-segmenter`（v1.3.0，同一插件仓库）先把整套 CAD 按图框/楼层/专业/图种切成单张图并建立系统图↔大样图↔平面图关联；本技能负责把分类后的图纸变成**可算量、可交换的参数化建筑模型**。
 
@@ -36,6 +36,11 @@ description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割
 > - **新增 11 张真实施工图风格验证图**（`scripts/make_realworld_building_dxf.py`，26 构件、未匹配 0、19 类）与 `tests/test_realworld_recognition.py` 8 项；`scripts/benchmark_v23.py`（仓库根）可复现耗时/识别统计。
 > - 已用 `ifcopenshell` 对示例运行完整 IFC4 schema + EXPRESS 校验（0 错误），DXF 用 ezdxf 审计（0 错误）；**尚未在 Windows Revit/广联达客户端实测**，导入后请按 `revit_handoff/revit_glodon_import_guide.md` 与 `glodon/glodon_import_guide.md` 的核对清单人工复核。
 
+> **v2.6.0** 对照 B 站/抖音公开的 GTJ、GQI 建模成品画面做三项优化：
+> - **CAD 读取增强**（`cad_extract.py`）：新增 `_iter_text_entities` 读取 `INSERT` 块参照的 `ATTRIB` 属性文字（0 层属性继承 INSERT 图层，隐藏属性跳过；轴网解析同步支持块属性）；新增 `cad_reading_profile` 统计实体/图层/块/属性文字数，写入 `meta.extraction.recognition.reading_profile` 与 `report.md`「CAD 读取画像」。
+> - **GTJ/GQI 风格视图**（`render_views.py`）：`preview_gtj.png`（深色 GTJ 风格：柱紫/梁黄/板粉/墙橙/门窗蓝/基础绿/桩蓝，带轴网，整楼三维）、`preview_gqi.png`（深色 GQI 风格：给水/排水/消防/暖通/电气分色，风管矩形实体、设备/阀门盒体、建筑淡参照）、`preview.png`（浅色双联）；均由 `model.json` 同源渲染，**不是广联达客户端截图**。
+> - **广联达识别对照**：`glodon_cad/layer_mapping.csv`（图层→构件→识别命令→备注）；`glodon/glodon_import_guide.md` 增加 GTJ 成品特征与“轴网→柱→墙→门窗→梁→板→基础”识别顺序、GQI 专业分层与“实体模型”校验说明；`glodon_bridge.json` 登记预览图与图层映射表。
+> - **验证**：`tests/test_cad_reading_and_views.py` 6 项；全部示例重生成至 v2.6.0（`--strict-ifc` 0 错误、广联达静态自检通过）；合计 **71 项测试通过**。
 > **v2.5.0** 新增 **识图知识库桥接（`kb_bridge.py`）**：把 WorkBuddy「CAD 图纸知识库」类前置识图技能的产出（DWG/DXF → 构件条目 SQLite + Markdown Wiki）接成建模输入，而不是另起一套建模：
 > - `kb_bridge.py --kb <知识库目录或.sqlite> --out ./kb_import`：自动探查 SQLite 表/列，识别含构件类别/名称的构件表；支持直接几何列、bbox、`geometry/attributes/properties` JSON；读取同目录 `*.md` Wiki 标题/摘要生成 `comprehension.md`；输出 `knowledge_spec.json`（即 `cad-building-modeler` 的 model_spec，可直接交给 `model_builder.py --spec`）。
 > - **显式几何才建模**：类别映射到 `CATEGORY_MAP`（KZ/GZ/AZ/DZ、KL/WKL/L/LL/JCL、LB、MQ/Q、M/JL/KT/ZJF 等前缀 + 中文类别词）；只接受显式坐标/端点/截面/直径（可解析 `300×700`、`h=120`、`DN100`、`M1021` 等标注），缺几何或缺类别不编造，进入 `kb_digest.json` 的 `unresolved_samples` 与 `comprehension.md` 待补全表。
@@ -90,8 +95,9 @@ python3 tests/test_complex_building.py # 5 项（63 张复杂综合楼端到端�
 python3 tests/test_realworld_recognition.py # 8 项（11 张真实施工图风格/脏数据验证）
 python3 tests/test_scope_guard.py      # 8 项（26 张图纸范围门控/误判拦截验证）
 python3 tests/test_kb_bridge.py        # 7 项（识图知识库 SQLite+Wiki 桥接→建模验证）
+python3 tests/test_cad_reading_and_views.py # 6 项（v2.6 块属性识图/读取画像/GTJ-GQI 视图/图层映射）
 python3 tests/test_segmenter.py        # 29 项（原能力回归）
-python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统计基准（合计 65 项测试通过）
+python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统计基准（合计 71 项测试通过）
 ```
 
 实测演示输出（`examples/building_demo/`）：23 张图纸全部正确分类；楼层 `BASE -1.8/1.8`、`F1 0.0/3.6`、`F2 3.6/3.6`；提取 150 个构件、未匹配标注 0；土建/建筑 109 个（框架柱 24、框架梁 17、屋面框架梁 17、基础梁 5、现浇板 12、独立基础 12、剪力墙 2、砌体墙 8、门 4、窗 6、楼梯 2），安装 41 个；混凝土 122.484 m³、砌体 47.658 m³、模板 1310.98 m²、钢筋 15303.774 kg、安装长度 572.2 m；IFC 含 458 个 `IfcReinforcingBar` 实体，ifcopenshell 校验 0 错误；`glodon_cad/` 含 3 个单层 GTJ 文件 + 8 个单层单专业 GQI 文件，审计全部通过。
@@ -116,6 +122,7 @@ python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统�
 | `glodon_cad/GTJ-<楼层>.dxf` | **推荐 GTJ 识别文件**：每层一张（BASE/F1/…/RF），只含该层土建/建筑构件，原点为统一轴网、单位 mm；图层 `GTJ-轴网/柱边线/柱标注/梁边线/梁标注/板边线/板标注/墙边线/墙标注/基础/基础梁/门/窗/楼梯`；梁为多行平法集中标注 |
 | `glodon_cad/GQI-<楼层>-<专业>.dxf` | **推荐 GQI 识别文件**：每层按给排水/暖通/电气/消防/消防电拆文件；图层 `GQI-给水/排水/消防/空调水/空调风/防排烟/通风/强电/弱电/火灾报警/配管/弱电配管/火灾报警配管/设备/阀门` |
 | `glodon_cad/glodon_cad_package.json` | 逐层逐专业文件清单、构件数、软件去向 |
+| `glodon_cad/layer_mapping.csv` | **v2.6 新增**：每图层→构件/对象→GTJ/GQI 建议识别命令→标注备注（19 行，导入时照表逐项核对） |
 | `glodon_cad_import.dxf` | 全楼层汇总图（兼容旧流程；复杂工程建议优先用逐层文件） |
 | `model_3d.dxf` | 三维示意 DXF（按专业与钢筋分层，非广联达原生格式） |
 | `glodon/gtj_components.csv` | GTJ 构件表（楼层/构件类别/名称/截面/标高/配筋/体积/模板/钢筋量/来源图） |
@@ -127,7 +134,9 @@ python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统�
 | `glodon/glodon_import_guide.md` | GTJ/GQI 逐步导入、楼层表、对账清单、边界 |
 | `glodon/glodon_recognition_check.md` / `.json` | **识别前格式自检**：每个 GTJ/GQI DXF 的 audit 结果、图层/构件数、梁集中标注覆盖、逐构件标签对齐；性质是静态格式自检，不是 Windows 客户端实测 |
 | `report.md` | 中文算量报告（概览、分类统计、楼层汇总、构件明细、钢筋、安装、广联达路径、待复核、识别质量与误判拦截、口径） |
-| `preview.png` | 三维轴测预览（matplotlib） |
+| `preview.png` | 浅色双联预览：左 GTJ 风格土建、右 GQI 风格安装（v2.6 起） |
+| `preview_gtj.png` | 深色 GTJ 风格土建三维视图：分色构件+轴网+整楼（v2.6 新增） |
+| `preview_gqi.png` | 深色 GQI 风格安装三维视图：分专业管线/风管/设备/阀门+建筑淡参照（v2.6 新增） |
 
 ## 支持的构件种类（`category`）
 

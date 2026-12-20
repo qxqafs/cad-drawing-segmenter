@@ -1,6 +1,7 @@
 {
-  "version": "2.5.0",
-  "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。",
+  "version": "2.6.0",
+  "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。图层与识别动作见 layer_mapping.csv。",
+  "layer_mapping_csv": "layer_mapping.csv",
   "files": [
     {
       "file": "GTJ-F1.dxf",

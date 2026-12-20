@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.5.0）
+export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.6.0）
 
 产物（写入 <out>/revit_handoff/）：
   revit_import.ifc               供 Revit「文件 → 打开 → IFC」打开的 IFC4 模型

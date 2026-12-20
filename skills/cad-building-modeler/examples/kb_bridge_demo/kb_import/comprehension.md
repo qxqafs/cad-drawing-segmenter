@@ -1,6 +1,6 @@
 # CAD 识图知识库理解底稿（cad-building-modeler kb_bridge）
 
-> 工具：kb_bridge v2.5.0｜生成日期：2026-12-21｜来源：skills/cad-building-modeler/examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite
+> 工具：kb_bridge v2.6.0｜生成日期：2026-12-21｜来源：skills/cad-building-modeler/examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite
 
 ## 一、识图概况
 

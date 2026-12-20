@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/glodon-bridge",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
   "storeys": [
     {
@@ -593,6 +593,10 @@
     "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
     "glodon_recognition_check": "glodon/glodon_recognition_check.md",
     "glodon_cad_dir": "glodon_cad/",
+    "glodon_layer_mapping_csv": "glodon_cad/layer_mapping.csv",
+    "preview_gtj": "preview_gtj.png",
+    "preview_gqi": "preview_gqi.png",
+    "combined_preview": "preview.png",
     "glodon_cad_package_json": "glodon_cad/glodon_cad_package.json",
     "gtj_cad_files": [
       "GTJ-BASE.dxf",
@@ -626,7 +630,12 @@
     ],
     "revit_ifc_class_map_csv": "revit_handoff/revit_ifc_class_map.csv",
     "revit_ifc_check": "revit_handoff/revit_ifc_check.md",
-    "glodon_recognition_check_json": "glodon/glodon_recognition_check.json"
+    "glodon_recognition_check_json": "glodon/glodon_recognition_check.json",
+    "previews": [
+      "preview_gtj.png",
+      "preview_gqi.png",
+      "preview.png"
+    ]
   },
   "glodon_import_paths": {
     "gtj_from_cad": "GTJ 对应楼层「添加图纸」导入 glodon_cad/GTJ-<楼层>.dxf → 提取轴网 → 识别柱/墙/门窗/梁/板/基础；全层汇总见 glodon_cad_import.dxf",
@@ -646,7 +655,7 @@
   },
   "revit_handoff": {
     "tool": "cad-building-modeler/revit-bridge",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
     "files": {
       "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -700,8 +709,8 @@
       "warnings": [],
       "express_rules_checked": true,
       "validation_mode": "express+basic",
-      "cache_hit": null,
-      "ifc_sha256": "1c042f6a32f08dc78e24d6e1d429d1b42d0fa50f3462aa1d2437ecf2120e71a0",
+      "cache_hit": "strict",
+      "ifc_sha256": "6db2b9c5524d3944307ca919530717e6043037cea1eb0e54da4c0e53bca2be0f",
       "basic_errors": [],
       "express_errors": []
     },

@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "project": "两层框架建筑（CAD 自动提取）",
     "generated_at": "2026-12-21",
     "source_segment_dir": "/tmp/regen_v24/scope_guard_building_demo_seg",
@@ -28,6 +28,52 @@
           "valve": 2,
           "wall": 10,
           "wall_column": 2
+        },
+        "reading_profile": {
+          "sheets": 26,
+          "entity_totals": {
+            "TEXT": 400,
+            "LINE": 416,
+            "LWPOLYLINE": 52
+          },
+          "layers": [
+            "0",
+            "A-墙体标注",
+            "A-门窗标注",
+            "GQI-强电",
+            "GQI-空调风",
+            "GQI-给水",
+            "GQI-设备",
+            "GQI-配管",
+            "GQI-防排烟",
+            "GTJ-墙",
+            "GTJ-墙柱",
+            "GTJ-板",
+            "GTJ-柱",
+            "GTJ-梁",
+            "GTJ-楼梯",
+            "P-排水管道",
+            "P-给水管道",
+            "P-阀门",
+            "S-基础标注",
+            "S-基础梁标注",
+            "S-板平法标注",
+            "S-柱平法标注",
+            "S-梁原位标注",
+            "S-梁集中标注",
+            "S-楼层表",
+            "S-说明",
+            "S-轴网",
+            "内装-门窗",
+            "图名",
+            "图框",
+            "图签",
+            "平法标注",
+            "轴网"
+          ],
+          "inserts": 0,
+          "insert_attrib_texts": 0,
+          "blocks_sample": {}
         },
         "methods": {
           "inferred_span": 2,

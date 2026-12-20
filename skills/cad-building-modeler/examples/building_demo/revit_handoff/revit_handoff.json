@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/revit-bridge",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "project": "两层框架建筑（CAD 自动提取）",
   "files": {
     "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -54,8 +54,8 @@
     "warnings": [],
     "express_rules_checked": true,
     "validation_mode": "express+basic",
-    "cache_hit": null,
-    "ifc_sha256": "58d02ac6845de8eb46cd332ce8faaa08b740a75a510eb02a0c5d80f1f5ca32a7",
+    "cache_hit": "strict",
+    "ifc_sha256": "a5341884e544ecd0798529ef37cf55d326adac63567784c27ac41e718c6b206f",
     "basic_errors": [],
     "express_errors": []
   },

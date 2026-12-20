@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 export_dxf.py — 导出广联达 GTJ/GQI 友好的分层二维 DXF（glodon_cad_import.dxf）
-                 与三维线框/实体示意 DXF（model_3d.dxf），v2.5.0
+                 与三维线框/实体示意 DXF（model_3d.dxf），v2.6.0
 
 广联达导入定位：
   - glodon_cad_import.dxf 是给 GTJ/GQI “添加图纸 / 导入图纸”的二维 CAD：
@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import ezdxf
 from ezdxf.enums import TextEntityAlignment
 
-from model_schema import segment_length_2d, segment_length_3d
+from model_schema import VERSION, segment_length_2d, segment_length_3d
 
 LAYER_COLORS = {
     "GTJ-轴网": 8, "GTJ-柱边线": 1, "GTJ-柱标注": 1, "GTJ-梁边线": 3, "GTJ-梁标注": 3,
@@ -299,9 +299,38 @@ def export_glodon_package(model: Dict[str, Any], out_dir: str) -> List[Dict[str,
             info.append({"file": fn, "software": "GQI", "storey": s["name"], "storey_id": sid,
                          "professional": grp, "elements": len(els),
                          "layers": sorted({e.dxf.layer for e in doc.modelspace() if e.dxf.layer != "GTJ-轴网" and e.dxf.layer != "0"})})
+    # 图层 → GTJ/GQI 识别动作对照表（给 Windows 客户端逐项照着识别）
+    layer_rows = [
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-轴网", "建筑轴网", "先提取轴网并定位到 (0,0)，再识别构件", "每层文件均带轴网，CAD 单位 mm"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-柱边线", "柱轮廓（闭合矩形）", "识别柱 → 提取柱边线", "框架柱/构造柱/暗柱/端柱同名编号"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-柱标注", "柱编号与截面", "识别柱 → 提取柱标注", "格式：KZ1 500×500"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-墙边线", "剪力墙/砌体墙", "识别墙 → 提取墙边线", "含墙厚与高度方向按楼层高"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-墙标注", "墙编号/厚度/材质", "识别墙 → 提取墙标注", "格式：Q1 200 剪力墙"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-梁边线", "梁轮廓线", "识别梁 → 提取梁边线", "先墙柱后梁，梁顶标高按层顶"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-梁标注", "梁集中标注（多行平法）", "识别梁 → 提取梁集中标注", "首行 KL1(1) 300×700，后续箍筋/通长筋/侧面筋；原位标注在独立文本"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-基础梁", "基础梁（含集中标注）", "识别基础梁 → 提取边线+标注", "与 GTJ-梁边线分开图层，避免并入楼层框架梁"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-板边线", "现浇板轮廓（闭合多段线）", "识别板 → 提取板边线", "闭合多段线，可点选自动识别板"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-板标注", "板编号/厚度", "识别板 → 提取板标注", "格式：LB1 h=120"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-基础", "独立基础/承台/桩", "识别基础 → 提取基础边线/标注", "基础层文件；桩按圆柱直径绘制"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-门", "门洞口（闭合矩形）", "识别门窗洞 → 提取门窗洞边线", "先砌体墙，再识别门窗洞；标签 M1021 1000×2100"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-窗", "窗洞口（闭合矩形）", "识别门窗洞 → 提取门窗洞边线", "标签 C1515 1500×1500，窗台高在表格备注"),
+        ("GTJ", "GTJ-<楼层>.dxf", "GTJ-楼梯", "楼梯间轮廓", "识别楼梯 → 按板式/梁式楼梯补参数", "平面轮廓 + 标签，梯段踏步需在属性中确认"),
+        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-给水 / GQI-排水 / GQI-消防 / GQI-空调水", "管道（平面段）", "识别管道 → 按图层选取对应系统 → 提取管线", "含 DN 标注；立管在 GQI 中按层高布置/识别立管"),
+        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-空调风 / GQI-防排烟 / GQI-通风", "风管（矩形截面）", "识别风管 → 提取风管边线", "标签含宽×高，单位为 mm"),
+        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-强电 / GQI-弱电 / GQI-火灾报警", "桥架", "识别桥架 → 提取桥架边线", "标签宽×高；弱电与火灾报警独立图层"),
+        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-配管 / GQI-弱电配管 / GQI-火灾报警配管", "配管（电线导管）", "识别电线导管 → 提取配管", "标签含 PC25 等管径与穿线根数；按专业分图层互不串系统"),
+        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-设备", "设备（配电箱/风机/泵等）", "识别设备 → 提取设备", "平面方框 + 名称/尺寸标签；设备表可用于核对"),
+        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-阀门", "阀门/附件", "识别阀门 → 提取阀门", "标签含 DN 规格；消防、给排水分开统计"),
+    ]
+    import csv as _csv
+    with (root / "layer_mapping.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        w = _csv.writer(f)
+        w.writerow(["软件", "适用文件", "图层", "对应构件/对象", "GTJ/GQI建议操作", "识别备注"])
+        w.writerows(layer_rows)
     pkg = {
-        "version": "2.5.0",
-        "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。",
+        "version": VERSION,
+        "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。图层与识别动作见 layer_mapping.csv。",
+        "layer_mapping_csv": "layer_mapping.csv",
         "files": info,
         "gtj_file_count": sum(1 for i in info if i["software"] == "GTJ"),
         "gqi_file_count": sum(1 for i in info if i["software"] == "GQI"),

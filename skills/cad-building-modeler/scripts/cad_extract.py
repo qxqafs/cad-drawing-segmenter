@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.5.0）
+cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.6.0）
 
 输入：cad_segmenter.py 的输出目录（result.json + segments/*.dxf）
 能力：按标准标注语法识别 柱/基础/基础梁/梁/板/墙/门窗/楼梯 + 给排水/消防/暖通/电气 管道风管桥架配管设备，
@@ -361,19 +361,81 @@ def _sheet_scope(cls: Dict[str, Any]) -> Dict[str, Any]:
             "reason": f"未知图种或无主模型平面图特征（code={code or '空'}）"}
 
 
+def _iter_text_entities(space: Any):
+    """遍历 TEXT/MTEXT 以及块参照 INSERT 的属性 ATTRIB（很多结构图把柱号/轴号写在块属性里）。
+    返回 (entity, effective_layer)。块属性优先用属性自身图层，空则沿用 INSERT 图层。
+    """
+    for ent in space.query("TEXT MTEXT"):
+        yield ent, str(ent.dxf.get("layer", ""))
+    try:
+        inserts = space.query("INSERT")
+    except Exception:
+        inserts = []
+    for ins in inserts:
+        ins_layer = str(ins.dxf.get("layer", ""))
+        for att in getattr(ins, "attribs", []) or []:
+            try:
+                if att.is_invisible:
+                    continue
+            except Exception:
+                pass
+            raw = str(att.dxf.get("text", "") or "").strip()
+            if not raw:
+                continue
+            att_layer = str(att.dxf.get("layer", "") or "")
+            if att_layer in {"", "0"}:
+                att_layer = ins_layer  # 块属性常放在 0 层，按 CAD 惯例继承 INSERT 图层
+            yield att, att_layer
+
+
 def _collect_text_items(doc: Any) -> List[Dict[str, Any]]:
-    """单遍读取 TEXT/MTEXT，返回归一化后的文本项（含原始坐标）。"""
+    """单遍读取 TEXT/MTEXT/INSERT-ATTRIB，返回归一化后的文本项（含原始坐标）。"""
     items: List[Dict[str, Any]] = []
-    for ent in doc.modelspace().query("TEXT MTEXT"):
-        raw = _text_value(ent)
+    for ent, layer in _iter_text_entities(doc.modelspace()):
+        try:
+            raw = _text_value(ent)
+        except Exception:
+            raw = str(ent.dxf.get("text", "") or "").strip()
         if not raw:
             continue
-        layer = str(ent.dxf.get("layer", ""))
         x, y = _text_pos(ent)
         items.append({"idx": len(items), "layer": layer, "raw": raw,
                       "txt": normalize_cad_text(raw), "x": x, "y": y,
-                      "role": _layer_role(layer)})
+                      "role": _layer_role(layer),
+                      "source_entity": ent.dxftype()})
     return items
+
+
+def cad_reading_profile(doc: Any) -> Dict[str, Any]:
+    """CAD 图纸读取画像（用于报告展示“读到了什么”）：实体计数、图层、块与属性数量。
+    只做只读统计，不改变模型；用于排查“文字在块属性里/图层为空”等真实图纸问题。
+    """
+    from collections import Counter
+    msp = doc.modelspace()
+    ent_counts = Counter()
+    layers = set()
+    block_names = Counter()
+    attr_texts = 0
+    for ent in msp:
+        t = ent.dxftype()
+        ent_counts[t] += 1
+        ly = str(ent.dxf.get("layer", "") or "")
+        if ly:
+            layers.add(ly)
+        if t == "INSERT":
+            bn = str(ent.dxf.get("name", "") or "")
+            if bn:
+                block_names[bn] += 1
+            for att in getattr(ent, "attribs", []) or []:
+                if str(att.dxf.get("text", "") or "").strip():
+                    attr_texts += 1
+    return {
+        "entities": dict(ent_counts.most_common()),
+        "layers": sorted(layers),
+        "inserts": sum(block_names.values()),
+        "insert_attrib_texts": attr_texts,
+        "top_blocks": dict(block_names.most_common(12)),
+    }
 
 
 def _grid_from_items(items: List[Dict[str, Any]]) -> Tuple[Dict[str, Tuple[float, float]], Optional[Tuple[float, float]]]:
@@ -567,11 +629,13 @@ def _infer_storey_key(title: str, floor: str = "") -> str:
 
 def _parse_grid_from_sheet(msp) -> Dict[str, Tuple[float, float]]:
     pts: Dict[str, Tuple[float, float]] = {}
-    for e in msp.query("TEXT MTEXT"):
-        layer = str(e.dxf.get("layer", ""))
+    for e, layer in _iter_text_entities(msp):
         if "轴网" not in layer and "轴线" not in layer:
             continue
-        txt = _text_value(e)
+        try:
+            txt = _text_value(e)
+        except Exception:
+            txt = str(e.dxf.get("text", "") or "").strip()
         m = re.match(r"^([A-Za-z]+)(\d+)$", txt)
         if not m:
             continue
@@ -786,9 +850,20 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
     normalized_changed = 0
     role_counts: Dict[str, int] = {}
     ignored_layer_texts = 0
-    for _sh, doc in sheet_docs:
+    reading_profile: Dict[str, Any] = {"sheets": len(sheet_docs), "entity_totals": {}, "layers": [],
+                                       "inserts": 0, "insert_attrib_texts": 0, "blocks_sample": {}}
+    for sh, doc in sheet_docs:
         its = _collect_text_items(doc)
         items_cache[id(doc)] = its
+        prof = cad_reading_profile(doc)
+        for ek, ev in prof["entities"].items():
+            reading_profile["entity_totals"][ek] = reading_profile["entity_totals"].get(ek, 0) + ev
+        reading_profile["layers"] = sorted(set(reading_profile["layers"]) | set(prof["layers"]))
+        reading_profile["inserts"] += prof["inserts"]
+        reading_profile["insert_attrib_texts"] += prof["insert_attrib_texts"]
+        for bk, bv in prof["top_blocks"].items():
+            reading_profile["blocks_sample"][bk] = reading_profile["blocks_sample"].get(bk, 0) + bv
+        reading_profile["blocks_sample"] = dict(sorted(reading_profile["blocks_sample"].items(), key=lambda kv: -kv[1])[:16])
         for it in its:
             if it["txt"] != it["raw"]:
                 normalized_changed += 1
@@ -834,6 +909,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
     rec: Dict[str, Any] = {
         "normalized_texts": normalized_changed,
         "layer_roles": dict(sorted(role_counts.items())),
+        "reading_profile": reading_profile,
         "methods": {},
         "confidence_buckets": {"high>=0.9": 0, "medium0.8-0.9": 0, "low<0.8": 0},
         "multiline_clusters": 0,

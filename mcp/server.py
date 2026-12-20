@@ -102,7 +102,7 @@ TOOLS: List[Dict[str, Any]] = [
     {
         "name": "build_building_model",
         "description": "从结构化模型 spec（model.json）或 cad_segmenter 输出目录生成完整参数化建筑模型：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、给排水/消防/暖通/电气管道风管桥架配管设备；"
-                       "计算混凝土/模板/钢筋/砌体/安装工程量（逐条公式），输出 Revit 友好 IFC4 模型（中文类型名/材料/门窗洞口/机电系统）、revit_handoff/ 桥接包（revit_import.ifc、逐构件映射表、Revit→GTJ/GQI 逐步指南、IFC 预检）、广联达 GTJ/GQI 分层 DXF、三维示意 DXF、preview.png、report.md 与 glodon/ 桥接包（CSV+Excel+导入指南）。"
+                       "计算混凝土/模板/钢筋/砌体/安装工程量（逐条公式），输出 Revit 友好 IFC4 模型（中文类型名/材料/门窗洞口/机电系统）、revit_handoff/ 桥接包（revit_import.ifc、逐构件映射表、Revit→GTJ/GQI 逐步指南、IFC 预检）、广联达 GTJ/GQI 分层 DXF、三维示意 DXF、preview.png/preview_gtj.png/preview_gqi.png（GTJ/GQI 风格三维预览）、report.md（含 CAD 读取画像）与 glodon/ 桥接包（CSV+Excel+导入指南+layer_mapping.csv）。读取 TEXT/MTEXT 与 INSERT 块属性文字。"
                        "注意：不直接写 .GTJ/.GQI/.gfc2 闭源二进制；广联达导入走分层 DXF，或 IFC→Revit→广联达BIM算量/Revit to GFC for GQI 导出 GFC→GTJ/GQI。",
         "inputSchema": {
             "type": "object",
@@ -110,7 +110,7 @@ TOOLS: List[Dict[str, Any]] = [
                 "spec_path": {"type": "string", "description": "模型参数 JSON（model.json/model_spec.json）绝对路径；与 segment_dir 二选一"},
                 "segment_dir": {"type": "string", "description": "cad_segmenter 输出目录（含 result.json 与 segments/）；二选一"},
                 "output_dir": {"type": "string", "description": "输出目录；默认 <输入目录>/building_model_out"},
-                "preview": {"type": "boolean", "description": "是否生成 preview.png，默认 true"},
+                "preview": {"type": "boolean", "description": "是否生成 preview.png / preview_gtj.png / preview_gqi.png，默认 true"},
                 "ifc": {"type": "boolean", "description": "是否生成 building_model.ifc，默认 true"},
                 "dxf": {"type": "boolean", "description": "是否生成 glodon_cad_import.dxf 与 model_3d.dxf，默认 true"},
             },
@@ -182,6 +182,8 @@ def _builder_common(a: Dict[str, Any], default_subdir: str, glodon_only: bool = 
         "report": str(out / "report.md"),
         "ifc": str(out / "building_model.ifc") if Path(out / "building_model.ifc").exists() else None,
         "preview": str(out / "preview.png") if Path(out / "preview.png").exists() else None,
+        "preview_gtj": str(out / "preview_gtj.png") if Path(out / "preview_gtj.png").exists() else None,
+        "preview_gqi": str(out / "preview_gqi.png") if Path(out / "preview_gqi.png").exists() else None,
         "revit_handoff": manifest.get("revit_handoff", {}).get("files") if manifest.get("revit_handoff") else None,
         "revit_ready": manifest.get("revit_handoff", {}).get("ready_for_revit") if manifest.get("revit_handoff") else None,
         "native_binary_written": False,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.5.0
+model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.6.0
 
 用法：
   python3 model_builder.py --spec model.json --out ./out
@@ -33,6 +33,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from export_dxf import export_3d_dxf, export_glodon_dxf, export_glodon_package, export_preview_png  # noqa: E402
+from render_views import render_model_views  # noqa: E402
 from export_glodon import write_glodon_bridge  # noqa: E402
 from glodon_audit import audit_glodon_package  # noqa: E402
 from export_revit_bridge import build_revit_handoff  # noqa: E402
@@ -68,8 +69,21 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
         f"- 混凝土：**{_fmt(t['concrete_m3'])} m³**；砌体：**{_fmt(t['masonry_m3'])} m³**；模板：**{_fmt(t['formwork_m2'])} m²**",
         f"- 钢筋：**{_fmt(t['rebar_kg'])} kg**（{_fmt(t['rebar_kg']/1000.0)} t）；钢构件/管道/风管重量：{_fmt(t['weight_kg'])} kg",
         f"- 安装：管道/风管/桥架/配管长度 {_fmt(t['length_m'])} m；表面积 {_fmt(t['surface_m2'])} m²；设备/阀门 {int(t['count'])} 台/个",
-        f"- 生成文件：IFC {'已生成' if ifc_ok else '未生成'}；广联达分层 DXF 已生成；桥接表 {manifest['counts']['elements']} 行；预览图 {'已生成' if preview_ok else '未生成'}",
+        f"- 生成文件：IFC {'已生成' if ifc_ok else '未生成'}；广联达分层 DXF 已生成；桥接表 {manifest['counts']['elements']} 行；三维预览图 {'已生成' if preview_ok else '未生成'}",
+        "- 三维视图：`preview.png`（土建 GTJ 风格 + 安装 GQI 风格双联）、`preview_gtj.png`、`preview_gqi.png`（均为参数模型同源渲染，非广联达客户端截图）。",
     ]
+    ex = (model.get("meta") or {}).get("extraction") or {}
+    rp = ((ex.get("recognition") or {}).get("reading_profile")) if isinstance(ex, dict) else None
+    if isinstance(rp, dict) and rp:
+        et = rp.get("entity_totals") or {}
+        lines += [
+            "",
+            "### CAD 读取画像（插件实际从图纸读取到的实体）",
+            "",
+            f"- 图纸 {rp.get('sheets', 0)} 张；实体类型计数：" + "、".join(f"{k} {v}" for k, v in list(et.items())[:10]) + "。",
+            f"- 图层 {len(rp.get('layers') or [])} 个；块参照 INSERT {rp.get('inserts', 0)} 个，块属性文字 {rp.get('insert_attrib_texts', 0)} 条（如有，已纳入柱号/梁号/轴号识别）。",
+            "- 说明：块名样本仅用于核对图块是否被读到，不把块名直接当构件；未标注几何的图块不会自动猜测尺寸。",
+        ]
     kb = (model.get("meta") or {}).get("knowledge_base")
     if isinstance(kb, dict) and kb:
         lines += [
@@ -347,8 +361,19 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
     } if glodon_audit else None)
     (glodon_dir / "glodon_bridge.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     preview_ok = False
+    preview_files: List[str] = []
     if make_preview:
-        preview_ok = export_preview_png(model, str(out / "preview.png"))
+        vr = render_model_views(model, str(out))
+        if vr.get("ok"):
+            preview_ok = True
+            preview_files = vr.get("files", [])
+        else:
+            preview_ok = export_preview_png(model, str(out / "preview.png"))
+            preview_files = ["preview.png"] if preview_ok else []
+        manifest.setdefault("files", {})["previews"] = preview_files
+        manifest.setdefault("files", {})["preview_gtj"] = "preview_gtj.png" if "preview_gtj.png" in preview_files else None
+        manifest.setdefault("files", {})["preview_gqi"] = "preview_gqi.png" if "preview_gqi.png" in preview_files else None
+        (glodon_dir / "glodon_bridge.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     # 供报告使用的钢筋明细
     from export_glodon import build_rebar_rows
     manifest["_rebar_rows"] = build_rebar_rows(model, qall)
@@ -359,11 +384,11 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
     (out / "report.md").write_text(report, encoding="utf-8")
     manifest.pop("_rebar_rows", None)
     return {"out_dir": str(out), "model": model, "quantities": qall, "manifest": manifest, "preview": preview_ok,
-            "revit_manifest": revit_manifest, "glodon_audit": glodon_audit}
+            "preview_files": preview_files, "revit_manifest": revit_manifest, "glodon_audit": glodon_audit}
 
 
 def main(argv: List[str] = None) -> int:
-    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.5.0）")
+    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.6.0）")
     ap.add_argument("--spec", help="模型参数 JSON（model.json / model_spec.json）")
     ap.add_argument("--segment-dir", help="cad_segmenter 输出目录（含 result.json 与 segments/*.dxf），自动提取构件后建模")
     ap.add_argument("--out", "-o", default="./building_model_out", help="输出目录")

@@ -52,6 +52,12 @@ WorkBuddy 技能分享页《CAD 图纸知识库》（`skill_2124778957772251136`
 - **验证**：合成知识库演示（SQLite 13 行 + Wiki，含 JSON geometry、mm 平面 + m 标高、楼层表）→ **11 个构件、10 类、2 行待补全（未映射 1、缺截面 1）**；GTJ F1/F2 与 GQI 给排水/暖通/电气静态自检通过、IFC 0 错误；`tests/test_kb_bridge.py` 7 项，全部测试合计 **65 项通过**；示例 `skills/cad-building-modeler/examples/kb_bridge_demo/`。
 - **边界**：分享页只公开技能说明，未提供内部 SQLite 表结构与技能包；自动探查按常见列名/JSON 几何工作，真实技能包接入后需用实际数据库再跑一次回归。
 
+**v2.6.0 针对“看懂 CAD + 像 GTJ/GQI 成品一样建模”做优化（参考 B 站/抖音 GTJ、GQI 公开成品画面）**：
+- **看图更全（`cad_extract.py`）**：除 `TEXT/MTEXT` 外，新增读取块参照 `INSERT` 的 `ATTRIB` 属性文字（不少结构图把柱号/轴号写在图块属性里；0 层属性按 CAD 惯例继承 INSERT 图层，隐藏属性跳过）；轴网解析同步支持块属性；`report.md` 新增「CAD 读取画像」（实体计数、图层数、INSERT 与属性文字数量），便于排查“图上有字但没读到”。
+- **建模成品可视化（`render_views.py`）**：不再只有一张白底单色轴测图，新增 `preview_gtj.png`（GTJ 风格深色视图：柱紫/梁黄/板粉/墙橙/门窗蓝/基础绿/桩蓝、轴网、整楼三维）、`preview_gqi.png`（GQI 风格深色视图：给水/排水/消防/暖通/电气按系统分色，风管矩形实体、设备/阀门盒体、建筑淡参照）与 `preview.png`（浅色 2 联报告图）；**均为 `model.json` 同源渲染，不是广联达客户端截图**。
+- **进广联达更顺（`export_dxf.py` / `export_glodon.py`）**：`glodon_cad/` 新增 `layer_mapping.csv`（GTJ/GQI 每个图层→对应构件→识别命令→标注说明，共 19 行），`glodon_import_guide.md` 增加“GTJ/GQI 成品模型对照 + 识别/建模顺序 + 三维核对”和 v2.6 CAD 识图增强说明；`glodon_bridge.json` 登记预览图与图层映射表。
+- **验证**：新增 `tests/test_cad_reading_and_views.py` 6 项（块属性采集/归一化、块属性轴网、读取画像、隐藏属性过滤、GTJ/GQI 视图三图生成、`layer_mapping.csv`）；全部 5 个示例以 v2.6.0 重新生成并通过 `--strict-ifc` 与广联达包静态自检；全部测试合计 **71 项通过**。仍未在 Windows Revit/GTJ/GQI 客户端实测，导入以客户端复核为准。
+
 **v1.2 起针对复杂整套图纸加固**：多楼栋同图号隔离（按图名/图内 `1#楼`、`2#楼` 区分）、跨层同名剖面按同层优先不串层、乱序拆行梁标注按空间最近归属（不再依赖 DXF 文字创建顺序）、侧面筋 G/N 类型必须一致才判一致、结论 `pass` 要求四项核心（截面/箍筋/上筋/下筋）全部双方有值且一致；并内置 46 张、两栋楼的复杂压力测试图纸（`make_stress_dxf.py`）。
 
 > 它同时是：① [Agent Skills](https://skills.sh) 标准 Skill（SKILL.md）；② Claude Code 插件市场插件；③ MCP stdio 服务。
@@ -59,7 +65,7 @@ WorkBuddy 技能分享页《CAD 图纸知识库》（`skill_2124778957772251136`
 
 ---
 
-## 零、v2.0 ~ v2.5 建筑建模与 Revit / 广联达桥接（`cad-building-modeler`）
+## 零、v2.0 ~ v2.6 建筑建模与 Revit / 广联达桥接（`cad-building-modeler`）
 
 新技能位于 [`skills/cad-building-modeler/`](skills/cad-building-modeler/)，与本插件同仓库、同安装方式（`npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler`）。
 
@@ -78,13 +84,14 @@ python3 skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/
 - 工程量：混凝土 **122.484 m³**、砌体 **47.658 m³**、模板 **1310.98 m²**、钢筋 **15303.774 kg**（15.30 t）、安装长度 **572.20 m**；
 - `building_model.ifc`：IFC4 校验 **0 错误**，含 24 柱、39 梁、12 板、10 墙、12 基础、2 楼梯、4 门、6 窗、**458 个 IfcReinforcingBar 物理钢筋实体**，每个构件带 `Pset_Glodon` 与 `IfcElementQuantity`；v2.1 另含 10 个 `IfcOpeningElement` 墙体洞口、9 个 `IfcDistributionSystem`、5 种 `IfcMaterial`、23 个 `IfcPipeSegment`、4 个 `IfcDuctSegment`、8 个 `IfcCableCarrierSegment`、`IfcValve`/`IfcElectricDistributionBoard` 及 `IfcXxxType` 类型对象；`revit_handoff/` 6 个文件预检 `ready_for_revit=true`、命名检查 150/150 通过；
 - `glodon_cad_import.dxf` / `model_3d.dxf` ezdxf 审计 0 错误；`glodon/glodon_workbook.xlsx` 含 4 张表（GTJ 109 行、GQI 41 行、钢筋 245 行、全部 150 行）；
-- 测试：`python3 tests/test_model_builder.py` **8 项通过**；`python3 tests/test_segmenter.py` **29 项通过**；加复杂 5 项、真实风格 8 项、范围门控 8 项、知识库桥接 7 项共 **65 项通过**（v2.5.0）。
+- 测试：`python3 tests/test_model_builder.py` **8 项通过**；`python3 tests/test_segmenter.py` **29 项通过**；加复杂 5 项、真实风格 8 项、范围门控 8 项、知识库桥接 7 项、v2.6 识图/视图/图层映射 6 项共 **71 项通过**（v2.6.0）。
+- 三维成品预览：`preview_gtj.png`（GTJ 风格土建）、`preview_gqi.png`（GQI 风格安装）、`preview.png`（双联报告图），为参数模型同源渲染，不是广联达客户端截图。
 
 ### 输出怎么进广联达
 
 | 路径 | 文件 | 导入方法 |
 |---|---|---|
-| A 直接识别（最快，v2.3 推荐） | `glodon_cad/GTJ-<楼层>.dxf`、`glodon_cad/GQI-<楼层>-<专业>.dxf` | GTJ 在对应楼层「添加图纸」导入单层 `GTJ-*.dxf` → 识别轴网/柱/墙/门窗/梁/板/基础；GQI 在对应楼层/专业导入单层单专业 `GQI-*.dxf` → 给排水/暖通/电气/消防/消防电；全楼层汇总仍在 `glodon_cad_import.dxf` |
+| A 直接识别（最快，v2.6 推荐） | `glodon_cad/GTJ-<楼层>.dxf`、`glodon_cad/GQI-<楼层>-<专业>.dxf`、`glodon_cad/layer_mapping.csv` | GTJ 在对应楼层「添加图纸」导入单层 `GTJ-*.dxf` → 识别轴网/柱/墙/门窗/梁/板/基础；GQI 在对应楼层/专业导入单层单专业 `GQI-*.dxf` → 给排水/暖通/电气/消防/消防电；全楼层汇总仍在 `glodon_cad_import.dxf` |
 | B Revit → GTJ（完整三维） | `revit_handoff/revit_import.ifc` | Revit `文件 → 打开 → IFC 选项` 检查类映射 → `文件 → 打开 → IFC` 打开 → 另存 `.rvt` → `广联达BIM算量` 选项卡：工程设置→楼层转化→构件转化→导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC |
 | C Revit → GQI（安装三维） | `revit_handoff/revit_import.ifc` | Revit 安装 `Revit to GFC for GQI` → 导出安装计量文件 `.gfc` → GQI `导入Revit三维实体` / `导入GFC` |
 | D 安装联动 | GTJ `.gshmd` | GTJ「左上角 T → 导出 gshmd」→ GQI「导入土建模型」；GQI 安装也可用路径 A 的 `GQI-*` 图层 |
