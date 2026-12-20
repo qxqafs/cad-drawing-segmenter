@@ -1,4 +1,4 @@
-# trigger 2
+# trigger 3
 name: sync-v12
 on:
   push:
@@ -16,7 +16,15 @@ jobs:
       - name: Apply v1.2 bundle and push
         run: |
           set -e
-          curl -fsSL "https://aka.doubaocdn.com/s/CV2VKxQDuv" -o /tmp/v12_bundle.tgz
+          URL="https://aka.doubaocdn.com/s/CV2VKxQDuv"
+          ok=0
+          for opt in "-4 --silent --show-error" "--http1.1 --silent --show-error" "-k --silent --show-error"; do
+            echo "try curl $opt"
+            if curl $opt --connect-timeout 20 --max-time 120 --retry 2 --retry-all-errors -fL "$URL" -o /tmp/v12_bundle.tgz; then ok=1; break; fi
+            echo "attempt failed, continue"
+          done
+          if [ "$ok" != "1" ]; then echo "all download attempts failed"; exit 1; fi
+          ls -l /tmp/v12_bundle.tgz
           tar -xzf /tmp/v12_bundle.tgz -C .
           git rm -f .github/workflows/sync-v12.yml
           git config user.name "github-actions[bot]"
