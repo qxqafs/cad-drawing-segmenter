@@ -1,5 +1,8 @@
 name: sync-v26
 on:
+  push:
+    paths:
+      - '.github/sync-trigger'
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,7 +22,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f .github/workflows/sync-v26.yml
+          git rm -f .github/workflows/sync-v26.yml .github/sync-trigger
           git add -A
           git commit -m "release: v2.6.0 block-attribute CAD reading, GTJ/GQI style views, layer mapping"
           git push origin HEAD:main
