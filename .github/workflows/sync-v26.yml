@@ -1,0 +1,25 @@
+name: sync-v26
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and extract v2.6.0 archive
+        run: |
+          curl -L --fail "https://aka.doubaocdn.com/s/8gXWhwR8gv" -o /tmp/sync-v26.tar.gz
+          tar -xzf /tmp/sync-v26.tar.gz -C /tmp
+          cp -a /tmp/cad-drawing-segmenter/. ./
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/sync-v26.yml
+          git add -A
+          git commit -m "release: v2.6.0 block-attribute CAD reading, GTJ/GQI style views, layer mapping"
+          git push origin HEAD:main
