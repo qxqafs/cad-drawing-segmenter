@@ -1,2 +1,271 @@
-# cad-drawing-segmenter
-跨 AI 客户端的建筑 CAD 图纸分割与识别插件：按图框拆分 DXF/PDF 图纸，识别专业、楼层与图种（配筋图/平面图等），输出分图文件与 AI 思考链报告。支持 Agent Skill、Claude 插件市场、MCP。
+# cad-drawing-segmenter · 建筑 CAD 图纸分割与识别（可装进各种 AI 的 Skill / Plugin / MCP）
+
+一套装在 **任意 AI** 里的「CAD 图纸分图 + 识图」插件：把一个 DWG/DXF/PDF 文件里混在一起的多专业、多楼层图纸，
+**按图框拆成单张图纸**，并判断每张图的 **专业 → 楼层 → 图种 → 构件**——例如：
+
+- 一张「一层平面图」→ `建筑 / 1层 / 建筑平面图`
+- 一张「一层梁配筋图」→ `结构 / 1层 / 梁配筋图（梁平法施工图）/ 构件=梁`
+- 一张「二层板配筋图」→ `结构 / 2层 / 板配筋图（板平法施工图）/ 构件=板`
+- 一张「地下一层墙柱平法施工图」→ `结构 / 地下1层 / 墙柱平法施工图 / 构件=墙柱`
+
+同时输出 **逐张可编辑 DXF**、**`result.json`（含每张图的判定思考链）**、**`catalog.csv`（Excel 可直接打开）**、**`report.md`（中文报告）**。
+全部本地运行，图纸不上传。
+
+> 它同时是：① [Agent Skills](https://skills.sh) 标准 Skill（SKILL.md）；② Claude Code 插件市场插件；③ MCP stdio 服务。
+> 一次编写，Claude Code / Codex / Cursor / Gemini CLI / GitHub Copilot / Windsurf / Roo Code / Trae / Qwen Code 等都能装。
+
+---
+
+## 一、它是怎么“区分”平面图和配筋图的（思考方式）
+
+规则引擎按 **证据优先级** 判定，每一条结论都能追溯到原文（写入 `reasoning`）：
+
+| 优先级 | 证据 | 例子 |
+|---:|---|---|
+| 1 | 图签明确字段 | `图名：一层梁配筋图`、`图号：结施-05`、`专业：结构`（TEXT/MTEXT/ATTRIB 都能读） |
+| 2 | 图名文字 | 图框下部居中的大字标题，按字高+后缀打分 |
+| 3 | 图号前缀 | `建施-`→建筑、`结施-`→结构、`水施-`→给排水、`电施-`→电气、`暖施-`→暖通 |
+| 4 | 平法/配筋特征 | `KL1(2) 300×600`、`Φ8@100/200(2)`、`LB1 h=120`、`B X Y Φ8@150`、`KZ1`、`YBZ1` → 结构强信号 |
+| 5 | 图层名 / 块名 | `梁平法标注`、`板钢筋`、`柱配筋`、`建筑-墙件` |
+| 6 | 正文 / 布局名 / 文件名 | 只做佐证 |
+
+**核心原则**
+- “配筋 / 平法 / 施工图”是结构专业强信号；“平面图”三个字本身**不等于**建筑专业（结构也有“结构平面图”）。
+- 楼层只认图名/图签里的楼层词：`3#楼` 是楼号、`±0.000` 是标高、`1:100` 是比例、`建施-03` 是图号，**都不是楼层**。
+- 结构图“一层梁配筋图/一层板配筋图”通常指**一层顶（二层楼面标高）**的梁板；建施标高是完成面、结施标高是结构面（差约 30~50mm）——报告里会给出这条口径提醒。
+- 有冲突就写进 `conflicts` 并降置信度；低置信度标 `needs_review=true`，不硬判，人工确认后用 `overrides.json` 覆写重跑。
+
+规则细节见 [`skills/cad-drawing-segmenter/references/classification-rules.md`](skills/cad-drawing-segmenter/references/classification-rules.md)，
+从 B 站建筑 AI 建模内容提炼的思考流程（含来源链接）见
+[`references/cad-thinking-playbook.md`](skills/cad-drawing-segmenter/references/cad-thinking-playbook.md)。
+
+### 分割是怎么做的
+
+1. **布局（Paper Space）优先**：每个非空布局 = 一张图，按布局图签分类；模型空间底稿不会再被误当一张图。
+2. **模型空间图框**：识别闭合矩形多段线图框、图框块（`A1图框` / `图框` / `FRAME`…）及带 ATTRIB 的图签；支持剔除“总外框套多张子图框”的集合框。
+3. **无图框兜底**：按空白间隙做占用网格 + 连通域聚类，把独立成行的图名/说明文字就近并入最近图纸。
+4. **逐张导出**：复制到新 DXF（保留图层/线型/文字样式/块定义），实体按图框范围归属，可独立用 CAD 打开。
+
+---
+
+## 二、快速开始（本地 CLI，先验证效果）
+
+要求：Python 3.9+。
+
+```bash
+git clone https://github.com/qxqafs/cad-drawing-segmenter.git
+cd cad-drawing-segmenter
+pip install -r requirements.txt          # ezdxf；处理 PDF 再 pip install pymupdf
+
+# 1) 生成 7 张演示图纸，验证环境
+python3 skills/cad-drawing-segmenter/scripts/make_demo_dxf.py --out /tmp/demo.dxf
+python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/demo.dxf --out /tmp/demo_out
+
+# 2) 处理自己的图纸（DXF / DWG / PDF / 目录）
+python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input "你的图纸.dxf" --out "./cad_output"
+```
+
+期望看到 7 张图纸：`建筑/1层/建筑平面图`、`结构/1层/梁配筋图`、`结构/2层/板配筋图`、`结构/2层/柱平法施工图`、
+`结构/通用/结构设计总说明`、`结构/屋面层/梁板配筋图`、`结构/地下1层/墙柱平法施工图`。
+
+DWG 需要本机有免费转换器（ODA File Converter 或 LibreDWG）：
+`python3 skills/cad-drawing-segmenter/scripts/dwg_convert.py --check`。
+
+---
+
+## 三、安装到各个 AI
+
+### 方式 A：一行命令（推荐，覆盖 Claude Code / Codex / Cursor / Gemini CLI 等 20+ 客户端）
+
+```bash
+# 查看仓库里的 skill
+npx skills add qxqafs/cad-drawing-segmenter --list
+
+# 自动探测本机 AI 并全局安装
+npx skills add qxqafs/cad-drawing-segmenter --skill cad-drawing-segmenter --global
+
+# 指定客户端（可多个）
+npx skills add qxqafs/cad-drawing-segmenter --skill cad-drawing-segmenter \
+  --agent claude-code --agent codex --agent cursor --agent gemini-cli --global --yes
+```
+
+> `npx skills` 是 Vercel Labs 的 Agent Skills 安装器（`skills.sh`），会自动把 Skill 复制到各客户端认的目录（见下表）。
+> 装完重开 AI 会话即可；当你说“把这份 CAD 图纸按楼层和图种分割一下”时会自动触发。
+
+### 方式 B：Claude Code 插件市场
+
+在 Claude Code 里依次输入：
+
+```text
+/plugin marketplace add qxqafs/cad-drawing-segmenter
+/plugin install cad-drawing-segmenter@cad-drawing-segmenter
+```
+
+本地开发调试：`claude --plugin-dir ./cad-drawing-segmenter`。
+
+（Codex CLI 若支持插件市场：`codex plugin marketplace add qxqafs/cad-drawing-segmenter` → `codex plugin add cad-drawing-segmenter@cad-drawing-segmenter`；否则用方式 A。）
+
+### 方式 C：手动复制（所有客户端通用）
+
+```bash
+# macOS / Linux / Git Bash —— 自动探测或指定客户端
+bash scripts/install.sh --agent claude-code --agent cursor --global
+bash scripts/install.sh --all --project --project-dir /path/to/your/project
+
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Agents claude-code,cursor -Global
+```
+
+各客户端 Skill 目录（把 `skills/cad-drawing-segmenter/` 整个文件夹放进去，文件夹名保持 `cad-drawing-segmenter`）：
+
+| 客户端 | 项目级目录 | 用户全局目录 |
+|---|---|---|
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex (OpenAI) | `.agents/skills/` | `~/.codex/skills/` |
+| Cursor | `.cursor/skills/`（也识别 `.agents/skills/`） | `~/.cursor/skills/` |
+| Gemini CLI | `.gemini/skills/` | `~/.gemini/skills/` |
+| GitHub Copilot | `.github/skills/` | `~/.copilot/skills/` |
+| Windsurf | `.windsurf/skills/` | `~/.codeium/windsurf/skills/` |
+| Roo Code | `.roo/skills/` | `~/.roo/skills/` |
+| Trae / Trae CN | `.trae/skills/` | `~/.trae/skills/` |
+| Qwen Code | `.qwen/skills/` | `~/.qwen/skills/` |
+| 通用 (`agents`) | `.agents/skills/` | `~/.config/agents/skills/` |
+
+### 方式 D：Claude.ai / Claude Desktop（上传 Skill zip）
+
+```bash
+python3 scripts/build_skill_zip.py     # 生成 dist/cad-drawing-segmenter.zip
+```
+
+在 Claude 设置 → Capabilities / Skills → 上传 `dist/cad-drawing-segmenter.zip`（需开启代码执行/本地文件工具）。
+其他支持“上传 Skill 文件夹/zip”的客户端同理。
+
+### 方式 E：MCP（任何支持 Model Context Protocol 的 AI）
+
+`mcp/server.py` 是纯标准库实现的 MCP stdio 服务，提供 4 个工具：
+`segment_cad_drawing`、`list_cad_sheets`、`classify_drawing_text`、`list_cad_layers`。
+
+把 [`mcp/mcp.example.json`](mcp/mcp.example.json) 的配置合并进客户端的 MCP 配置（Claude Desktop / Cursor / Cline / Cherry Studio 等），
+把路径改成你本机的绝对路径（Windows 把 `python3` 改成 `python`，路径用双反斜杠）：
+
+```json
+{
+  "mcpServers": {
+    "cad-drawing-segmenter": {
+      "command": "python3",
+      "args": ["/absolute/path/to/cad-drawing-segmenter/mcp/server.py"],
+      "env": {}
+    }
+  }
+}
+```
+
+### 方式 F：没有工具能力的网页 AI（豆包 / Kimi / ChatGPT 网页版等）
+
+把 [`adapters/prompt/standalone-prompt.md`](adapters/prompt/standalone-prompt.md) 粘贴到“系统提示词 / 自定义指令”，
+再把本地跑出的 `result.json` / `report.md` / `catalog.csv` 上传给它整理即可。
+
+Cursor 规则：`adapters/cursor/cad-drawing-segmenter.mdc`；Codex：`adapters/codex/AGENTS.snippet.md`；Gemini：`adapters/gemini/GEMINI.snippet.md`；通用规则：`adapters/rules/`。
+
+更详细的安装与排错见 [`docs/INSTALL.md`](docs/INSTALL.md)。
+
+---
+
+## 四、用法示例
+
+对安装好的 AI 直接说：
+
+- “把 `D:\项目\结构施工图.dxf` 按图框拆成单张图纸，并告诉我每张图是哪个专业、哪一层、什么图。”
+- “这套图纸里哪些是一层平面图、哪些是一层梁配筋图？分出来并给我一张目录表。”
+- “只识别不导出：`结构.dxf` 里一共多少张图？按专业和楼层列个表。”
+- “第 2 张图人工确认是二层梁配筋图（一层顶梁），写进 overrides 重新导出。”
+- “`整套图纸.pdf` 每页拆成一个 PDF，文件名带专业_楼层_图种。”
+
+### 输出示例
+
+```
+cad_output/
+├── result.json             # 每张图的 bbox、分类、置信度、证据、reasoning 思考链
+├── catalog.csv             # 序号,专业,楼层,图种,构件,图名,图号,比例,置信度,需复核,输出文件
+├── report.md               # 中文报告：分类汇总 / 逐张思考链 / 需复核清单 / 口径提醒
+└── segments/
+    ├── 01_建筑_1层_建筑平面图.dxf
+    ├── 02_结构_1层_梁配筋图（梁平法施工图）.dxf
+    ├── 03_结构_2层_板配筋图（板平法施工图）.dxf
+    └── ...
+```
+
+报告样例见 [`skills/cad-drawing-segmenter/examples/sample_report.md`](skills/cad-drawing-segmenter/examples/sample_report.md)，
+完整输出结构见 [`references/output-schema.md`](skills/cad-drawing-segmenter/references/output-schema.md)。
+
+### 常用 CLI 参数
+
+| 参数 | 说明 |
+|---|---|
+| `--input, -i` | DXF/DWG/PDF 文件或目录 |
+| `--out, -o` | 输出目录（默认 `./cad_output`） |
+| `--no-export` | 只识别不导出逐张 DXF |
+| `--no-grid` | 无图框时不做网格聚类兜底 |
+| `--min-frame-size` | 图框最小边长（mm 图默认 5000，m 图自动 5） |
+| `--name-template` | 导出文件名模板，默认 `{seq:02d}_{discipline}_{floor}_{drawing_type}` |
+| `--overrides` | 人工复核覆写 JSON（按图纸序号） |
+
+### 人工复核覆写（overrides.json）
+
+```json
+[
+  {},
+  {"floor": "2层", "note": "人工确认：一层顶梁即二层楼面梁"},
+  {"discipline": "结构", "drawing_type": "板配筋图（板平法施工图）", "element": "板"}
+]
+```
+
+```bash
+python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input 结构.dxf --out out --overrides overrides.json
+```
+
+---
+
+## 五、验证与测试
+
+```bash
+python3 tests/test_segmenter.py
+# 10 项测试：规则、带图框演示、无图框网格聚类、布局出图、overrides、MCP 握手与工具调用
+```
+
+---
+
+## 六、边界与限制（请先读）
+
+- **DWG 不能直接读**：依赖本机 ODA File Converter / LibreDWG，或让用户在 CAD 里另存 DXF。脚本会给出明确提示。
+- **天正/TArch 自定义对象**：ezdxf 读不到代理实体，请先在 CAD/天正中“导出 T3/分解对象/另存 DXF”。
+- **外部参照（XREF）**未绑定时，图框/图名可能不在本文件内。
+- **扫描版 PDF / 图片**没有文字层，分类会标 `needs_review=true`，需要视觉模型或人工复核。
+- 规则引擎擅长“整套施工图”的常规命名；遇到非常规图名、英文图纸、非标图框时会落兜底规则并标低置信度——**不要跳过人工复核**。
+- 分类结果用于图纸整理、翻模/算量前处理；不替代施工图审查与专业判断。
+
+---
+
+## 七、参考来源（B 站及公开资料）
+
+- B 站：CAD设计利器：图框分割功能 — <https://www.bilibili.com/opus/1010256142873395222>
+- B 站：CAD图纸分割助手 — <https://www.bilibili.com/opus/999145015254974496>
+- B 站：CAD图形导入软件后的识别的详细步骤 — <https://www.bilibili.com/read/cv7450850/>
+- B 站：钢筋识图-配筋信息含义 — <https://www.bilibili.com/opus/732320915174457397>
+- B 站：建筑图纸识图教程 — <https://www.bilibili.com/read/cv27634799/>
+- B 站：工程图纸这么看 — <https://www.bilibili.com/opus/592499684900264090>
+- B 站：平法识图实训（22G101） — <https://www.bilibili.com/video/av946292504/>
+- B 站：AI建模翻车6轮实录 — <https://www.bilibili.com/video/BV1U9sJ6NEvi/>
+- B 站：CrownCAD AI 拆解总装结构与零件详图 — <https://www.bilibili.com/video/BV1Gy4F64EH8/>
+- B 站：帮图Mind 上线（工程图纸专家模型 + 智能体分工） — <https://www.bilibili.com/video/BV13tyWz7EvA/>
+- B 站：ezdxf 工具介绍 — <https://www.bilibili.com/opus/1281209764027564041>
+- 广联达 BIMMAKE CAD识别帮助 — <http://bimhelp.glodon.com/@bimmake/CADshibie-1.html>
+- 广联达睿图 IQCAD 图纸解析引擎 — <https://aecore.glodon.com/docs/iqcad/product_1_info.html>
+
+本插件为独立实现，与上述任何机构/产品无隶属关系。
+
+---
+
+## License
+
+MIT © 2026 qxqafs
