@@ -8,8 +8,15 @@
 - 一张「二层板配筋图」→ `结构 / 2层 / 板配筋图（板平法施工图）/ 构件=板`
 - 一张「地下一层墙柱平法施工图」→ `结构 / 地下1层 / 墙柱平法施工图 / 构件=墙柱`
 
-同时输出 **逐张可编辑 DXF**、**`result.json`（含每张图的判定思考链）**、**`catalog.csv`（Excel 可直接打开）**、**`report.md`（中文报告）**。
+同时输出 **逐张可编辑 DXF**、**`result.json`（含每张图的判定思考链）**、**`relations.json`（跨图关联 + 剖面↔配筋核对）**、**`catalog.csv`（Excel 可直接打开）**、**`report.md`（中文报告）**。
 全部本地运行，图纸不上传。
+
+v1.1 起还能回答“图纸之间对不对得上”：
+
+- **系统图 ↔ 平面图**：给水/排水/消防/电气/暖通系统图与同专业平面图按**共同立管/回路编号**（`WL-1`、`PL-1`、`XL-1`、`AL1`、`AP1`…）关联；
+- **大样图 ↔ 平面图**：`详见建施-20` 图号引用、`大样A / 节点①` 索引、`楼梯 / 卫生间 / 墙身` 关键词；
+- **剖切索引 ↔ 剖面图**：平面图/梁配筋图上的 `1-1`、`2-2`、`A-A` 对应到剖面图，找不到就报缺口；
+- **土建剖面图 ↔ 配筋图**：按共同梁编号（`KL1`、`WKL2`…）逐项核对**截面尺寸、箍筋、上部纵筋、下部纵筋、侧面筋**，给出一致 / 不一致 / 待确认（不一致会写明“剖面 5Φ22 ≠ 配筋图 4Φ25”）。
 
 > 它同时是：① [Agent Skills](https://skills.sh) 标准 Skill（SKILL.md）；② Claude Code 插件市场插件；③ MCP stdio 服务。
 > 一次编写，Claude Code / Codex / Cursor / Gemini CLI / GitHub Copilot / Windsurf / Roo Code / Trae / Qwen Code 等都能装。
@@ -26,7 +33,7 @@
 | 2 | 图名文字 | 图框下部居中的大字标题，按字高+后缀打分 |
 | 3 | 图号前缀 | `建施-`→建筑、`结施-`→结构、`水施-`→给排水、`电施-`→电气、`暖施-`→暖通 |
 | 4 | 平法/配筋特征 | `KL1(2) 300×600`、`Φ8@100/200(2)`、`LB1 h=120`、`B X Y Φ8@150`、`KZ1`、`YBZ1` → 结构强信号 |
-| 5 | 图层名 / 块名 | `梁平法标注`、`板钢筋`、`柱配筋`、`建筑-墙件` |
+| 5 | 图层名 / 块名 | `梁平法标注`、`板钢筋`、`柱配筋`、`建筑-墙体` |
 | 6 | 正文 / 布局名 / 文件名 | 只做佐证 |
 
 **核心原则**
@@ -67,6 +74,15 @@ python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input "你的图
 
 期望看到 7 张图纸：`建筑/1层/建筑平面图`、`结构/1层/梁配筋图`、`结构/2层/板配筋图`、`结构/2层/柱平法施工图`、
 `结构/通用/结构设计总说明`、`结构/屋面层/梁板配筋图`、`结构/地下1层/墙柱平法施工图`。
+
+跨图关联 + 剖面↔配筋核对演示（10 张）：
+
+```bash
+python3 skills/cad-drawing-segmenter/scripts/make_demo_relations_dxf.py --out /tmp/demo_rel.dxf
+python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/demo_rel.dxf --out /tmp/demo_rel_out --no-export
+# 期望：[关联] 链接 9 条（弱关联 0）｜一致性核对：一致 2 / 不一致 1 / 待确认 0｜缺口提示 0 条
+# 其中 C03：一层2-2剖面图 ↔ 一层梁配筋图 · KL1 下部纵筋 剖面 5Φ22 ≠ 配筋图 4Φ25
+```
 
 DWG 需要本机有免费转换器（ODA File Converter 或 LibreDWG）：
 `python3 skills/cad-drawing-segmenter/scripts/dwg_convert.py --check`。
@@ -142,8 +158,8 @@ python3 scripts/build_skill_zip.py     # 生成 dist/cad-drawing-segmenter.zip
 
 ### 方式 E：MCP（任何支持 Model Context Protocol 的 AI）
 
-`mcp/server.py` 是纯标准库实现的 MCP stdio 服务，提供 4 个工具：
-`segment_cad_drawing`、`list_cad_sheets`、`classify_drawing_text`、`list_cad_layers`。
+`mcp/server.py` 是纯标准库实现的 MCP stdio 服务，提供 5 个工具：
+`segment_cad_drawing`、`list_cad_sheets`、`classify_drawing_text`、`list_cad_layers`、`link_cad_sheets`（跨图关联 + 剖面↔配筋核对）。
 
 把 [`mcp/mcp.example.json`](mcp/mcp.example.json) 的配置合并进客户端的 MCP 配置（Claude Desktop / Cursor / Cline / Cherry Studio 等），
 把路径改成你本机的绝对路径（Windows 把 `python3` 改成 `python`，路径用双反斜杠）：
@@ -171,7 +187,23 @@ Cursor 规则：`adapters/cursor/cad-drawing-segmenter.mdc`；Codex：`adapters/
 
 ---
 
-## 四、用法示例
+## 四、跨图关联与剖面↔配筋一致性（v1.1）
+
+| 关联/核对 | 判定依据 | 输出 |
+|---|---|---|
+| 系统图 ↔ 平面图 | 同专业（给排水/电气/暖通）+ 共同编号 `WL1/PL1/XL1/AL1/AP1…`；系统图楼层为“通用”自动兼容 | `links[type=system_plan]`；无共同编号只给 `weak` |
+| 大样图 ↔ 平面图 | `详见建施-20` 图号引用；`大样A / 节点①` 索引；`楼梯/卫生间/墙身…` 关键词 | `links[type=drawing_ref / detail_index / detail_keyword]` |
+| 剖切索引 ↔ 剖面图 | 平面图/梁配筋图文字中的 `1-1 / 2-2 / A-A` ↔ 剖面图标题索引；同层优先 | `links[type=section_cut]`；缺剖面报 `missing.section_missing` |
+| 剖面图 ↔ 配筋图 | `section_cut` 配对 → 按共同梁编号（`KL1(2)`≡`KL1`）核对截面 `b×h`、箍筋 `Φ8@100/200(2)`、上部/下部纵筋（集中标注 `2Φ25;4Φ25` 分号前上、后下）、侧面筋 G/N | `consistency[]`：`pass` / `mismatch` / `unverified`，逐项列出剖面值与配筋图值 |
+
+演示（10 张图）：`make_demo_relations_dxf.py` 生成 给水系统图↔一层给排水平面图（共同 `WL1/WL2/PL1`）、配电系统图↔一层照明平面图（`AL1/AL2`）、
+一层平面图 `详见建施-20` → 一层卫生间大样图、剖切 `1-1/2-2` → 两张剖面图；剖面 `1-1` 的 KL1、WKL2 与一层梁配筋图**一致**，剖面 `2-2` 的 KL1 下部纵筋 `5Φ22` 与配筋图 `4Φ25` **不一致**。
+
+规则细节、平法口径、`relations.json` 字段与局限见 [`references/relations-and-consistency.md`](skills/cad-drawing-segmenter/references/relations-and-consistency.md)。
+
+---
+
+## 五、用法示例
 
 对安装好的 AI 直接说：
 
@@ -180,14 +212,18 @@ Cursor 规则：`adapters/cursor/cad-drawing-segmenter.mdc`；Codex：`adapters/
 - “只识别不导出：`结构.dxf` 里一共多少张图？按专业和楼层列个表。”
 - “第 2 张图人工确认是二层梁配筋图（一层顶梁），写进 overrides 重新导出。”
 - “`整套图纸.pdf` 每页拆成一个 PDF，文件名带专业_楼层_图种。”
+- “给水系统图和给排水平面图对得上吗？系统图的立管编号在平面图里都有吗？”
+- “检查一下 1-1 剖面图和一层梁配筋图对不对应：KL1 的截面、箍筋、上下部纵筋是否一致，不一致的列出来。”
+- “这套图里大样图分别被哪些平面图引用？有没有大样图没有出处？”
 
 ### 输出示例
 
 ```
 cad_output/
-├── result.json             # 每张图的 bbox、分类、置信度、证据、reasoning 思考链
+├── result.json             # 每张图的 bbox、分类、置信度、证据、reasoning 思考链（内嵌 relations 摘要与明细）
+├── relations.json          # 跨图关联 links / 缺口 missing / 剖面↔配筋核对 consistency / summary
 ├── catalog.csv             # 序号,专业,楼层,图种,构件,图名,图号,比例,置信度,需复核,输出文件
-├── report.md               # 中文报告：分类汇总 / 逐张思考链 / 需复核清单 / 口径提醒
+├── report.md               # 中文报告：分类汇总 / 逐张思考链 / 需复核清单 / 口径提醒 / 跨图关联 / 剖面↔配筋核对
 └── segments/
     ├── 01_建筑_1层_建筑平面图.dxf
     ├── 02_结构_1层_梁配筋图（梁平法施工图）.dxf
@@ -196,7 +232,10 @@ cad_output/
 ```
 
 报告样例见 [`skills/cad-drawing-segmenter/examples/sample_report.md`](skills/cad-drawing-segmenter/examples/sample_report.md)，
-完整输出结构见 [`references/output-schema.md`](skills/cad-drawing-segmenter/references/output-schema.md)。
+关联与核对样例见 [`examples/sample_relations_report.md`](skills/cad-drawing-segmenter/examples/sample_relations_report.md)、
+[`examples/sample_relations.json`](skills/cad-drawing-segmenter/examples/sample_relations.json)，
+完整输出结构见 [`references/output-schema.md`](skills/cad-drawing-segmenter/references/output-schema.md)，
+核对口径与局限见 [`references/relations-and-consistency.md`](skills/cad-drawing-segmenter/references/relations-and-consistency.md)。
 
 ### 常用 CLI 参数
 
@@ -209,6 +248,7 @@ cad_output/
 | `--min-frame-size` | 图框最小边长（mm 图默认 5000，m 图自动 5） |
 | `--name-template` | 导出文件名模板，默认 `{seq:02d}_{discipline}_{floor}_{drawing_type}` |
 | `--overrides` | 人工复核覆写 JSON（按图纸序号） |
+| `--no-relations` | 关闭跨图关联与剖面↔配筋一致性核对（不生成 `relations.json`） |
 
 ### 人工复核覆写（overrides.json）
 
@@ -226,27 +266,32 @@ python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input 结构.dxf
 
 ---
 
-## 五、验证与测试
+## 六、验证与测试
 
 ```bash
 python3 tests/test_segmenter.py
-# 10 项测试：规则、带图框演示、无图框网格聚类、布局出图、overrides、MCP 握手与工具调用
+# 19 项测试：规则（含结构剖面图/系统图通用楼层）、带图框演示、无图框网格聚类、布局出图、
+# overrides、跨图关联（系统图↔平面图/大样图↔平面图/剖切索引↔剖面图）、剖面↔配筋一致性（一致+不一致）、
+# --no-relations、MCP 握手与 link_cad_sheets 工具调用
 ```
 
 ---
 
-## 六、边界与限制（请先读）
+## 七、边界与限制（请先读）
 
 - **DWG 不能直接读**：依赖本机 ODA File Converter / LibreDWG，或让用户在 CAD 里另存 DXF。脚本会给出明确提示。
 - **天正/TArch 自定义对象**：ezdxf 读不到代理实体，请先在 CAD/天正中“导出 T3/分解对象/另存 DXF”。
 - **外部参照（XREF）**未绑定时，图框/图名可能不在本文件内。
 - **扫描版 PDF / 图片**没有文字层，分类会标 `needs_review=true`，需要视觉模型或人工复核。
 - 规则引擎擅长“整套施工图”的常规命名；遇到非常规图名、英文图纸、非标图框时会落兜底规则并标低置信度——**不要跳过人工复核**。
-- 分类结果用于图纸整理、翻模/算量前处理；不替代施工图审查与专业判断。
+- **跨图关联与核对只基于文字标注**：不读取几何尺寸；剖切符号/大样索引若是块内图形或自定义符号而非文字，可能识别不到；扫描件、天正代理对象、外部参照同样受限。
+- 剖面↔配筋核对只比对**标注值**是否一致（截面、箍筋、上下部纵筋、侧面筋）；`weak` 关联、`unverified` 待确认项必须人工核对；不判断钢筋构造或规范满足性。
+- 同一根梁存在原位标注（某跨单独加筋）时可能与集中标注不同，属正常现象，需结合剖面图画的是哪一跨判断。
+- 分类与核对结果用于图纸整理、翻模/算量前处理；不替代施工图审查与专业判断。
 
 ---
 
-## 七、参考来源（B 站及公开资料）
+## 八、参考来源（B 站及公开资料）
 
 - B 站：CAD设计利器：图框分割功能 — <https://www.bilibili.com/opus/1010256142873395222>
 - B 站：CAD图纸分割助手 — <https://www.bilibili.com/opus/999145015254974496>

@@ -11,6 +11,7 @@ Cherry Studio / 豆包工作 等）都可以通过 stdio 方式接入本服务�
   2. list_cad_sheets(input_path)                            只分类不导出，返回每张图的判定与思考链
   3. classify_drawing_text(text)                            按同一套规则给一段图签文字分类
   4. list_cad_layers(input_path)                            列出 DXF 图层及实体数量
+  5. link_cad_sheets(input_path)                            跨图关联（系统图/大样图/平面图/剖面图）与剖面↔配筋一致性核对
 
 配置示例见同目录 mcp.example.json。
 依赖：pip install -r <repo>/requirements.txt（ezdxf）
@@ -40,8 +41,10 @@ TOOLS: List[Dict[str, Any]] = [
         "name": "segment_cad_drawing",
         "description": "将一个建筑 CAD 图纸文件（DXF/DWG/PDF）按图框/布局/空白间隙分割成单张图纸，"
                        "识别每张图的专业（建筑/结构/给排水/电气/暖通…）、楼层（一层/标准层/屋面层/地下1层…）、"
-                       "图种（平面图/梁配筋图/板配筋图/柱平法施工图/节点详图…）和构件，输出逐张 DXF、"
-                       "result.json（含思考链）、catalog.csv、report.md。",
+                       "图种（平面图/梁配筋图/板配筋图/柱平法施工图/系统图/大样图/剖面图…）和构件；"
+                       "并自动识别系统图↔平面图、大样图↔平面图、剖切索引↔剖面图的关联，"
+                       "按共同梁编号核对剖面图与配筋图的截面/箍筋/纵筋是否一致。输出逐张 DXF、"
+                       "result.json（含思考链）、relations.json、catalog.csv、report.md。",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -82,6 +85,17 @@ TOOLS: List[Dict[str, Any]] = [
             "required": ["input_path"],
         },
     },
+    {
+        "name": "link_cad_sheets",
+        "description": "跨图关联与一致性核对：识别系统图↔平面图（共同立管/回路编号）、大样图↔平面图（图号引用/大样索引/关键词）、"
+                       "剖切索引↔剖面图（1-1、2-2…），并按共同梁编号核对土建剖面图与配筋图的截面尺寸、箍筋、上部/下部纵筋是否对应，"
+                       "返回 links（关联）、missing（缺口提示）、consistency（逐项核对结果）与 summary。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"input_path": {"type": "string", "description": "图纸文件绝对路径（.dxf/.dwg/.pdf）"}},
+            "required": ["input_path"],
+        },
+    },
 ]
 
 
@@ -116,13 +130,22 @@ def tool_segment_cad_drawing(a: Dict[str, Any]) -> Dict[str, Any]:
             "confidence": c["confidence"], "needs_review": c["needs_review"],
             "conflicts": c["conflicts"], "export_file": s.get("export_file", ""),
         })
+    rel_path = out / "relations.json"
+    rel_summary = None
+    if rel_path.exists():
+        try:
+            rel_summary = json.loads(rel_path.read_text(encoding="utf-8")).get("summary")
+        except Exception:
+            rel_summary = None
     out_files = {
         "result_json": str(out / "result.json"),
+        "relations_json": str(rel_path) if rel_path.exists() else None,
         "catalog_csv": str(out / "catalog.csv"),
         "report_md": str(out / "report.md"),
         "segments_dir": str(out / "segments") if a.get("export", True) else None,
     }
-    return {"output_dir": str(out), "files": out_files, "sheet_count": len(sheets), "sheets": sheets}
+    return {"output_dir": str(out), "files": out_files, "sheet_count": len(sheets),
+            "sheets": sheets, "relations": rel_summary}
 
 
 def tool_list_cad_sheets(a: Dict[str, Any]) -> Dict[str, Any]:
@@ -164,6 +187,25 @@ def tool_classify_drawing_text(a: Dict[str, Any]) -> Dict[str, Any]:
     return {k: r.get(k) for k in keys}
 
 
+def tool_link_cad_sheets(a: Dict[str, Any]) -> Dict[str, Any]:
+    inp = Path(str(a.get("input_path", ""))).expanduser()
+    if not inp.exists():
+        raise FileNotFoundError(f"输入不存在: {inp}")
+    out = inp.parent / ".cad_segmenter_tmp"
+    out.mkdir(parents=True, exist_ok=True)
+    r = _run_segmenter(["--input", str(inp), "--out", str(out), "--quiet", "--no-export"])
+    if r["returncode"] != 0:
+        raise RuntimeError(f"关联分析失败: {r['stderr'][-800:] or r['stdout'][-800:]}")
+    rel = json.loads((out / "relations.json").read_text(encoding="utf-8"))
+    return {
+        "meta": rel.get("meta", {}),
+        "summary": rel.get("summary", {}),
+        "links": rel.get("links", []),
+        "missing": rel.get("missing", []),
+        "consistency": rel.get("consistency", []),
+    }
+
+
 def tool_list_cad_layers(a: Dict[str, Any]) -> Dict[str, Any]:
     import ezdxf
     p = Path(str(a.get("input_path", ""))).expanduser()
@@ -191,6 +233,7 @@ _TOOL_IMPL = {
     "list_cad_sheets": tool_list_cad_sheets,
     "classify_drawing_text": tool_classify_drawing_text,
     "list_cad_layers": tool_list_cad_layers,
+    "link_cad_sheets": tool_link_cad_sheets,
 }
 
 

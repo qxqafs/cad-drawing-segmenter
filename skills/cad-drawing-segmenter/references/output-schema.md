@@ -4,10 +4,12 @@
 
 ```
 <out>/
-├── result.json            # 完整结果（与 <stem>.result.json 相同）
+├── result.json            # 完整结果（与 <stem>.result.json 相同；v1.1 起内嵌 relations）
+├── relations.json         # 跨图关联 + 剖面↔配筋一致性核对（与 <stem>.relations.json 相同）
 ├── catalog.csv            # 图纸目录（UTF-8-BOM，Excel 可直接打开）
 ├── report.md              # 中文报告（与 <stem>.report.md 相同）
 ├── <stem>.result.json     # 带源文件名的副本
+├── <stem>.relations.json
 ├── <stem>.catalog.csv
 ├── <stem>.report.md
 └── segments/              # 逐张导出的 DXF / PDF（--no-export 时无）
@@ -18,13 +20,26 @@
 
 批量模式（`--input` 为目录）时，每个文件输出到 `<out>/<文件名>/`，并生成 `<out>/batch_summary.json`。
 
+## 1.1 relations.json（v1.1）
+
+详见 `references/relations-and-consistency.md`。顶层字段：
+
+| 字段 | 说明 |
+|---|---|
+| `links[]` | 跨图关联：`link_id`、`type`（`system_plan` / `drawing_ref` / `detail_index` / `detail_keyword` / `section_cut`）、`from_sheet`、`to_sheet`、`from_title`、`to_title`、`status`（`linked` / `weak`）、`confidence`、`keys`（共同编号/图号/索引/关键词）、`evidence[]` |
+| `missing[]` | 缺口提示：`type`（`section_missing` / `section_origin_missing` / `section_index_missing` / `system_plan_missing` / `system_missing` / `rebar_plan_missing` / `drawing_ref_missing`）、`severity`（`warn` / `info`）、`sheet_id`、`expected`、`evidence` |
+| `consistency[]` | 剖面图 ↔ 配筋图核对：`check_id`、`rule`、`section_sheet`、`section_title`、`plan_sheet`、`plan_title`、`beam`（梁基名如 `KL1`）、`basis`（`剖切索引 1-1 对应` / `同层推断`）、`status`（`pass` / `mismatch` / `unverified`）、`items[]`（`item`、`section`、`plan`、`ok`：true/false/null，可带 `note`）、`evidence[]` |
+| `summary` | `links`（按类型计数）、`link_total`、`weak_links`、`missing`、`missing_warn`、`consistency.{pass,mismatch,unverified,total}` |
+
+`result.json` 中的 `relations` 字段是 `{summary, links, missing, consistency}` 的副本；`--no-relations` 时不生成 `relations.json`，`result.json` 里也没有 `relations` 字段。
+
 ## 2. result.json
 
 ```jsonc
 {
   "meta": {
     "tool": "cad-drawing-segmenter",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "generated_at": "2026-12-21 01:50:38",
     "file_name": "demo_project.dxf",
     "input_path": "/path/demo_project.dxf",
@@ -128,6 +143,7 @@
 | `--min-frame-size` | 图框最小边长（图纸单位） | mm 图 5000；m 图 5；cm 图 500；inch 图 200 |
 | `--name-template` | 导出文件名模板 | `{seq:02d}_{discipline}_{floor}_{drawing_type}` |
 | `--overrides` | 人工覆写 JSON 路径 | 无 |
+| `--no-relations` | 关闭跨图关联（系统图/大样图/平面图/剖面图）与剖面↔配筋一致性核对 | 关闭 |
 | `--quiet` | 不打印逐张摘要 | 关闭 |
 
 `--name-template` 可用字段：`seq`、`discipline`、`floor`、`drawing_type`、`element`、`title`、`drawing_no`、`building`。

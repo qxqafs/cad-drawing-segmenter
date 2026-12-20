@@ -1,12 +1,14 @@
 ---
 name: cad-drawing-segmenter
-description: 将建筑 CAD 图纸（DWG/DXF/PDF）按图框、布局、楼层、专业与图种准确分割，识别某层的平面图、梁/板/柱配筋图（平法施工图）、墙柱平法图、楼梯详图、基础图等，并输出逐张 DXF、result.json（含可追溯的判定思考链）、catalog.csv 和 report.md。当用户提到 CAD 图纸分割、分图、拆图、拆分楼层、图纸分类、配筋图/平面图识别、图纸整理、翻模前图纸处理、BIM 识图、图纸目录时使用。
+description: 将建筑 CAD 图纸（DWG/DXF/PDF）按图框、布局、楼层、专业与图种准确分割，识别某层的平面图、梁/板/柱配筋图（平法施工图）、墙柱平法图、系统图、大样图、剖面图、楼梯详图、基础图等；并识别系统图↔平面图、大样图↔平面图、剖切索引↔剖面图的跨图关联，按共同梁编号核对剖面图与配筋图的截面/箍筋/上下部纵筋是否一致。输出逐张 DXF、result.json（含可追溯的判定思考链）、relations.json、catalog.csv 和 report.md。当用户提到 CAD 图纸分割、分图、拆图、拆分楼层、图纸分类、配筋图/平面图识别、系统图与大样图对应、剖面图与配筋图核对、图纸整理、翻模前图纸处理、BIM 识图、图纸目录时使用。
 ---
 
 # CAD 图纸分割与识别（cad-drawing-segmenter）
 
 把一套装在一起、包含多个楼层和多个专业的 CAD 图纸，**按图框拆成单张图纸**，并准确判断每一张图的：
 **专业 → 楼层 → 图种 → 构件**（例如：结构 / 一层 / 梁配筋图（梁平法施工图） / 梁），同时输出判定依据（思考链）和置信度，低置信度的图明确标出交人工复核。
+
+v1.1 起还会做**跨图关联与一致性核对**：系统图 ↔ 平面图（共同立管/回路编号）、大样图 ↔ 平面图（图号引用/大样索引/关键词）、剖切索引 ↔ 剖面图（1-1、2-2…），并按共同梁编号逐项核对**土建剖面图 ↔ 配筋图**的截面尺寸、箍筋、上部/下部纵筋是否对应。
 
 脚本位于本 Skill 目录下的 `scripts/`，全部本地运行，**不上传图纸**。
 
@@ -56,7 +58,8 @@ python3 scripts/cad_segmenter.py --input "图纸.dxf" --out "./cad_output" --ove
 | `segments/*.dxf` | 逐张拆出来的可编辑 DXF（保持原图层/块/文字，文件名含 专业_楼层_图种） |
 | `result.json` | 完整结果：每张图的 bbox、分类、置信度、证据、**reasoning 思考链**、导出文件 |
 | `catalog.csv` | 图纸目录（UTF-8-BOM，可直接用 Excel 打开）：序号/专业/楼层/图种/构件/图名/图号/比例/置信度/需复核/输出文件 |
-| `report.md` | 中文报告：分类汇总、逐张明细与思考链、需人工复核清单、口径提醒 |
+| `relations.json` | 跨图关联与一致性核对：`links`（系统图↔平面图、大样图↔平面图、剖切索引↔剖面图）、`missing`（缺口提示）、`consistency`（剖面图↔配筋图逐项核对）、`summary` |
+| `report.md` | 中文报告：分类汇总、逐张明细与思考链、需人工复核清单、口径提醒、跨图关联关系、剖面图↔配筋图一致性核对 |
 
 ### 第 3 步：审阅 `result.json`（不要只读 stdout）
 
@@ -69,7 +72,8 @@ python3 scripts/cad_segmenter.py --input "图纸.dxf" --out "./cad_output" --ove
 向用户汇报时至少包含：
 1. 共识别多少张图纸，按「专业 × 楼层 × 图种」汇总的表格；
 2. 哪些图需要人工复核以及原因；
-3. 输出文件的路径（`report.md` / `catalog.csv` / `segments/`）。
+3. 输出文件的路径（`report.md` / `catalog.csv` / `relations.json` / `segments/`）；
+4. 读 `relations.json` 汇报：哪些系统图对上了哪张平面图（列出共同编号）、哪些大样图被哪张平面图引用、哪些剖切索引找到了剖面图；有无 `missing` 缺口；剖面图与配筋图核对是「一致 / 不一致 / 待确认」——**不一致时必须列出具体项（如 下部纵筋：剖面 5Φ22 ≠ 配筋图 4Φ25）并提醒核对原图**，`weak`/`unverified` 不能当已核实结论。
 
 ### 第 5 步：低置信度 / 冲突的处理顺序
 
@@ -97,7 +101,7 @@ python3 scripts/cad_segmenter.py --input "图纸.dxf" --out "./cad_output" --ove
 2. **图名文字**：大字标题（位于图纸下方居中，字高明显大于其他文字）。
 3. **图号前缀**：建施/结施/水施/电施/暖施/总施/装施 + 编号。
 4. **专业关键词与平法特征**：`KL/WKL/KZ/YBZ/GBZ/LB/Φ@/平法/配筋/施工图` 等是**结构**强信号。
-5. **图层名 / 块名**：如“梁平法标注”“板钢筋”“柱配筋”“建筑-墙件”。
+5. **图层名 / 块名**：如“梁平法标注”“板钢筋”“柱配筋”“建筑-墙体”。
 6. **正文文字 / 布局名 / 文件名**（最低，只做佐证）。
 
 ### 关键区分：平面图 vs 配筋图
@@ -137,7 +141,36 @@ python3 scripts/cad_segmenter.py --input "图纸.dxf" --out "./cad_output" --ove
 
 ---
 
-## 五、让判定更准的“思考法”（详见 references/cad-thinking-playbook.md）
+## 五、跨图关联与剖面↔配筋一致性（v1.1，详见 references/relations-and-consistency.md）
+
+脚本 `scripts/cad_relations.py` 在分割分类之后自动运行（`--no-relations` 可关闭），输出 `relations.json` 并把结论追加到 `report.md`。
+
+### 5.1 关联类型
+
+| 类型 | 怎么关联 | 证据（写入 evidence） |
+|---|---|---|
+| 系统图 ↔ 平面图 `system_plan` | 给排水/电气/暖通同专业；系统图与平面图出现**共同立管/回路编号**（`WL-1`、`PL-1`、`XL-1`、`AL1`、`AP1`…）；系统图楼层通常为“通用”，与任意楼层平面图兼容 | 共同编号列表；仅同专业同层时为 `weak`，必须提示人工核对 |
+| 图号引用 `drawing_ref` | 图内文字 `详见/参见/见 + 图号`（如 `详见建施-20`），按归一化图号匹配目标图 | 引用原文 + 目标图图号；找不到目标图 → `missing.drawing_ref_missing` |
+| 大样/详图索引 `detail_index` | `大样A / 详图A / 节点① / A大样` 等索引与大样图图名中的索引一致 | 命中原文 + 大样图名 |
+| 大样关键词 `detail_keyword` | 大样图图名关键词（楼梯、卫生间、厨房、墙身、门窗、屋面…）出现在平面图文字/图名中；同层优先；已用图号引用的图对不重复 | 关键词 + 命中图名/文字 |
+| 剖切索引 → 剖面图 `section_cut` | 平面图/梁配筋图文字中的 `1-1`、`2-2`、`A-A` 与剖面图标题/文字索引一致；同层同楼号优先 | 两侧索引 + 楼层兼容说明 |
+
+缺口会写入 `missing`：`section_missing`（有剖切符号没剖面图）、`section_origin_missing`（剖面图找不到出处）、`section_index_missing`、`system_plan_missing`（系统图没有同专业平面图）、`system_missing`（平面图没有系统图，info）、`rebar_plan_missing`、`drawing_ref_missing`。
+
+### 5.2 剖面图 ↔ 配筋图核对口径
+
+1. 优先用 `section_cut` 把剖面图配到出处图（梁配筋图）；没有索引时按同楼层同楼号找梁/梁板配筋图（basis=“同层推断”）。
+2. 按**共同梁编号**（`WKL / KL / KZL / JZL / JSL / LL / XL / L` + 序号；`KL1(2)` 与 `KL1` 视为同梁，`KL01`→`KL1`）逐根核对：
+   - 截面 `b×h`；
+   - 箍筋 `Φ8@100/200(2)`（直径、加密/非加密区间距、双方都写了肢数才比肢数）；
+   - 上部纵筋、下部纵筋：集中标注 `2Φ25;4Φ25` 分号前=上部、分号后=下部；`2Φ25+(2Φ12)` 括号内架立筋剔除；剖面图有“上部/下部”文字按文字，没有则按图面 y 坐标高者为上部、低者为下部（evidence 会写明）；
+   - 侧面筋 `G/N`（双方都有标注时才比）。
+3. 结论：`pass`（≥1 项可判且全一致）、`mismatch`（任一项不等，或剖面图标了某梁而配筋图找不到）、`unverified`（标注不足，不等于错误）。
+4. 汇报时引用逐项明细与 evidence；不要替用户改图或改标注，提示核对原图（可能是剖面画错、原位标注另有取值、或不是同一层/同一根梁）。
+
+---
+
+## 六、让判定更准的“思考法”（详见 references/cad-thinking-playbook.md）
 
 参考 B 站建筑 AI 建模内容提炼出的可执行步骤：
 
@@ -149,15 +182,17 @@ python3 scripts/cad_segmenter.py --input "图纸.dxf" --out "./cad_output" --ove
 
 ---
 
-## 六、脚本清单
+## 七、脚本清单
 
 | 脚本 | 用途 |
 |---|---|
-| `scripts/cad_segmenter.py` | 主程序：分割 + 分类 + 导出 DXF + 报告（DXF/DWG/PDF 均可） |
+| `scripts/cad_segmenter.py` | 主程序：分割 + 分类 + 跨图关联 + 导出 DXF + 报告（DXF/DWG/PDF 均可） |
 | `scripts/cad_rules.py` | 规则引擎（专业/图种/楼层/构件/思考链），可单独 `python3 scripts/cad_rules.py` 自测 |
+| `scripts/cad_relations.py` | 跨图关联（系统图/大样图/平面图/剖面图）与剖面↔配筋一致性核对 |
 | `scripts/pdf_segmenter.py` | PDF 按页分类 + 拆分为单页 PDF（依赖 PyMuPDF） |
 | `scripts/dwg_convert.py` | DWG→DXF 转换（ODA File Converter / LibreDWG） |
 | `scripts/make_demo_dxf.py` | 生成 7 张演示图纸，用于验证安装是否成功 |
+| `scripts/make_demo_relations_dxf.py` | 生成 10 张“跨图关联 + 剖面↔配筋核对”演示图纸 |
 
 ### 验证安装是否成功
 
@@ -166,16 +201,23 @@ python3 scripts/make_demo_dxf.py --out /tmp/demo.dxf
 python3 scripts/cad_segmenter.py --input /tmp/demo.dxf --out /tmp/demo_out
 # 期望看到 7 张图纸：建筑/1层/建筑平面图、结构/1层/梁配筋图、结构/2层/板配筋图、
 # 结构/2层/柱平法施工图、结构/通用/结构设计总说明、结构/屋面层/梁板配筋图、结构/地下1层/墙柱平法施工图
+
+# 跨图关联 + 剖面↔配筋一致性演示（10 张）
+python3 scripts/make_demo_relations_dxf.py --out /tmp/demo_rel.dxf
+python3 scripts/cad_segmenter.py --input /tmp/demo_rel.dxf --out /tmp/demo_rel_out --no-export
+# 期望：[关联] 链接 9 条（弱关联 0）｜一致性核对：一致 2 / 不一致 1 / 待确认 0｜缺口提示 0 条
+# 不一致项：C03「一层2-2剖面图 ↔ 一层梁配筋图 · KL1」下部纵筋 剖面 5Φ22 ≠ 配筋图 4Φ25
 ```
 
 ---
 
-## 七、参考文件（按需读取）
+## 八、参考文件（按需读取）
 
 - `references/classification-rules.md` — 完整判定规则：专业词典、图种规则表、楼层语法、置信度与冲突规则
 - `references/cad-thinking-playbook.md` — 从 B 站建筑 AI 建模内容与工程识图实践提炼的“思考流程”与来源
 - `references/layer-and-symbol-conventions.md` — 图层/块/平法符号/图框/标题栏的识别特征
-- `references/output-schema.md` — result.json 字段、catalog.csv 列、overrides.json 格式、CLI 参数
+- `references/output-schema.md` — result.json 字段、relations.json、catalog.csv 列、overrides.json 格式、CLI 参数
+- `references/relations-and-consistency.md` — 跨图关联规则（系统图/大样图/平面图/剖面图）与剖面↔配筋核对口径、局限
 - `assets/report_template.md` — 报告模板
 - `examples/sample_report.md` — 演示图纸生成的报告样例
 - `examples/prompt-usage.md` — 对 AI 说话的话术示例

@@ -1,0 +1,1007 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+cad_relations.py — 跨图关联识别 + 剖面图 ↔ 配筋图一致性核对（零第三方依赖）
+
+解决的问题：一套施工图拆成单张之后，图纸之间是否“对得上”？
+  1. 系统图 ↔ 平面图：同专业（给排水/电气/暖通）+ 共同编号（WL-1、PL-1、AL1、AP1…）
+  2. 大样图 ↔ 平面图：图号引用（详见建施-20）、大样索引（大样A / 节点①）、关键词（楼梯/卫生间/墙身…）
+  3. 平面图/配筋图 ↔ 剖面图：剖切索引（1-1、2-2、A-A）
+  4. 土建剖面图 ↔ 配筋图 是否对应：按共同梁编号（KL1 / WKL2…）逐项核对
+       截面尺寸 b×h、箍筋 Φ@100/200(n)、上部纵筋、下部纵筋、侧面筋（G/N）
+  5. 缺口提示：有剖切符号没剖面图、有剖面图没出处、引用了不存在的图号、系统图没有平面图…
+
+输入是 cad_segmenter 组装的轻量 sheet 列表（含每张图的文字、分类结果），输出可直接 JSON 序列化：
+  {"meta":…, "links":[…], "missing":[…], "consistency":[…], "summary":{…}}
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import re
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+
+import cad_rules
+from cad_rules import clean_text, compact
+
+VERSION = cad_rules.VERSION
+
+
+# ---------------------------------------------------------------------------
+# 基础工具
+# ---------------------------------------------------------------------------
+
+def _now() -> str:
+    return _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _sheet_texts(sheet: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for t in sheet.get("texts") or []:
+        if isinstance(t, dict):
+            txt = str(t.get("text", ""))
+            x, y = t.get("x", 0.0), t.get("y", 0.0)
+        else:
+            txt = str(getattr(t, "text", ""))
+            x, y = getattr(t, "x", 0.0), getattr(t, "y", 0.0)
+        out.append({"text": txt, "x": float(x or 0.0), "y": float(y or 0.0)})
+    return out
+
+
+def _floor_key(sheet: Dict[str, Any]) -> str:
+    return str(sheet.get("floor_key") or "未识别")
+
+
+def _floor_compatible(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
+    ka, kb = _floor_key(a), _floor_key(b)
+    loose = {"未识别", "通用", "unknown", ""}
+    if ka in loose or kb in loose:
+        return True
+    return ka == kb
+
+
+def _building_compatible(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
+    ba, bb = compact(a.get("building") or ""), compact(b.get("building") or "")
+    return not (ba and bb and ba != bb)
+
+
+def _label(sheet: Dict[str, Any]) -> str:
+    return f"#{int(sheet.get('sheet_id', 0)):02d} {sheet.get('title') or sheet.get('drawing_type') or '未命名'}"
+
+
+# ---------------------------------------------------------------------------
+# 图号归一化
+# ---------------------------------------------------------------------------
+
+def norm_dwgno(value: str) -> str:
+    """图号归一化：去空格/连接符、大写、去前导零。结施-05 / 结施05 / 结施-5 → 结施5。"""
+    c = compact(value).upper().replace("—", "-").replace("－", "-")
+    c = re.sub(r"[-_/\s]", "", c)
+    m = re.match(r"^([\u4e00-\u9fa5A-Z]+?)0*(\d+)([A-Z]?)$", c)
+    if m:
+        return m.group(1) + str(int(m.group(2))) + m.group(3)
+    return c
+
+
+# ---------------------------------------------------------------------------
+# 图纸角色判定
+# ---------------------------------------------------------------------------
+
+def is_section_sheet(s: Dict[str, Any]) -> bool:
+    code = str(s.get("drawing_type_code") or "")
+    t = compact(str(s.get("title") or "") + " " + str(s.get("drawing_type") or ""))
+    return code in ("arch_section", "struct_section") or bool(
+        re.search(r"剖面图|剖面详图|剖面配筋图|截面图", t))
+
+
+def is_system_sheet(s: Dict[str, Any]) -> bool:
+    code = str(s.get("drawing_type_code") or "")
+    t = compact(str(s.get("title") or "") + " " + str(s.get("drawing_type") or ""))
+    return code == "generic_system" or bool(re.search(r"系统图|原理图|系统示意图", t))
+
+
+def is_detail_sheet(s: Dict[str, Any]) -> bool:
+    if is_section_sheet(s) or is_system_sheet(s):
+        return False
+    code = str(s.get("drawing_type_code") or "")
+    t = compact(str(s.get("title") or "") + " " + str(s.get("drawing_type") or ""))
+    if code.endswith("_detail") or code in ("arch_window_door", "generic_detail"):
+        return True
+    return bool(re.search(r"大样图?|详图|节点图", t))
+
+
+def is_plan_sheet(s: Dict[str, Any]) -> bool:
+    if is_section_sheet(s) or is_detail_sheet(s) or is_system_sheet(s):
+        return False
+    code = str(s.get("drawing_type_code") or "")
+    t = compact(str(s.get("title") or "") + " " + str(s.get("drawing_type") or ""))
+    if code.endswith("_notes") or code in ("generic_notes", "generic_table"):
+        return False
+    if re.search(r"总说明|设计说明|门窗表|做法表|装修表", t):
+        return False
+    return bool(re.search(r"平面图|布置图|配筋图|施工图", t)) or code.endswith("_plan") or "plan" in code
+
+
+# ---------------------------------------------------------------------------
+# 一、图号引用 / 大样索引 / 剖切索引
+# ---------------------------------------------------------------------------
+
+_DWG_REF_RE = re.compile(
+    r"(?:详见|参见|另见|见|参照|参看|按|同)\s*"
+    r"((?:建施|结施|水施|电施|暖施|通施|总施|装施|建筑|结构|给排水|电气|暖通)[-_]?\d{1,3}(?:[-_.]\d{1,2})?[A-Za-z]?)"
+)
+_CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
+_ID = r"(?:[A-Za-z]|\d{1,2}|[①-⑳])"
+_DETAIL_ID_PATTERNS = [
+    re.compile(r"(?:详见|参见|另见|见|参)\s*(?:大样|详图|节点)\s*(" + _ID + r")"),
+    re.compile(r"(?:大样|详图|节点)\s*(" + _ID + r")(?![A-Za-z0-9])"),
+    re.compile(r"(?<![A-Za-z0-9])(" + _ID + r")\s*(?:大样|详图|节点)"),
+]
+_CUT_RE = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]|\d{1,2})\s*[-—–]\s*\1(?![A-Za-z0-9])")
+
+
+def _norm_detail_id(token: str) -> str:
+    token = token.strip()
+    if token in _CIRCLED:
+        return str(_CIRCLED.index(token) + 1)
+    if token.isdigit():
+        return str(int(token))
+    return token.upper()
+
+
+def extract_drawing_refs(texts: Sequence[Dict[str, Any]]) -> List[Tuple[str, str]]:
+    """返回 [(原始图号, 归一化图号), …]"""
+    out: List[Tuple[str, str]] = []
+    seen = set()
+    for t in texts:
+        s = compact(clean_text(t["text"]))
+        for m in _DWG_REF_RE.finditer(s):
+            raw = m.group(1)
+            key = norm_dwgno(raw)
+            if key and key not in seen:
+                seen.add(key)
+                out.append((raw, key))
+    return out
+
+
+def extract_detail_refs(texts: Sequence[Dict[str, Any]]) -> List[Tuple[str, str]]:
+    """返回 [(索引, 命中原文), …]"""
+    out: List[Tuple[str, str]] = []
+    seen = set()
+    for t in texts:
+        s = compact(clean_text(t["text"]))
+        if not re.search(r"大样|详图|节点", s):
+            continue
+        for rx in _DETAIL_ID_PATTERNS:
+            for m in rx.finditer(s):
+                key = _norm_detail_id(m.group(1))
+                if key and key not in seen:
+                    seen.add(key)
+                    out.append((key, s[:40]))
+    return out
+
+
+def extract_cut_indices(texts: Sequence[Dict[str, Any]]) -> List[str]:
+    out: List[str] = []
+    for t in texts:
+        s = compact(clean_text(t["text"]))
+        for m in _CUT_RE.finditer(s):
+            key = f"{m.group(1).upper()}-{m.group(1).upper()}"
+            if key not in out:
+                out.append(key)
+    return out
+
+
+def _norm_cut(token: str) -> str:
+    x = token.upper()
+    return f"{x}-{x}"
+
+
+def detail_keywords(title: str) -> List[str]:
+    """从大样图图名提取检索关键词：一层楼梯大样图 → [楼梯]；一层卫生间大样图 → [卫生间]。"""
+    t = compact(clean_text(title or ""))
+    if not t:
+        return []
+    known = ["楼梯间", "楼梯", "卫生间", "厨房", "墙身", "门窗", "屋面", "阳台", "雨篷",
+             "散水", "坡道", "电梯", "管道井", "机房", "女儿墙", "变形缝", "后浇带", "空调板"]
+    hits = [k for k in known if k in t]
+    if hits:
+        return hits
+    residue = re.sub(r"^[0-9一二三四五六七八九十~]+层", "", t)
+    residue = re.sub(r"(?:结构|建筑|给排水|电气|暖通)?(?:大样图?|详图|节点图|图)$", "", residue)
+    residue = re.sub(r"^[A-Za-z0-9①-⑳]+", "", residue)
+    if len(residue) >= 2 and residue not in ("大样", "详图", "节点"):
+        return [residue]
+    return []
+
+
+# ---------------------------------------------------------------------------
+# 二、系统图 ↔ 平面图：立管/回路编号抽取
+# ---------------------------------------------------------------------------
+
+_CODE_BLACKLIST = {
+    "DN", "DE", "SC", "RC", "PVC", "PPR", "PE", "PEX", "UPVC", "HDPE",
+    "HRB", "HPB", "CRB", "LED", "YJV", "BV", "KVV", "RVV", "WDZ", "NH", "ZR",
+    "GRC", "ALC", "JX", "MCC", "PLC", "UPS",
+}
+
+
+def extract_codes(texts: Sequence[Dict[str, Any]]) -> Dict[str, str]:
+    """抽取 WL-1 / PL-1 / XL-1 / AL1 / AP1 这类编号 → {归一化: 原文}。"""
+    codes: Dict[str, str] = {}
+    for t in texts:
+        s = compact(clean_text(t["text"]))
+        for m in re.finditer(r"(?<![A-Za-z0-9])([A-Za-z]{2,4})[-_]?(\d{1,3})(?![A-Za-z0-9])", s):
+            pre = m.group(1).upper()
+            if pre in _CODE_BLACKLIST:
+                continue
+            key = pre + str(int(m.group(2)))
+            if key not in codes:
+                codes[key] = m.group(0).upper()
+    return codes
+
+
+# ---------------------------------------------------------------------------
+# 三、梁平法标注解析（集中标注 / 剖面标注）
+# ---------------------------------------------------------------------------
+
+_BEAM_LABEL_RE = re.compile(
+    r"(?<![A-Z0-9])(WKL|KZL|JZL|JSL|JLL|KL|LL|XL|L)\d+[A-Za-z]?(?:\(\d+[A-Za-z]?\))?"
+)
+_DIM_RE = re.compile(r"(\d{2,4})\s*[×xX*]\s*(\d{2,4})")
+_STIRRUP_RE = re.compile(
+    r"([ΦA-Za-z]?\d{1,2})\s*@\s*(\d{2,4})(?:\s*/\s*(\d{2,4}))?\s*(?:\((\d{1,2})\))?"
+)
+_SIDE_RE = re.compile(r"(?<![A-Za-z])([GN])\s*(\d+)\s*Φ\s*(\d{1,2})")
+_BAR_GROUP_RE = re.compile(
+    r"(?<![GN0-9A-Za-z])(\d+)\s*Φ\s*(\d{1,2})(?:\s*\+\s*(\d+)\s*Φ\s*(\d{1,2}))?"
+)
+_UP_RE = re.compile(r"上部|上铁|上排|面筋|顶筋")
+_DOWN_RE = re.compile(r"下部|下铁|下排|底筋")
+
+
+def _rebar_clean(text: str) -> str:
+    """钢筋等级字母写法归一：2C25 → 2Φ25（C=HRB400），不动 HRB400 等文本。"""
+    s = clean_text(text)
+    s = re.sub(r"(?<=\d)\s*[Cc]\s*(?=\d{1,2}(?!\d))", "Φ", s)
+    return s
+
+
+def _beam_base(label: str) -> str:
+    base = re.sub(r"\(\d+[A-Za-z]?\)", "", label.upper())
+    m = re.match(r"^([A-Z]+)0*(\d+)([A-Za-z]?)$", base)
+    if m:
+        return m.group(1) + str(int(m.group(2))) + m.group(3).upper()
+    return base
+
+
+def _norm_bars(pairs: Iterable[Tuple[int, int]]) -> Tuple[Tuple[int, int], ...]:
+    return tuple(sorted(set(pairs)))
+
+
+def _fmt_bars(bars: Optional[Sequence[Tuple[int, int]]]) -> str:
+    if not bars:
+        return ""
+    return "+".join(f"{c}Φ{d}" for c, d in sorted(bars))
+
+
+def _parse_stirrup(s: str) -> Tuple[Optional[Dict[str, Any]], str]:
+    m = _STIRRUP_RE.search(s)
+    if not m:
+        return None, s
+    dia_m = re.search(r"\d+", m.group(1))
+    if not dia_m:
+        return None, s
+    d: Dict[str, Any] = {
+        "dia": int(dia_m.group(0)),
+        "p": int(m.group(2)),
+        "s": int(m.group(3)) if m.group(3) else None,
+        "legs": int(m.group(4)) if m.group(4) else None,
+    }
+    text = fmt_stirrup(d)
+    rest = s[:m.start()] + " " + s[m.end():]
+    return d, rest
+
+
+def fmt_stirrup(st: Optional[Dict[str, Any]]) -> str:
+    if not st:
+        return ""
+    out = f"Φ{st['dia']}@{st['p']}"
+    if st.get("s"):
+        out += f"/{st['s']}"
+    if st.get("legs"):
+        out += f"({st['legs']})"
+    return out
+
+
+def _parse_beam_segment(seg: str, section_mode: bool = False) -> Dict[str, Any]:
+    """解析一条梁标注片段：编号、截面、箍筋、上部/下部纵筋、腰筋。"""
+    m_label = _BEAM_LABEL_RE.search(seg)
+    label = m_label.group(0) if m_label else ""
+    s = seg
+
+    dim = None
+    dim_str = ""
+    m_dim = _DIM_RE.search(s)
+    if m_dim:
+        dim = (int(m_dim.group(1)), int(m_dim.group(2)))
+        dim_str = f"{dim[0]}×{dim[1]}"
+        s = s[:m_dim.start()] + " " + s[m_dim.end():]
+
+    stirrup = None
+    sides: List[Tuple[int, int, str]] = []
+    for m in _SIDE_RE.finditer(s):
+        sides.append((int(m.group(2)), int(m.group(3)), m.group(1).upper()))
+    side_bars = _norm_bars((c, d) for c, d, _g in sides)
+    side_text = "+".join(f"{g}{c}Φ{d}" for c, d, g in sides)
+    s_no_side = _SIDE_RE.sub(" ", s)
+
+    stirrup, s_no_side = _parse_stirrup(s_no_side)
+
+    # 去掉含 Φ 的括号内容（架立筋，如 2Φ25+(2Φ12)）
+    bar_src = re.sub(r"\([^()]*Φ[^()]*\)", " ", s_no_side)
+    groups: List[Tuple[int, Tuple[Tuple[int, int], ...]]] = []
+    for m in _BAR_GROUP_RE.finditer(bar_src):
+        pairs = [(int(m.group(1)), int(m.group(2)))]
+        if m.group(3) and m.group(4):
+            pairs.append((int(m.group(3)), int(m.group(4))))
+        groups.append((m.start(), _norm_bars(pairs)))
+
+    top_pairs: List[Tuple[int, int]] = []
+    bottom_pairs: List[Tuple[int, int]] = []
+    loose: List[Tuple[int, int]] = []
+    up_m = _UP_RE.search(bar_src)
+    dn_m = _DOWN_RE.search(bar_src)
+    up_i = up_m.start() if up_m else -1
+    dn_i = dn_m.start() if dn_m else -1
+    semi = bar_src.find(";")
+
+    for pos, bars in groups:
+        if up_i != -1 or dn_i != -1:
+            if up_i != -1 and pos >= up_i and (dn_i == -1 or pos < dn_i):
+                top_pairs.extend(bars)
+            elif dn_i != -1 and pos >= dn_i:
+                bottom_pairs.extend(bars)
+            else:
+                loose.extend(bars)
+        elif semi != -1:
+            if pos < semi:
+                top_pairs.extend(bars)
+            else:
+                bottom_pairs.extend(bars)
+        else:
+            loose.extend(bars)
+
+    return {
+        "label": label,
+        "base": _beam_base(label) if label else "",
+        "dim": dim,
+        "dim_str": dim_str,
+        "stirrup": stirrup,
+        "top": _norm_bars(top_pairs),
+        "bottom": _norm_bars(bottom_pairs),
+        "side": side_bars,
+        "side_text": side_text,
+        "loose": _norm_bars(loose),
+        "groups_raw": [g for _, g in groups],
+    }
+
+
+def _looks_like_beam_annotation(txt: str) -> bool:
+    if not txt:
+        return False
+    return bool(re.search(
+        r"@|Φ\s*\d|(?<![A-Za-z])[GN]\s*\d+\s*Φ|上部|下部|上排|下排|面筋|底筋|顶筋|"
+        r"^\d{2,4}\s*[×xX*]\s*\d{2,4}$", txt))
+
+
+def _merge_beam(dst: Dict[str, Any], src: Dict[str, Any]) -> None:
+    if not dst.get("dim") and src.get("dim"):
+        dst["dim"], dst["dim_str"] = src["dim"], src["dim_str"]
+    if not dst.get("stirrup") and src.get("stirrup"):
+        dst["stirrup"] = src["stirrup"]
+    if not dst.get("top") and src.get("top"):
+        dst["top"] = src["top"]
+    if not dst.get("bottom") and src.get("bottom"):
+        dst["bottom"] = src["bottom"]
+    if not dst.get("side") and src.get("side"):
+        dst["side"], dst["side_text"] = src["side"], src["side_text"]
+    if src.get("loose"):
+        dst["loose"] = _norm_bars(list(dst.get("loose") or []) + list(src["loose"]))
+        for y, bars in src.get("loose_pos") or []:
+            dst.setdefault("loose_pos", []).append((y, bars))
+
+
+def parse_beams(sheet: Dict[str, Any], section_mode: bool = False) -> Dict[str, Dict[str, Any]]:
+    """解析一张图上的所有梁标注 → {base: beam}。"""
+    beams: Dict[str, Dict[str, Any]] = {}
+    order: List[str] = []
+    current: Optional[str] = None
+    for t in _sheet_texts(sheet):
+        raw = t["text"]
+        txt = _rebar_clean(raw)
+        if not txt:
+            continue
+        matches = list(_BEAM_LABEL_RE.finditer(txt))
+        if matches:
+            for i, m in enumerate(matches):
+                end = matches[i + 1].start() if i + 1 < len(matches) else len(txt)
+                seg = txt[m.start():end]
+                parsed = _parse_beam_segment(seg, section_mode=section_mode)
+                base = parsed["base"]
+                if not base:
+                    continue
+                if base not in beams:
+                    parsed["loose_pos"] = []
+                    beams[base] = parsed
+                    order.append(base)
+                else:
+                    _merge_beam(beams[base], parsed)
+                current = base
+            continue
+        if current and _looks_like_beam_annotation(txt):
+            parsed = _parse_beam_segment(txt, section_mode=section_mode)
+            if section_mode and parsed.get("loose") and not parsed.get("top") and not parsed.get("bottom"):
+                parsed["loose_pos"] = [(float(t["y"]), parsed["loose"])]
+            _merge_beam(beams[current], parsed)
+        else:
+            current = None
+
+    # 剖面模式：若纵筋没有“上部/下部”文字，按图面 y 坐标高者为上部、低者为下部
+    if section_mode:
+        for b in beams.values():
+            if b.get("top") or b.get("bottom"):
+                continue
+            pos = b.get("loose_pos") or []
+            ys = sorted({round(y, 2) for y, _ in pos})
+            if len(ys) >= 2:
+                top = _norm_bars([bar for y, bars in pos if round(y, 2) == ys[-1] for bar in bars])
+                bottom = _norm_bars([bar for y, bars in pos if round(y, 2) == ys[0] for bar in bars])
+                b["top"], b["bottom"] = top, bottom
+                b["top_bottom_basis"] = "按图面纵向位置（高处为上部、低处为下部）"
+            elif len(pos) == 1:
+                b["loose"] = pos[0][1]
+    return beams
+
+
+# ---------------------------------------------------------------------------
+# 四、剖面图 ↔ 配筋图 对比
+# ---------------------------------------------------------------------------
+
+def compare_stirrup(sec: Dict[str, Any], plan: Dict[str, Any]) -> Tuple[bool, str]:
+    if sec["dia"] != plan["dia"] or sec["p"] != plan["p"]:
+        return False, ""
+    s1, s2 = sec.get("s"), plan.get("s")
+    if s1 != s2:
+        # @100 与 @100/100 等价；一方缺失第二间距且与第一间距相同则视为一致
+        a = s1 if s1 is not None else sec["p"]
+        b = s2 if s2 is not None else plan["p"]
+        if a != b:
+            return False, ""
+    note = ""
+    if sec.get("legs") and plan.get("legs"):
+        if sec["legs"] != plan["legs"]:
+            return False, ""
+    elif sec.get("legs") != plan.get("legs"):
+        note = "一方未标注肢数，按直径与间距核对一致"
+    return True, note
+
+
+def compare_beams(sec: Dict[str, Any], plan: Dict[str, Any]) -> Tuple[str, List[Dict[str, Any]]]:
+    """返回 (status, items)。status: pass / mismatch / unverified"""
+    items: List[Dict[str, Any]] = []
+
+    if sec.get("dim") and plan.get("dim"):
+        ok = sec["dim"] == plan["dim"]
+        items.append({"item": "截面尺寸", "section": sec["dim_str"], "plan": plan["dim_str"], "ok": ok})
+    elif sec.get("dim") or plan.get("dim"):
+        items.append({"item": "截面尺寸", "section": sec.get("dim_str") or "未标注",
+                      "plan": plan.get("dim_str") or "未标注", "ok": None})
+
+    if sec.get("stirrup") and plan.get("stirrup"):
+        ok, note = compare_stirrup(sec["stirrup"], plan["stirrup"])
+        item = {"item": "箍筋", "section": fmt_stirrup(sec["stirrup"]),
+                "plan": fmt_stirrup(plan["stirrup"]), "ok": ok}
+        if note:
+            item["note"] = note
+        items.append(item)
+    elif sec.get("stirrup") or plan.get("stirrup"):
+        items.append({"item": "箍筋", "section": fmt_stirrup(sec.get("stirrup")) or "未标注",
+                      "plan": fmt_stirrup(plan.get("stirrup")) or "未标注", "ok": None})
+
+    for key, name in (("top", "上部纵筋"), ("bottom", "下部纵筋")):
+        sv, pv = sec.get(key) or (), plan.get(key) or ()
+        if sv and pv:
+            items.append({"item": name, "section": _fmt_bars(sv), "plan": _fmt_bars(pv),
+                          "ok": tuple(sv) == tuple(pv)})
+        elif sv or pv:
+            items.append({"item": name, "section": _fmt_bars(sv) or "未标注",
+                          "plan": _fmt_bars(pv) or "未标注", "ok": None})
+
+    if sec.get("side") and plan.get("side"):
+        items.append({"item": "侧面筋(G/N)", "section": sec.get("side_text") or _fmt_bars(sec["side"]),
+                      "plan": plan.get("side_text") or _fmt_bars(plan["side"]),
+                      "ok": tuple(sec["side"]) == tuple(plan["side"])})
+
+    judged = [it for it in items if it["ok"] is not None]
+    if any(it["ok"] is False for it in judged):
+        return "mismatch", items
+    if judged:
+        return "pass", items
+    return "unverified", items
+
+
+def _item_text(it: Dict[str, Any]) -> str:
+    mark = {True: "✓", False: "✗", None: "—"}[it["ok"]]
+    if it["ok"] is None:
+        return f"{it['item']}（剖面 {it['section']} / 配筋图 {it['plan']}，一方未标注）{mark}"
+    if it["ok"]:
+        extra = f"（{it['note']}）" if it.get("note") else ""
+        return f"{it['item']} {it['section']}✓{extra}"
+    return f"{it['item']}：剖面 {it['section']} ≠ 配筋图 {it['plan']} {mark}"
+
+
+# ---------------------------------------------------------------------------
+# 五、总入口
+# ---------------------------------------------------------------------------
+
+def analyze_relations(sheets: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """输入全部图纸（含 texts），返回 links / missing / consistency / summary。"""
+    sheets = list(sheets)
+    by_id = {int(s.get("sheet_id", 0)): s for s in sheets}
+    texts_by_id = {sid: _sheet_texts(s) for sid, s in by_id.items()}
+
+    links: List[Dict[str, Any]] = []
+    missing: List[Dict[str, Any]] = []
+    checks: List[Dict[str, Any]] = []
+
+    def add_link(etype: str, src: Dict[str, Any], dst: Dict[str, Any], status: str,
+                 confidence: float, keys: Sequence[str], evidence: Sequence[str]) -> None:
+        sid, tid = int(src["sheet_id"]), int(dst["sheet_id"])
+        for l in links:
+            if l["type"] == etype and l["from_sheet"] == sid and l["to_sheet"] == tid:
+                return
+        links.append({
+            "link_id": "",
+            "type": etype,
+            "from_sheet": sid,
+            "to_sheet": tid,
+            "from_title": src.get("title") or src.get("drawing_type") or "",
+            "to_title": dst.get("title") or dst.get("drawing_type") or "",
+            "status": status,
+            "confidence": round(max(0.3, min(confidence, 0.98)), 2),
+            "keys": list(keys),
+            "evidence": list(evidence),
+        })
+
+    # ------------------------------------------------------------ 图号引用
+    dwgno_map: Dict[str, List[Dict[str, Any]]] = {}
+    for sid, s in by_id.items():
+        no = norm_dwgno(str(s.get("drawing_no") or ""))
+        if no:
+            dwgno_map.setdefault(no, []).append(s)
+
+    for sid, s in by_id.items():
+        for raw, key in extract_drawing_refs(texts_by_id[sid]):
+            targets = [t for t in dwgno_map.get(key, []) if int(t["sheet_id"]) != sid]
+            if not targets:
+                missing.append({
+                    "type": "drawing_ref_missing", "severity": "warn", "sheet_id": sid,
+                    "expected": raw,
+                    "evidence": f"“{_label(s)}”提到“详见/参见 {raw}”，但整套图纸中未找到图号为“{raw}”的图纸",
+                })
+                continue
+            for tgt in targets:
+                conf = 0.90
+                ev = [f"“{_label(s)}”文字引用图号“{raw}”",
+                      f"“{_label(tgt)}”图号={tgt.get('drawing_no')}"]
+                if _floor_compatible(s, tgt):
+                    conf += 0.03
+                add_link("drawing_ref", s, tgt, "linked", conf, [raw], ev)
+
+    # ------------------------------------------------------------ 大样索引
+    detail_ids: Dict[int, Dict[str, str]] = {}
+    for sid, s in by_id.items():
+        if not is_detail_sheet(s):
+            continue
+        ids: Dict[str, str] = {}
+        title_texts = [{"text": str(s.get("title") or "")}] + texts_by_id[sid][:30]
+        for key, hit in extract_detail_refs(title_texts):
+            ids[key] = hit
+        if ids:
+            detail_ids[sid] = ids
+
+    for sid, s in by_id.items():
+        if is_detail_sheet(s):
+            continue
+        for key, hit in extract_detail_refs(texts_by_id[sid]):
+            matched = [(tid, s2) for tid, s2 in by_id.items()
+                       if tid != sid and tid in detail_ids and key in detail_ids[tid]]
+            if not matched:
+                continue
+            matched.sort(key=lambda kv: (0 if _floor_compatible(s, kv[1]) else 1,
+                                         0 if _building_compatible(s, kv[1]) else 1))
+            for tid, tgt in matched[:2]:
+                conf = 0.82 + (0.05 if _floor_compatible(s, tgt) else 0.0)
+                ev = [f"“{_label(s)}”出现大样/详图索引“{key}”（原文：{hit}）",
+                      f"“{_label(tgt)}”图名含大样索引“{key}”"]
+                if not _floor_compatible(s, tgt):
+                    ev.append("楼层不同，需人工确认是否同层大样")
+                    conf -= 0.15
+                add_link("detail_index", s, tgt, "linked", conf, [f"索引{key}"], ev)
+
+    # ------------------------------------------------------------ 大样关键词
+    for sid, s in by_id.items():
+        if not is_detail_sheet(s):
+            continue
+        kws = detail_keywords(str(s.get("title") or "") + " " + str(s.get("drawing_type") or ""))
+        if not kws:
+            continue
+        cands: List[Tuple[float, int, Dict[str, Any], str]] = []
+        for tid, t in by_id.items():
+            if tid == sid or is_detail_sheet(t) or is_system_sheet(t):
+                continue
+            hay = compact(" ".join(x["text"] for x in texts_by_id[tid]) + " " + str(t.get("title") or ""))
+            kw_hit = next((k for k in kws if k and k in hay), None)
+            if not kw_hit:
+                continue
+            # 已经通过图号引用建立过关联的，不再重复加关键词链接
+            if any(l["type"] == "drawing_ref" and {l["from_sheet"], l["to_sheet"]} == {sid, tid} for l in links):
+                continue
+            if not _building_compatible(s, t):
+                continue
+            same_floor = _floor_key(s) == _floor_key(t) and _floor_key(s) not in ("未识别", "通用")
+            if not (_floor_compatible(s, t) or same_floor):
+                continue
+            conf = 0.70 + (0.10 if same_floor else 0.0) + (0.05 if s.get("discipline") == t.get("discipline") else 0.0)
+            cands.append((conf, tid, t, kw_hit))
+        cands.sort(key=lambda x: x[0], reverse=True)
+        for conf, tid, t, kw_hit in cands[:2]:
+            ev = [f"大样图“{_label(s)}”关键词“{kw_hit}”",
+                  f"“{_label(t)}”文字/图名中出现“{kw_hit}”"]
+            if _floor_compatible(s, t):
+                ev.append(f"楼层：{s.get('floor')} / {t.get('floor')}")
+            add_link("detail_keyword", s, t, "linked", conf, [kw_hit], ev)
+
+    # ------------------------------------------------------------ 系统图 ↔ 平面图
+    system_sheets = [s for s in by_id.values() if is_system_sheet(s)]
+    plan_sheets = [s for s in by_id.values() if is_plan_sheet(s)]
+    codes_by_id = {sid: extract_codes(texts_by_id[sid]) for sid in by_id}
+
+    for sys_s in system_sheets:
+        disc = sys_s.get("discipline")
+        plans = [p for p in plan_sheets if p.get("discipline") == disc and _building_compatible(sys_s, p)]
+        if not plans:
+            missing.append({
+                "type": "system_plan_missing", "severity": "warn", "sheet_id": int(sys_s["sheet_id"]),
+                "expected": f"{disc}平面图",
+                "evidence": f"“{_label(sys_s)}”是{disc}系统图，但整套图纸中未找到同专业平面图",
+            })
+            continue
+        sys_codes = codes_by_id[int(sys_s["sheet_id"])]
+        linked_any = False
+        weak_cands: List[Tuple[float, Dict[str, Any]]] = []
+        for p in plans:
+            pid = int(p["sheet_id"])
+            plan_codes = codes_by_id[pid]
+            shared = sorted(set(sys_codes) & set(plan_codes))
+            same_floor = _floor_key(sys_s) == _floor_key(p) and _floor_key(p) not in ("未识别", "通用")
+            if shared:
+                conf = 0.80 + 0.05 * min(len(shared), 3) + (0.05 if same_floor else 0.0)
+                ev = [f"同专业：{disc}（系统图 ↔ 平面图）",
+                      f"系统图与平面图出现共同编号：{'、'.join(shared)}"]
+                if same_floor:
+                    ev.append(f"楼层一致：{p.get('floor')}")
+                elif _floor_compatible(sys_s, p):
+                    ev.append(f"系统图楼层={sys_s.get('floor')}，平面图楼层={p.get('floor')}（系统图跨层，兼容）")
+                add_link("system_plan", sys_s, p, "linked", conf, shared, ev)
+                linked_any = True
+            elif _floor_compatible(sys_s, p):
+                conf = 0.55 + (0.08 if same_floor else 0.0)
+                weak_cands.append((conf, p))
+        if not linked_any and weak_cands:
+            weak_cands.sort(key=lambda x: x[0], reverse=True)
+            conf, p = weak_cands[0]
+            ev = [f"同专业：{disc}（系统图 ↔ 平面图）",
+                  f"楼层：系统图={sys_s.get('floor')} / 平面图={p.get('floor')}",
+                  "未发现共同的立管/回路/设备编号，只能按同专业+楼层做弱关联，需人工核对"]
+            add_link("system_plan", sys_s, p, "weak", conf, [], ev)
+
+    # 平面图有、系统图无 → info 级缺口提示（仅限水/电/暖通三个出系统图的专业）
+    for p in plan_sheets:
+        disc = p.get("discipline")
+        if disc not in ("给排水", "电气", "暖通"):
+            continue
+        if not any(s.get("discipline") == disc for s in system_sheets):
+            missing.append({
+                "type": "system_missing", "severity": "info", "sheet_id": int(p["sheet_id"]),
+                "expected": f"{disc}系统图",
+                "evidence": f"“{_label(p)}”为{disc}平面图，但整套图纸中未找到{disc}系统图/原理图",
+            })
+
+    # ------------------------------------------------------------ 剖切索引 ↔ 剖面图
+    section_sheets = [s for s in by_id.values() if is_section_sheet(s)]
+    sec_index: Dict[int, List[str]] = {}
+    for sec in section_sheets:
+        idxs = extract_cut_indices([{"text": str(sec.get("title") or "")}])
+        if not idxs:
+            idxs = extract_cut_indices(texts_by_id[int(sec["sheet_id"])])
+        sec_index[int(sec["sheet_id"])] = idxs
+
+    plan_cuts: Dict[int, List[str]] = {}
+    for p in plan_sheets:
+        cuts = extract_cut_indices(texts_by_id[int(p["sheet_id"])])
+        if cuts:
+            plan_cuts[int(p["sheet_id"])] = cuts
+
+    cut_pairs: List[Tuple[int, int, str]] = []  # (plan_id, section_id, idx)
+    for pid, cuts in plan_cuts.items():
+        for idx in cuts:
+            targets = [sec for sec in section_sheets if idx in sec_index.get(int(sec["sheet_id"]), [])]
+            if not targets:
+                missing.append({
+                    "type": "section_missing", "severity": "warn", "sheet_id": pid,
+                    "expected": f"{idx} 剖面图",
+                    "evidence": f"“{_label(by_id[pid])}”出现剖切符号/剖面索引“{idx}”，"
+                                f"但整套图纸中未找到标题或索引含“{idx}”的剖面图",
+                })
+                continue
+            for sec in sorted(targets, key=lambda s: (0 if _floor_compatible(by_id[pid], s) else 1,
+                                                       0 if _building_compatible(by_id[pid], s) else 1)):
+                sid = int(sec["sheet_id"])
+                conf = 0.85
+                ev = [f"“{_label(by_id[pid])}”出现剖切索引“{idx}”",
+                      f"“{_label(sec)}”标题/索引含“{idx}”"]
+                if _floor_compatible(by_id[pid], sec):
+                    conf += 0.05
+                    ev.append(f"楼层：{by_id[pid].get('floor')} / {sec.get('floor')}（兼容）")
+                else:
+                    conf -= 0.15
+                    ev.append(f"楼层不一致：{by_id[pid].get('floor')} vs {sec.get('floor')}，需人工确认")
+                add_link("section_cut", by_id[pid], sec, "linked", conf, [idx], ev)
+                cut_pairs.append((pid, sid, idx))
+
+    for sec in section_sheets:
+        sid = int(sec["sheet_id"])
+        idxs = sec_index.get(sid) or []
+        if not idxs:
+            missing.append({
+                "type": "section_index_missing", "severity": "info", "sheet_id": sid,
+                "expected": "剖面索引（如 1-1）",
+                "evidence": f"“{_label(sec)}”图名及图中未发现 1-1 / A-A 形式的剖面索引，无法与平面图自动对应",
+            })
+            continue
+        for idx in idxs:
+            if not any(idx in cuts for cuts in plan_cuts.values()):
+                missing.append({
+                    "type": "section_origin_missing", "severity": "warn", "sheet_id": sid,
+                    "expected": f"标注剖切索引 {idx} 的平面图/配筋图",
+                    "evidence": f"“{_label(sec)}”索引为“{idx}”，但整套图纸中没有平面图或配筋图标注该剖切索引",
+                })
+
+    # ------------------------------------------------------------ 剖面图 ↔ 配筋图一致性
+    beam_plans: Dict[int, Dict[str, Dict[str, Any]]] = {}
+    for sid, s in by_id.items():
+        if is_section_sheet(s) or is_detail_sheet(s) or is_system_sheet(s):
+            continue
+        beams = parse_beams(s, section_mode=False)
+        if beams:
+            beam_plans[sid] = beams
+
+    sec_beams: Dict[int, Dict[str, Dict[str, Any]]] = {}
+    for sec in section_sheets:
+        sid = int(sec["sheet_id"])
+        bm = parse_beams(sec, section_mode=True)
+        if bm:
+            sec_beams[sid] = bm
+
+    check_seq = 0
+    for sec in section_sheets:
+        sid = int(sec["sheet_id"])
+        sbeams = sec_beams.get(sid)
+        if not sbeams:
+            continue
+        # 候选配筋图：优先取“剖切索引对应”的剖面出处；否则同层推断
+        candidates: List[Tuple[int, str]] = []
+        for pid, psid, idx in cut_pairs:
+            if psid == sid and pid in beam_plans and pid not in [c[0] for c in candidates]:
+                candidates.append((pid, f"剖切索引 {idx} 对应"))
+        if not candidates:
+            for pid, pbeams in beam_plans.items():
+                if _floor_key(by_id[pid]) == _floor_key(sec) and _floor_key(sec) not in ("未识别", "通用") \
+                        and _building_compatible(sec, by_id[pid]):
+                    candidates.append((pid, "同层推断"))
+        if not candidates:
+            missing.append({
+                "type": "rebar_plan_missing", "severity": "warn", "sheet_id": sid,
+                "expected": "同层梁/梁板配筋图",
+                "evidence": f"“{_label(sec)}”含梁配筋标注（{'、'.join(sorted(sbeams)[:5])}），"
+                            f"但整套图纸中未找到同层梁/梁板配筋图，无法核对配筋是否对应",
+            })
+            continue
+
+        for pid, basis in candidates:
+            pbeams = beam_plans[pid]
+            shared = [b for b in sbeams if b in pbeams]
+            if not shared:
+                if basis.startswith("剖切索引"):
+                    check_seq += 1
+                    checks.append({
+                        "check_id": f"C{check_seq:02d}",
+                        "rule": "section_vs_beam_rebar",
+                        "section_sheet": sid, "section_title": by_id[sid].get("title") or "",
+                        "plan_sheet": pid, "plan_title": by_id[pid].get("title") or "",
+                        "beam": "—", "basis": basis,
+                        "status": "mismatch",
+                        "items": [{"item": "梁编号对应", "section": "、".join(sorted(sbeams)[:6]),
+                                   "plan": "、".join(sorted(pbeams)[:6]), "ok": False}],
+                        "evidence": [f"按{basis}建立剖面图↔配筋图关系",
+                                     f"剖面图标注梁编号：{'、'.join(sorted(sbeams)[:8])}",
+                                     f"配筋图梁编号：{'、'.join(sorted(pbeams)[:8])}",
+                                     "两者没有共同梁编号，无法核对配筋"],
+                    })
+                continue
+
+            for base in shared:
+                check_seq += 1
+                status, items = compare_beams(sbeams[base], pbeams[base])
+                ev = [f"剖面图与配筋图共同出现梁编号 {base}（{basis}）"]
+                if sbeams[base].get("top_bottom_basis"):
+                    ev.append(f"剖面图上下部纵筋判定：{sbeams[base]['top_bottom_basis']}")
+                checks.append({
+                    "check_id": f"C{check_seq:02d}",
+                    "rule": "section_vs_beam_rebar",
+                    "section_sheet": sid, "section_title": by_id[sid].get("title") or "",
+                    "plan_sheet": pid, "plan_title": by_id[pid].get("title") or "",
+                    "beam": base, "basis": basis,
+                    "status": status,
+                    "items": items,
+                    "evidence": ev,
+                })
+
+        # 剖面图里出现、但对应配筋图中没有的梁编号
+        for pid, basis in candidates:
+            if not basis.startswith("剖切索引"):
+                continue
+            pbeams = beam_plans[pid]
+            for base in sbeams:
+                if base in pbeams:
+                    continue
+                check_seq += 1
+                checks.append({
+                    "check_id": f"C{check_seq:02d}",
+                    "rule": "section_vs_beam_rebar",
+                    "section_sheet": sid, "section_title": by_id[sid].get("title") or "",
+                    "plan_sheet": pid, "plan_title": by_id[pid].get("title") or "",
+                    "beam": base, "basis": basis,
+                    "status": "mismatch",
+                    "items": [{"item": "梁编号存在性", "section": base, "plan": "未找到该梁编号", "ok": False}],
+                    "evidence": [f"剖面图标注 {base}，但对应配筋图中未找到该梁编号"],
+                })
+
+    # 编号
+    for i, l in enumerate(links, start=1):
+        l["link_id"] = f"L{i:02d}"
+
+    summary = {
+        "links": dict(_count(l["type"] for l in links)),
+        "link_total": len(links),
+        "weak_links": sum(1 for l in links if l["status"] == "weak"),
+        "missing": len(missing),
+        "missing_warn": sum(1 for m in missing if m.get("severity") == "warn"),
+        "consistency": {
+            "pass": sum(1 for c in checks if c["status"] == "pass"),
+            "mismatch": sum(1 for c in checks if c["status"] == "mismatch"),
+            "unverified": sum(1 for c in checks if c["status"] == "unverified"),
+            "total": len(checks),
+        },
+    }
+    return {
+        "meta": {
+            "tool": "cad-drawing-segmenter/relations",
+            "version": VERSION,
+            "generated_at": _now(),
+            "sheet_count": len(sheets),
+        },
+        "links": links,
+        "missing": missing,
+        "consistency": checks,
+        "summary": summary,
+    }
+
+
+def _count(items: Iterable[str]) -> Dict[str, int]:
+    out: Dict[str, int] = {}
+    for k in items:
+        out[k] = out.get(k, 0) + 1
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 六、Markdown 渲染（追加到 report.md）
+# ---------------------------------------------------------------------------
+
+REL_TYPE_CN = {
+    "system_plan": "系统图 ↔ 平面图",
+    "section_cut": "剖切索引 → 剖面图",
+    "drawing_ref": "图号引用",
+    "detail_index": "大样/详图索引",
+    "detail_keyword": "大样关键词 ↔ 平面图",
+}
+STATUS_CN = {"linked": "已关联", "weak": "弱关联(待核对)"}
+CHECK_CN = {"pass": "✅ 一致", "mismatch": "❌ 不一致", "unverified": "⚠ 待确认"}
+
+
+def render_markdown(rel: Dict[str, Any], by_sheet: Optional[Dict[int, Dict[str, Any]]] = None) -> List[str]:
+    links = rel.get("links") or []
+    missing = rel.get("missing") or []
+    checks = rel.get("consistency") or []
+    if not links and not missing and not checks:
+        return []
+
+    def name(sid: int, fallback: str = "") -> str:
+        if by_sheet and sid in by_sheet:
+            return _label(by_sheet[sid])
+        return fallback or f"#{sid:02d}"
+
+    lines: List[str] = []
+    lines.append("## 五、跨图关联关系（系统图 / 大样图 / 平面图 / 剖面图）")
+    lines.append("")
+    if links:
+        lines.append(f"共 {len(links)} 条关联（弱关联 {sum(1 for l in links if l['status'] == 'weak')} 条，需人工确认）：")
+        lines.append("")
+        lines.append("| 编号 | 关系类型 | 图纸 A | 图纸 B | 状态 | 置信度 | 依据 |")
+        lines.append("|---|---|---|---|---|---:|---|")
+        for l in links:
+            ev = "；".join(l.get("evidence") or [])
+            lines.append(
+                f"| {l['link_id']} | {REL_TYPE_CN.get(l['type'], l['type'])} | "
+                f"{name(l['from_sheet'], l.get('from_title', ''))} | {name(l['to_sheet'], l.get('to_title', ''))} | "
+                f"{STATUS_CN.get(l['status'], l['status'])} | {l['confidence']} | {ev} |"
+            )
+        lines.append("")
+    if missing:
+        lines.append("**缺口与提示：**")
+        lines.append("")
+        for m in missing:
+            icon = "⚠️" if m.get("severity") == "warn" else "ℹ️"
+            lines.append(f"- {icon} {m.get('evidence')}")
+        lines.append("")
+    if not links and not missing:
+        lines.append("未发现系统图↔平面图、大样图↔平面图或剖切索引↔剖面图的可识别关联。")
+        lines.append("")
+
+    if checks:
+        lines.append("## 六、剖面图 ↔ 配筋图 一致性核对")
+        lines.append("")
+        c = rel.get("summary", {}).get("consistency", {})
+        lines.append(f"共 {len(checks)} 项核对：一致 {c.get('pass', 0)}、不一致 {c.get('mismatch', 0)}、待确认 {c.get('unverified', 0)}。")
+        lines.append("")
+        lines.append("| 编号 | 剖面图 | 配筋图 | 梁编号 | 对应依据 | 结论 | 说明 |")
+        lines.append("|---|---|---|---|---|---|---|")
+        for ck in checks:
+            bad = [f"{it['item']}（剖面 {it['section']} ≠ 配筋图 {it['plan']}）"
+                   for it in ck.get("items", []) if it.get("ok") is False]
+            good = sum(1 for it in ck.get("items", []) if it.get("ok") is True)
+            if ck["status"] == "mismatch":
+                desc = "；".join(bad) or "见明细"
+            elif ck["status"] == "pass":
+                desc = f"{good} 项一致"
+            else:
+                desc = "标注项不足，需人工核对"
+            lines.append(
+                f"| {ck['check_id']} | {name(ck['section_sheet'], ck.get('section_title', ''))} | "
+                f"{name(ck['plan_sheet'], ck.get('plan_title', ''))} | {ck['beam']} | {ck['basis']} | "
+                f"{CHECK_CN.get(ck['status'], ck['status'])} | {desc} |"
+            )
+        lines.append("")
+        lines.append("**逐项明细：**")
+        lines.append("")
+        for ck in checks:
+            detail = "；".join(_item_text(it) for it in ck.get("items", [])) or "无"
+            lines.append(f"- **{ck['check_id']}** · {ck['beam']}：{detail}")
+        lines.append("")
+        lines.append("> 核对口径：截面 b×h、箍筋直径@加密区/非加密区(肢数)、上部纵筋、下部纵筋、侧面筋 G/N；"
+                     "集中标注“上；下”分号前为上部通长筋、分号后为下部通长筋；剖面图未写“上部/下部”时按图面上下位置推断。"
+                     "标为“待确认”的项属于一方未标注或标注不全，不代表错误。")
+        lines.append("")
+    return lines

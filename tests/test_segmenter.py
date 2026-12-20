@@ -4,12 +4,14 @@
 tests/test_segmenter.py — 端到端自测（无需 pytest，直接 python3 tests/test_segmenter.py）
 
 覆盖：
-  1. 规则引擎：楼层/图种/专业判定
+  1. 规则引擎：楼层/图种/专业判定（含结构剖面图、系统图通用楼层）
   2. 演示 DXF（带图框 + 图框块）：7 张图纸分类正确、逐张 DXF 导出且内容隔离
   3. 无图框 DXF：空白网格聚类兜底
   4. 布局(Paper Space)出图：按布局识别且不把模型底稿误当图纸
   5. overrides.json 人工覆写
-  6. MCP stdio 握手 + 工具调用
+  6. 跨图关联演示 DXF（10 张）：系统图↔平面图、大样图↔平面图、剖切索引↔剖面图、
+     剖面图↔配筋图一致性（一致 / 不一致）、MCP link_cad_sheets
+  7. MCP stdio 握手 + 工具调用
 """
 from __future__ import annotations
 
@@ -27,6 +29,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import cad_rules  # noqa: E402
 import make_demo_dxf  # noqa: E402
+import make_demo_relations_dxf  # noqa: E402
 import cad_segmenter  # noqa: E402
 
 
@@ -57,6 +60,15 @@ class TestRules(unittest.TestCase):
         self.assertEqual((r["discipline"], r["floor_key"]), ("结构", "通用"))
         r = cad_rules.classify_text("一层给水平面图 水施-04")
         self.assertEqual((r["discipline"], r["floor"]), ("给排水", "1层"))
+
+    def test_section_and_system(self):
+        r = cad_rules.classify_text("一层1-1剖面图 图号：结施-06 专业：结构")
+        self.assertEqual((r["discipline"], r["drawing_type_code"], r["floor"]),
+                         ("结构", "struct_section", "1层"))
+        r = cad_rules.classify_text("给水系统图 图号：水施-01 专业：给排水 WL-1 PL-1")
+        self.assertEqual((r["discipline"], r["floor_key"], r["drawing_type"]), ("给排水", "通用", "给水系统图"))
+        r = cad_rules.classify_text("配电系统图 图号：电施-01 专业：电气 AL1 AP1")
+        self.assertEqual((r["discipline"], r["floor_key"]), ("电气", "通用"))
 
     def test_no_false_floor_from_building_no(self):
         mentions = cad_rules.parse_floor_mentions("3#楼 一层平面图")
@@ -120,12 +132,146 @@ class TestDemoDxf(unittest.TestCase):
         self.assertNotIn("KL1(2) 300×600", text_by_file[slab])
         self.assertTrue((self.out / "catalog.csv").exists())
         self.assertTrue((self.out / "report.md").exists())
+        # 旧演示图没有系统图/大样/剖面，关联结果应为空但文件仍生成
+        self.assertTrue((self.out / "relations.json").exists())
+        rel = json.loads((self.out / "relations.json").read_text(encoding="utf-8"))
+        self.assertEqual(rel["summary"]["link_total"], 0)
+        self.assertEqual(rel["summary"]["consistency"]["total"], 0)
 
     def test_report_contains_reasoning(self):
         md = (self.out / "report.md").read_text(encoding="utf-8")
         self.assertIn("思考链", md)
         self.assertIn("一层梁配筋图", md)
         self.assertIn("置信度", md)
+
+
+class TestRelations(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(prefix="cadrel_test_")
+        cls.tmpdir = Path(cls.tmp.name)
+        cls.demo = make_demo_relations_dxf.build_relations_demo(cls.tmpdir / "demo_relations.dxf")
+        cls.out = cls.tmpdir / "out"
+        rc = cad_segmenter.main(["--input", str(cls.demo), "--out", str(cls.out), "--quiet"])
+        assert rc == 0
+        cls.result = json.loads((cls.out / "result.json").read_text(encoding="utf-8"))
+        cls.rel = json.loads((cls.out / "relations.json").read_text(encoding="utf-8"))
+        cls.report = (cls.out / "report.md").read_text(encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _by_title(self, part):
+        return next(s for s in self.result["sheets"] if part in s["classification"]["title"])
+
+    def test_demo_classification(self):
+        self.assertEqual(len(self.result["sheets"]), 10)
+        codes = {s["classification"]["title"]: (s["classification"]["discipline"],
+                                                s["classification"]["drawing_type_code"],
+                                                s["classification"]["floor_key"])
+                 for s in self.result["sheets"]}
+        self.assertEqual(codes["一层1-1剖面图"], ("结构", "struct_section", "1"))
+        self.assertEqual(codes["一层2-2剖面图"], ("结构", "struct_section", "1"))
+        self.assertEqual(codes["给水系统图"], ("给排水", "plumb_dynamic", "通用"))
+        self.assertEqual(codes["配电系统图"], ("电气", "elec_dynamic", "通用"))
+        self.assertTrue(all(not s["classification"]["needs_review"] for s in self.result["sheets"]))
+
+    def _links(self, etype):
+        return [l for l in self.rel["links"] if l["type"] == etype]
+
+    def test_system_plan_links(self):
+        sp = self._links("system_plan")
+        self.assertEqual(len(sp), 2)
+        water = next(l for l in sp if l["from_title"] == "给水系统图")
+        self.assertEqual(water["to_title"], "一层给排水平面图")
+        self.assertEqual(water["status"], "linked")
+        self.assertEqual(sorted(water["keys"]), ["PL1", "WL1", "WL2"])
+        self.assertGreaterEqual(water["confidence"], 0.9)
+        elec = next(l for l in sp if l["from_title"] == "配电系统图")
+        self.assertEqual(elec["to_title"], "一层照明平面图")
+        self.assertEqual(sorted(elec["keys"]), ["AL1", "AL2"])
+
+    def test_detail_and_drawing_ref_links(self):
+        refs = self._links("drawing_ref")
+        self.assertEqual(len(refs), 1)
+        self.assertEqual(refs[0]["from_title"], "一层平面图")
+        self.assertEqual(refs[0]["to_title"], "一层卫生间大样图")
+        self.assertEqual(refs[0]["keys"], ["建施-20"])
+        kw = self._links("detail_keyword")
+        pairs = {(l["from_title"], l["to_title"]): l for l in kw}
+        self.assertIn(("一层楼梯大样图", "一层平面图"), pairs)
+        self.assertEqual(pairs[("一层楼梯大样图", "一层平面图")]["keys"], ["楼梯"])
+        self.assertIn(("一层卫生间大样图", "一层给排水平面图"), pairs)
+
+    def test_section_cut_links(self):
+        sc = self._links("section_cut")
+        pairs = {(l["from_title"], l["to_title"], l["keys"][0]) for l in sc}
+        self.assertIn(("一层梁配筋图", "一层1-1剖面图", "1-1"), pairs)
+        self.assertIn(("一层梁配筋图", "一层2-2剖面图", "2-2"), pairs)
+        self.assertIn(("一层平面图", "一层1-1剖面图", "1-1"), pairs)
+        self.assertEqual(len(sc), 4)
+        self.assertTrue(all(l["status"] == "linked" for l in sc))
+
+    def test_section_vs_rebar_consistency(self):
+        checks = self.rel["consistency"]
+        self.assertEqual(len(checks), 3)
+        by_key = {(c["section_title"], c["beam"]): c for c in checks}
+        ok1 = by_key[("一层1-1剖面图", "KL1")]
+        self.assertEqual(ok1["status"], "pass")
+        self.assertEqual(ok1["plan_title"], "一层梁配筋图")
+        self.assertEqual([it["item"] for it in ok1["items"]], ["截面尺寸", "箍筋", "上部纵筋", "下部纵筋"])
+        self.assertTrue(all(it["ok"] is True for it in ok1["items"]))
+        ok2 = by_key[("一层1-1剖面图", "WKL2")]
+        self.assertEqual(ok2["status"], "pass")
+        bad = by_key[("一层2-2剖面图", "KL1")]
+        self.assertEqual(bad["status"], "mismatch")
+        item = next(it for it in bad["items"] if it["item"] == "下部纵筋")
+        self.assertFalse(item["ok"])
+        self.assertEqual((item["section"], item["plan"]), ("5Φ22", "4Φ25"))
+        summary = self.rel["summary"]["consistency"]
+        self.assertEqual((summary["pass"], summary["mismatch"], summary["unverified"]), (2, 1, 0))
+
+    def test_report_and_result_embed(self):
+        self.assertIn("## 五、跨图关联关系", self.report)
+        self.assertIn("## 六、剖面图 ↔ 配筋图 一致性核对", self.report)
+        self.assertIn("❌ 不一致", self.report)
+        self.assertIn("5Φ22", self.report)
+        self.assertEqual(self.result["relations"]["summary"]["link_total"], 9)
+        self.assertTrue((self.out / "demo_relations.relations.json").exists())
+
+    def test_no_relations_flag(self):
+        out = self.tmpdir / "out_norel"
+        rc = cad_segmenter.main(["--input", str(self.demo), "--out", str(out), "--quiet", "--no-relations"])
+        self.assertEqual(rc, 0)
+        self.assertFalse((out / "relations.json").exists())
+        res = json.loads((out / "result.json").read_text(encoding="utf-8"))
+        self.assertNotIn("relations", res)
+
+    def test_mcp_link_tool(self):
+        proc = subprocess.Popen(
+            [sys.executable, str(ROOT / "mcp" / "server.py")],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        def send(obj):
+            proc.stdin.write(json.dumps(obj, ensure_ascii=False) + "\n")
+            proc.stdin.flush()
+            return json.loads(proc.stdout.readline())
+        send({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}})
+        proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
+        proc.stdin.flush()
+        r = send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+        self.assertIn("link_cad_sheets", [t["name"] for t in r["result"]["tools"]])
+        r = send({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                  "params": {"name": "link_cad_sheets", "arguments": {"input_path": str(self.demo)}}})
+        payload = json.loads(r["result"]["content"][0]["text"])
+        self.assertEqual(payload["summary"]["link_total"], 9)
+        self.assertEqual(payload["summary"]["consistency"]["mismatch"], 1)
+        self.assertEqual(len(payload["links"]), 9)
+        proc.stdin.close()
+        proc.wait(timeout=10)
+        self.assertEqual(proc.returncode, 0)
 
 
 class TestGridFallback(unittest.TestCase):

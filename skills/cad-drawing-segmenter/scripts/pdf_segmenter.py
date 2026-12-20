@@ -21,6 +21,7 @@ from typing import Any, Dict, List
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cad_rules  # noqa: E402
+import cad_relations  # noqa: E402
 from cad_rules import TextItem, classify_fields  # noqa: E402
 
 
@@ -50,6 +51,7 @@ def process_pdf(pdf_path: Path, out_dir: Path, args: Any = None) -> Dict[str, An
         seg_dir.mkdir(parents=True, exist_ok=True)
 
     sheets_meta: List[Dict[str, Any]] = []
+    rel_payload: List[Dict[str, Any]] = []
     for i, page in enumerate(doc):
         rect = page.rect
         full_text = page.get_text("text") or ""
@@ -87,6 +89,24 @@ def process_pdf(pdf_path: Path, out_dir: Path, args: Any = None) -> Dict[str, An
             "entity_count": len(lines), "text_count": len(lines), "layers": [], "blocks": [],
             "export_file": export_rel, "classification": cls,
         })
+        rel_payload.append({
+            "sheet_id": i + 1,
+            "title": cls.get("title") or "",
+            "discipline": cls.get("discipline") or "",
+            "floor": cls.get("floor") or "",
+            "floor_key": cls.get("floor_key") or "",
+            "drawing_type": cls.get("drawing_type") or "",
+            "drawing_type_code": cls.get("drawing_type_code") or "",
+            "element": cls.get("element") or "",
+            "drawing_no": cls.get("drawing_no") or "",
+            "building": cls.get("building") or "",
+            "texts": [{"text": t.text, "x": 0.0, "y": 0.0} for t in texts],
+            "layers": [], "blocks": [],
+        })
+
+    relations = None
+    if not getattr(args, "no_relations", False):
+        relations = cad_relations.analyze_relations(rel_payload)
 
     meta = {
         "tool": "cad-drawing-segmenter/pdf", "version": cad_rules.VERSION,
@@ -95,13 +115,24 @@ def process_pdf(pdf_path: Path, out_dir: Path, args: Any = None) -> Dict[str, An
         "method_summary": "pdf_page",
     }
     result = {"meta": meta, "sheets": sheets_meta}
+    if relations is not None:
+        result["relations"] = {
+            "summary": relations["summary"],
+            "links": relations["links"],
+            "missing": relations["missing"],
+            "consistency": relations["consistency"],
+        }
     stem = seg.safe_filename(pdf_path.stem, 60)
+    if relations is not None:
+        rel_text = json.dumps(relations, ensure_ascii=False, indent=2)
+        (out_dir / f"{stem}.relations.json").write_text(rel_text, encoding="utf-8")
+        (out_dir / "relations.json").write_text(rel_text, encoding="utf-8")
     (out_dir / f"{stem}.result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     seg.write_catalog_csv(out_dir / f"{stem}.catalog.csv", sheets_meta)
-    seg.write_report_md(out_dir / f"{stem}.report.md", meta, sheets_meta)
+    seg.write_report_md(out_dir / f"{stem}.report.md", meta, sheets_meta, relations=relations)
     (out_dir / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     seg.write_catalog_csv(out_dir / "catalog.csv", sheets_meta)
-    seg.write_report_md(out_dir / "report.md", meta, sheets_meta)
+    seg.write_report_md(out_dir / "report.md", meta, sheets_meta, relations=relations)
     doc.close()
     return result
 
@@ -111,6 +142,7 @@ def main() -> int:
     ap.add_argument("--input", "-i", required=True)
     ap.add_argument("--out", "-o", default="./cad_output")
     ap.add_argument("--no-export", action="store_true")
+    ap.add_argument("--no-relations", action="store_true", help="不做跨图关联与剖面↔配筋一致性核对")
     args = ap.parse_args()
     res = process_pdf(Path(args.input), Path(args.out), args)
     for s in res["sheets"]:
