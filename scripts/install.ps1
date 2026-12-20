@@ -13,11 +13,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$SkillSrc = Join-Path $RepoRoot "skills\cad-drawing-segmenter"
-$SkillName = "cad-drawing-segmenter"
+$SkillSrcs = @((Join-Path $RepoRoot "skills\cad-drawing-segmenter"), (Join-Path $RepoRoot "skills\cad-building-modeler"))
 $AllAgents = @("claude-code","cursor","codex","gemini","copilot","windsurf","roo","trae","qwen","agents")
 
-if (-not (Test-Path (Join-Path $SkillSrc "SKILL.md"))) { throw "找不到 Skill 源目录: $SkillSrc" }
+foreach ($src in $SkillSrcs) { if (-not (Test-Path (Join-Path $src "SKILL.md"))) { throw "找不到 Skill 源目录: $src" } }
 if ($All) { $Agents = $AllAgents }
 if ($Agents.Count -eq 0) {
   $detected = @()
@@ -61,17 +60,20 @@ function Get-ProjectBase([string]$a) {
   }
 }
 
-Write-Host "Skill 源: $SkillSrc"
+Write-Host "Skill 源: $($SkillSrcs -join ', ')"
 foreach ($a in $Agents) {
   if ($Global) { $base = Get-GlobalBase $a } else { $base = Get-ProjectBase $a }
   if ([string]::IsNullOrEmpty($base)) { Write-Host "[跳过] 未知 agent: $a"; continue }
   New-Item -ItemType Directory -Force -Path $base | Out-Null
-  $dst = Join-Path $base $SkillName
-  if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
-  Copy-Item -Recurse -Force $SkillSrc $dst
-  Write-Host "[复制] $a -> $dst"
+  foreach ($src in $SkillSrcs) {
+    $name = Split-Path -Leaf $src
+    $dst = Join-Path $base $name
+    if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }
+    Copy-Item -Recurse -Force $src $dst
+    Write-Host "[复制] $a -> $dst"
+  }
 }
 
 Write-Host ""
 Write-Host "完成。重新打开 AI 会话后生效；首次使用前执行: pip install -r `"$RepoRoot\requirements.txt`""
-Write-Host "验证: python `"$SkillSrc\scripts\make_demo_dxf.py`" --out $env:TEMP\demo.dxf ; python `"$SkillSrc\scripts\cad_segmenter.py`" --input $env:TEMP\demo.dxf --out $env:TEMP\demo_out"
+Write-Host "验证: python `"$($SkillSrcs[0])\scripts\make_demo_dxf.py`" --out $env:TEMP\demo.dxf ; python `"$($SkillSrcs[0])\scripts\cad_segmenter.py`" --input $env:TEMP\demo.dxf --out $env:TEMP\demo_out"

@@ -12,8 +12,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SKILL_SRC="$REPO_ROOT/skills/cad-drawing-segmenter"
-SKILL_NAME="cad-drawing-segmenter"
+SKILL_SRCS=("$REPO_ROOT/skills/cad-drawing-segmenter" "$REPO_ROOT/skills/cad-building-modeler")
 
 SCOPE="global"
 PROJECT_DIR="$(pwd)"
@@ -50,10 +49,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ ! -f "$SKILL_SRC/SKILL.md" ]]; then
-  echo "找不到 Skill 源目录: $SKILL_SRC" >&2
-  exit 1
-fi
+for src in "${SKILL_SRCS[@]}"; do
+  if [[ ! -f "$src/SKILL.md" ]]; then
+    echo "找不到 Skill 源目录: $src" >&2
+    exit 1
+  fi
+done
 
 # 未指定 agent 时自动探测；什么都没探测到则默认 claude-code
 if [[ ${#AGENTS[@]} -eq 0 ]]; then
@@ -98,7 +99,7 @@ project_base() {
   esac
 }
 
-echo "Skill 源: $SKILL_SRC"
+echo "Skill 源: ${SKILL_SRCS[*]}"
 for a in "${AGENTS[@]}"; do
   if [[ "$SCOPE" == "global" ]]; then
     base="$(global_base "$a")"
@@ -110,20 +111,23 @@ for a in "${AGENTS[@]}"; do
     continue
   fi
   mkdir -p "$base"
-  dst="$base/$SKILL_NAME"
-  if [[ "$MODE" == "link" ]]; then
-    rm -rf "$dst"
-    ln -s "$SKILL_SRC" "$dst"
-    echo "[链接] $a → $dst"
-  else
-    rm -rf "$dst"
-    cp -R "$SKILL_SRC" "$dst"
-    echo "[复制] $a → $dst"
-  fi
+  for src in "${SKILL_SRCS[@]}"; do
+    name="$(basename "$src")"
+    dst="$base/$name"
+    if [[ "$MODE" == "link" ]]; then
+      rm -rf "$dst"
+      ln -s "$src" "$dst"
+      echo "[链接] $a → $dst"
+    else
+      rm -rf "$dst"
+      cp -R "$src" "$dst"
+      echo "[复制] $a → $dst"
+    fi
+  done
 done
 
 echo ""
 echo "完成。提示："
 echo "  - 重新打开 AI 会话（或执行 /reload-plugins）后生效"
 echo "  - 首次使用前安装依赖: pip install -r \"$REPO_ROOT/requirements.txt\""
-echo "  - 验证: python3 \"$SKILL_SRC/scripts/make_demo_dxf.py\" --out /tmp/demo.dxf && python3 \"$SKILL_SRC/scripts/cad_segmenter.py\" --input /tmp/demo.dxf --out /tmp/demo_out"
+echo "  - 验证: python3 \"${SKILL_SRCS[0]}/scripts/make_demo_dxf.py\" --out /tmp/demo.dxf && python3 \"${SKILL_SRCS[0]}/scripts/cad_segmenter.py\" --input /tmp/demo.dxf --out /tmp/demo_out"

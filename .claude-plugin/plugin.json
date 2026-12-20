@@ -1,8 +1,8 @@
 {
   "name": "cad-drawing-segmenter",
-  "displayName": "CAD 图纸分割与识别",
-  "version": "1.3.0",
-  "description": "将建筑 CAD 图纸（DWG/DXF/PDF）按图框、布局、楼层、专业与图种准确分割，识别平面图、梁/板/柱配筋图（平法施工图）、墙柱平法图、系统图、大样图、剖面图等；识别系统图↔平面图、大样图↔平面图、剖切索引↔剖面图的跨图关联，并按共同梁编号核对剖面图与配筋图的截面/箍筋/上下部纵筋是否一致，新增安装专业（给排水/电气/暖通）系统图↔大样图↔平面图三图对应链（system_detail、install_detail_plan 与 install.chains）。输出逐张 DXF、result.json、relations.json、catalog.csv 与 report.md。 支持复杂整套图纸（多楼栋/多楼层/乱序标注）与同层优先、楼栋隔离。",
+  "displayName": "CAD 图纸分割识别与建筑算量建模",
+  "version": "2.0.0",
+  "description": "把整套建筑 CAD 图纸（DWG/DXF/PDF）先按图框、楼层、专业、图种分割并建立跨图关系（系统图↔平面图、大样图↔平面图、安装三图对应、剖面↔配筋核对），再由 cad-building-modeler 生成参数化三维建筑模型：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋及给排水/消防/暖通/电气管道风管桥架配管设备；显式公式计算混凝土/模板/钢筋/安装工程量，输出 IFC4 模型、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维 DXF、算量报告与预览图。不伪造 .GTJ/.GQI 闭源二进制，提供 DXF 识别与 IFC→Revit/BIMMAKE→GFC→GTJ 的官方导入路径。",
   "author": {
     "name": "qxqafs",
     "url": "https://github.com/qxqafs"
@@ -31,7 +31,21 @@
     "空间标注归属",
     "安装专业",
     "三图对应",
-    "系统图大样图平面图"
+    "系统图大样图平面图",
+    "建筑建模",
+    "三维模型",
+    "IFC",
+    "IFC4",
+    "广联达",
+    "GTJ",
+    "GQI",
+    "算量",
+    "工程量",
+    "钢筋算量",
+    "安装算量",
+    "BIM模型",
+    "建筑信息模型",
+    "参数化建模"
   ],
   "skills": "./skills/"
 }

@@ -20,10 +20,48 @@ v1.1 起还能回答“图纸之间对不对得上”：
 
 **v1.3 起补齐安装专业的“三图对应”**：给排水 / 电气（强电、弱电、火灾报警）/ 暖通（空调水、空调风、防排烟、通风、采暖）的**系统图 ↔ 安装大样图 ↔ 平面图**三者两两建立关联，并汇总成 `install.chains` 对应链（每条链列出系统图、大样图、平面图及三条边的 link_id，标 `complete` 三方对应完整 / `partial` 部分对应待核对）。
 
+**v2.0 新增 `cad-building-modeler` 技能：从分类后的 CAD 生成完整参数化建筑模型并桥接广联达算量。**  
+参考 B 站 AI 算量平台（`BV1FJs46rEHd` 等）的“CAD 分类 → 分专业识别 → 自建三维模型 → 规则校核 → 清单输出”流程，把分割后的建筑/结构/给排水/电气/暖通图纸转成统一模型（`model.json`）：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/非框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗及安装管道/风管/桥架/配管/设备；显式公式计算混凝土、模板、钢筋（含箍筋加密区/弯钩/锚固）、砌体与安装工程量；输出 **IFC4 模型**、**广联达 GTJ/GQI 分层导入 DXF**、**GTJ/GQI 构件明细 CSV+Excel**、钢筋明细、三维示意 DXF、中文报告和预览图。  
+**接入广联达的实话**：`.GTJ/.GQI/.gfc2/.gshmd` 是闭源格式且当前无 Windows 广联达客户端，插件不伪造原生文件；走三条官方路径——① GTJ/GQI 直接「添加图纸」导入 `glodon_cad_import.dxf` 识别；② `building_model.ifc` → Revit/BIMMAKE → 广联达插件导出 GFC(`gfc2`) → GTJ「导入GFC」；③ GTJ 左上角 T → 导出 `gshmd` → GQI「导入土建模型」。IFC 已通过 `ifcopenshell` IFC4 schema + EXPRESS 规则校验（0 错误），DXF 通过 ezdxf 审计（0 错误）。
+
 **v1.2 起针对复杂整套图纸加固**：多楼栋同图号隔离（按图名/图内 `1#楼`、`2#楼` 区分）、跨层同名剖面按同层优先不串层、乱序拆行梁标注按空间最近归属（不再依赖 DXF 文字创建顺序）、侧面筋 G/N 类型必须一致才判一致、结论 `pass` 要求四项核心（截面/箍筋/上筋/下筋）全部双方有值且一致；并内置 46 张、两栋楼的复杂压力测试图纸（`make_stress_dxf.py`）。
 
 > 它同时是：① [Agent Skills](https://skills.sh) 标准 Skill（SKILL.md）；② Claude Code 插件市场插件；③ MCP stdio 服务。
 > 一次编写，Claude Code / Codex / Cursor / Gemini CLI / GitHub Copilot / Windsurf / Roo Code / Trae / Qwen Code 等都能装。
+
+---
+
+## 零、v2.0 建筑建模与广联达桥接（`cad-building-modeler`）
+
+新技能位于 [`skills/cad-building-modeler/`](skills/cad-building-modeler/)，与本插件同仓库、同安装方式（`npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler`）。
+
+### 一分钟跑通演示（23 张两层框架建筑图纸）
+
+```bash
+python3 skills/cad-building-modeler/scripts/make_demo_building_dxf.py --out /tmp/demo_building.dxf
+python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/demo_building.dxf --out /tmp/building_seg_out --quiet
+python3 skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/building_seg_out --out /tmp/building_out
+```
+
+**演示实测（Linux，2026-12-21）**
+- 23 张图纸全部正确分类，识别 150 个构件、未匹配标注 0；
+- 土建/建筑 109 个：框架柱 24、框架梁 17、屋面框架梁 17、基础梁 5、现浇板 12、独立基础 12、剪力墙 2、砌体墙 8、门 4、窗 6、楼梯 2；
+- 安装 41 个：给水/排水/消防/空调水管道、空调风/防排烟风管、电缆桥架、电气配管、配电箱/弱电箱/空调机组/排烟风机/阀门等；
+- 工程量：混凝土 **122.484 m³**、砌体 **47.658 m³**、模板 **1310.98 m²**、钢筋 **15303.774 kg**（15.30 t）、安装长度 **572.20 m**；
+- `building_model.ifc`：IFC4 校验 **0 错误**，含 24 柱、39 梁、12 板、10 墙、12 基础、2 楼梯、4 门、6 窗、**458 个 IfcReinforcingBar 物理钢筋实体**，每个构件带 `Pset_Glodon` 与 `IfcElementQuantity`；
+- `glodon_cad_import.dxf` / `model_3d.dxf` ezdxf 审计 0 错误；`glodon/glodon_workbook.xlsx` 含 4 张表（GTJ 109 行、GQI 41 行、钢筋 245 行、全部 150 行）；
+- 测试：`python3 tests/test_model_builder.py` **7 项通过**；`python3 tests/test_segmenter.py` **29 项通过**（合计 36 项）。
+
+### 输出怎么进广联达
+
+| 路径 | 文件 | 导入方法 |
+|---|---|---|
+| A 直接识别（最快） | `glodon_cad_import.dxf` | GTJ/GQI「添加图纸」导入 → GTJ 识别轴网/柱/梁/板/墙/门窗/基础；GQI 分专业识别给排水/电气/暖通/消防 |
+| B 完整三维 → GTJ | `building_model.ifc` | Revit/BIMMAKE 打开 IFC → 广联达插件导出 GFC(`.gfc2`) → GTJ「左上角 T → 导入 GFC」 |
+| C 安装联动 | GTJ `.gshmd` | GTJ「左上角 T → 导出 gshmd」→ GQI「导入土建模型」；GQI 安装也可用路径 A 的 `GQI-*` 图层 |
+
+> 详细菜单、图层表、Excel 列、对账清单见输出目录 `glodon/glodon_import_guide.md` 与 [`skills/cad-building-modeler/references/glodon-import.md`](skills/cad-building-modeler/references/glodon-import.md)。  
+> **边界**：自动提取 `cad_extract.py` 识别的是演示同款标准标注语法（如 `KZ1 500×500 4C25 C8@100/200(2) @A1`）；真实设计院图纸请用 [`adapters/prompt/model-extraction-prompt.md`](skills/cad-building-modeler/adapters/prompt/model-extraction-prompt.md) 让 AI 输出同结构 `model.json`。本插件未在 Windows 广联达客户端实测，不生成 `.GTJ/.GQI/.gfc2/.gshmd`；IFC 为参数化直棱柱/圆柱模型，配筋为估算核对口径（公式全部写在 `quantities.json`），最终以 GTJ/GQI 内置规则和江西省2024清单/2017定额为准。参考视频：[BV1FJs46rEHd](https://www.bilibili.com/video/BV1FJs46rEHd/)、[GFC 标准公开页](https://gfc.glodon.com/GFC2/)。
 
 ---
 

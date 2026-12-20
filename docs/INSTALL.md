@@ -17,9 +17,10 @@
 python3 --version        # Windows 用 python --version
 git clone https://github.com/qxqafs/cad-drawing-segmenter.git
 
-# 运行依赖（ezdxf）；PDF 可选 pymupdf
+# 运行依赖（ezdxf、openpyxl）；preview.png 可选 matplotlib；PDF 可选 pymupdf
 pip install -r cad-drawing-segmenter/requirements.txt
 pip install pymupdf       # 可选：处理 PDF 图纸
+# 可选：仅测试用 IFC 校验 pip install ifcopenshell pytest
 ```
 
 DWG 需要本机安装免费转换器之一（否则请先在 CAD 里另存为 DXF）：
@@ -42,10 +43,11 @@ npx skills add qxqafs/cad-drawing-segmenter --list
 
 # 2) 交互式安装（按提示选择客户端和全局/项目范围）
 npx skills add qxqafs/cad-drawing-segmenter --skill cad-drawing-segmenter
+npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler   # v2.0 建筑建模与广联达桥接
 
 # 3) 非交互式：指定多个客户端 + 全局 + 自动确认
 npx skills add qxqafs/cad-drawing-segmenter \
-  --skill cad-drawing-segmenter \
+  --skill cad-drawing-segmenter --skill cad-building-modeler \
   --agent claude-code --agent codex --agent cursor --agent gemini-cli \
   --global --yes
 
@@ -71,7 +73,7 @@ npx skills list
 /plugin install cad-drawing-segmenter@cad-drawing-segmenter
 ```
 
-- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 技能。
+- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 与 `cad-building-modeler` 两个技能（插件版本 2.0.0）。
 - 本地开发：`claude --plugin-dir /path/to/cad-drawing-segmenter`
 - 校验清单：`claude plugin validate /path/to/cad-drawing-segmenter`
 
@@ -109,7 +111,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Agents claude-co
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -All -ProjectDir D:\project
 ```
 
-### 手动：把 `skills/cad-drawing-segmenter/` 复制到对应目录
+### 手动：把 `skills/cad-drawing-segmenter/` 与 `skills/cad-building-modeler/` 复制到对应目录
+
+> v2.0 起安装脚本会自动安装两个技能；若手动复制，请把两个目录都放到对应客户端的 skills 目录。
 
 | 客户端 | 项目级 | 用户全局 |
 |---|---|---|
@@ -129,6 +133,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -All -ProjectDir 
 ```bash
 mkdir -p ~/.claude/skills
 cp -R skills/cad-drawing-segmenter ~/.claude/skills/cad-drawing-segmenter
+cp -R skills/cad-building-modeler ~/.claude/skills/cad-building-modeler
 ```
 
 Windows PowerShell：
@@ -136,6 +141,7 @@ Windows PowerShell：
 ```powershell
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
 Copy-Item -Recurse -Force ".\skills\cad-drawing-segmenter" "$env:USERPROFILE\.claude\skills\cad-drawing-segmenter"
+Copy-Item -Recurse -Force ".\skills\cad-building-modeler" "$env:USERPROFILE\.claude\skills\cad-building-modeler"
 ```
 
 ### 只想要规则文件（不支持 Skill 的客户端）
@@ -152,7 +158,9 @@ Copy-Item -Recurse -Force ".\skills\cad-drawing-segmenter" "$env:USERPROFILE\.cl
 1. 生成 zip：
    ```bash
    python3 scripts/build_skill_zip.py
-   # → dist/cad-drawing-segmenter.zip
+   # → dist/cad-drawing-segmenter.zip（分图技能单包）
+   # → dist/cad-building-modeler.zip（建模技能单包）
+   # → dist/cad-drawing-segmenter-plugin-v2.0.0.zip（完整插件包：.claude-plugin + 两技能 + mcp + docs + tests）
    ```
 2. Claude 网页版/桌面端：Settings → Capabilities（或 Features）→ Skills → Upload skill → 选择 zip。
 3. 需要开启 Code execution（代码执行）与 Files 能力，Skill 里的 Python 脚本才能在沙箱里运行。
@@ -210,6 +218,10 @@ MCP 工具：`segment_cad_drawing`、`list_cad_sheets`、`classify_drawing_text`
 ```bash
 python3 ~/.claude/skills/cad-drawing-segmenter/scripts/make_demo_dxf.py --out /tmp/demo.dxf
 python3 ~/.claude/skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/demo.dxf --out /tmp/demo_out
+# v2.0 建模演示（23 张图纸）
+python3 ~/.claude/skills/cad-building-modeler/scripts/make_demo_building_dxf.py --out /tmp/demo_building.dxf
+python3 ~/.claude/skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/demo_building.dxf --out /tmp/building_seg_out --quiet
+python3 ~/.claude/skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/building_seg_out --out /tmp/building_out
 ```
 
 应输出 7 张图纸：

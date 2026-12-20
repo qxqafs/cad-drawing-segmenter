@@ -1,0 +1,120 @@
+---
+name: cad-building-modeler
+description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割）生成参数化三维建筑模型并导出算量成果：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/非框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋，以及给排水/消防/暖通/电气管道、风管、桥架、配管、设备。输出 IFC4 模型、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维示意 DXF、自然语言算量报告与预览图。用于“CAD→建筑模型→广联达算量/工程量核对”场景。
+---
+
+# cad-building-modeler（v2.0.0）
+
+> 配套技能：`cad-drawing-segmenter`（v1.3.0，同一插件仓库）先把整套 CAD 按图框/楼层/专业/图种切成单张图并建立系统图↔大样图↔平面图关联；本技能负责把分类后的图纸变成**可算量、可交换的参数化建筑模型**。
+
+## 何时使用
+
+- 用户要把建筑/结构/安装 CAD 图纸变成完整三维模型，并希望导入 **广联达 GTJ（土建计量）/ GQI（安装计量）**；
+- 用户要区分构件种类与结构类型（如框架柱 vs 构造柱，框架梁 vs 屋面框架梁/连梁/基础梁，剪力墙 vs 砌体墙，现浇板 vs 楼梯，独立基础 vs 承台/桩），并要工程量（混凝土/模板/钢筋/砌体/管道风管长度）；
+- 用户要做“图纸 → 构件参数 → 算量核对”，或要把 IFC 模型交给 Revit/BIMMAKE 后再走广联达官方 GFC 通道；
+- 用户提到 B 站 AI 算量平台/建模方式时：借鉴其“CAD 图纸分类 → 按专业分智能体识别 → 组装三维模型/校核 → 清单式输出”的流程，但**不冒充该平台**，也不伪造其未公开的文件格式。
+
+## 先看结论：怎么真正进广联达
+
+广联达原生工程文件 `.GTJ` / `.GQI` / `.gfc2` / `.gshmd` 是**闭源格式**，官方没有公开写入 SDK；当前环境是 Linux，也没有广联达客户端。因此本技能**不伪造原生二进制文件**，而是输出三条官方可落地的路径（详见 `references/glodon-import.md` 与输出包里的 `glodon/glodon_import_guide.md`）：
+
+| 路径 | 文件 | 做法 | 适用 |
+|---|---|---|---|
+| **A. 直接添加图纸**（最快） | `glodon_cad_import.dxf` | GTJ/GQI 左上角「添加图纸」导入 DXF → 识别/绘制柱梁板墙门窗基础、管道风管桥架设备 | 无 Revit、只要 GTJ/GQI |
+| **B. 完整三维模型** | `building_model.ifc` | IFC → Revit/BIMMAKE 打开 → 广联达 BIM 算量插件导出 GFC(`.gfc2`) → GTJ「导入GFC」 | 要保留完整三维/钢筋模型 |
+| **C. 安装联动** | GTJ → `.gshmd` | GTJ 左上角 T → 导出 `gshmd` → GQI「导入土建模型」；GQI 安装构件也可用路径 A 的 `GQI-*` 图层识别 | 土建+安装联动 |
+
+> 已用 `ifcopenshell` 通过 IFC4 schema + EXPRESS 规则校验（0 错误），DXF 用 ezdxf 审计（0 错误）；**尚未在 Windows 广联达客户端实测**，导入后请按 `glodon/glodon_import_guide.md` 的核对清单人工复核。
+
+## 标准流程（对应 AI 算量平台建模方式）
+
+1. **图纸分类**：`cad-drawing-segmenter.py --input 整套图.dxf --out seg_out`  
+   得到 `segments/*.dxf`、`result.json`、`relations.json`；系统图/平面图/大样图关联和安装三图对应链已在 `relations.json`。
+2. **构件识别 → `model.json`**：
+   - 演示/标准标注语法：`cad_extract.py --segment-dir seg_out --out model_spec.json`；
+   - 真实施工图：由 AI 按 `adapters/prompt/model-extraction-prompt.md` 阅读分割后的逐张图纸（图形 + 文字 + 系统图/平面图/大样图关系），输出同结构 `model.json`（坐标用米，详见 `references/model-schema.md`）。
+3. **规则校核**：`validate_model` 校验楼层 id、构件 id 唯一、`category` 属于内置结构类型表、洞口 `host_id` 存在；不可识别标注进入 `meta.extraction.unmatched`。
+4. **三维建模与算量**：`model_builder.py` 计算逐构件工程量（每个数都有 `formulas`），输出 IFC4、广联达分层 DXF、三维示意 DXF、桥接包、报告、预览图。
+5. **导入广联达**：按 `glodon/glodon_import_guide.md` 操作；算量差异逐项对账（GTJ/GQI 内置规则优先）。
+
+## 快速开始（演示：两层框架建筑，23 张图纸）
+
+```bash
+# 1) 生成 23 张演示图纸并分割
+python3 skills/cad-building-modeler/scripts/make_demo_building_dxf.py --out /tmp/demo_building.dxf
+python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/demo_building.dxf --out /tmp/building_seg_out --quiet
+
+# 2) 一键从分割目录提取构件并生成模型（推荐）
+python3 skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/building_seg_out --out /tmp/building_out
+
+# 或分步：
+python3 skills/cad-building-modeler/scripts/cad_extract.py --segment-dir /tmp/building_seg_out --out /tmp/model_spec.json
+python3 skills/cad-building-modeler/scripts/model_builder.py --spec /tmp/model_spec.json --out /tmp/building_out
+
+# 3) 测试
+python3 tests/test_model_builder.py    # 7 项
+python3 tests/test_segmenter.py        # 29 项（原能力回归）
+```
+
+实测演示输出：23 张图纸全部正确分类；提取 150 个构件、未匹配标注 0；土建/建筑 109 个（框架柱 24、框架梁 17、屋面框架梁 17、基础梁 5、现浇板 12、独立基础 12、剪力墙 2、砌体墙 8、门 4、窗 6、楼梯 2），安装 41 个；混凝土 122.484 m³、砌体 47.658 m³、模板 1310.98 m²、钢筋 15303.774 kg、安装长度 572.2 m；IFC 含 458 个 `IfcReinforcingBar` 实体，ifcopenshell 校验 0 错误。
+
+## 输出文件
+
+| 文件 | 内容 |
+|---|---|
+| `model.json` | 规范化参数模型（storeys / grids / elements，含来源图号与置信度） |
+| `quantities.json` | 逐构件工程量、`formulas` 公式、按楼层/专业/结构类型汇总 |
+| `building_model.ifc` | IFC4：IfcColumn/Beam/Slab/Wall/Footing/Pile/Stair/Door/Window + IfcReinforcingBar + IfcDuctSegment/IfcPipeSegment/IfcCableCarrierSegment + `Pset_Glodon` + IfcElementQuantity |
+| `glodon_cad_import.dxf` | 每层一张平面，`GTJ-轴网/柱边线/柱标注/梁边线/梁标注/板边线/板标注/墙边线/墙标注/基础/基础梁/门/窗/楼梯` 与 `GQI-给水/排水/消防/空调水/空调风/防排烟/强电/弱电/配管/设备/阀门` 图层 |
+| `model_3d.dxf` | 三维示意 DXF（按专业与钢筋分层，非广联达原生格式） |
+| `glodon/gtj_components.csv` | GTJ 构件表（楼层/构件类别/名称/截面/标高/配筋/体积/模板/钢筋量/来源图） |
+| `glodon/gqi_components.csv` | GQI 安装构件表（专业/子系统/构件类型/规格/起终点/长度/表面积/数量） |
+| `glodon/rebar_schedule.csv` | 钢筋明细（构件/钢筋项目/直径/重量） |
+| `glodon/model_elements.csv` | 全部构件（含几何 JSON、配筋 JSON、来源与置信度） |
+| `glodon/glodon_workbook.xlsx` | 上述四张表的 Excel 工作簿 |
+| `glodon/glodon_bridge.json` | 机器可读清单（计数、映射、导入路径、`native_binary_written: false`） |
+| `glodon/glodon_import_guide.md` | GTJ/GQI 逐步导入、楼层表、对账清单、边界 |
+| `report.md` | 中文算量报告（概览、分类统计、楼层汇总、构件明细、钢筋、安装、广联达路径、待复核、口径） |
+| `preview.png` | 三维轴测预览（matplotlib） |
+
+## 支持的构件种类（`category`）
+
+- **基础/桩**：独立基础、条形基础、筏板基础、桩、承台、基础梁；
+- **柱**：框架柱、构造柱、暗柱；
+- **梁**：框架梁、屋面框架梁、非框架梁、连梁、圈梁、过梁、基础梁；
+- **板/楼梯**：现浇板、悬挑板、楼梯；
+- **墙/门窗**：剪力墙、砌体墙、门、窗；
+- **安装**：给水管道、排水管道、消防管道、空调水管道、空调风管、防排烟风管、通风风管、电缆桥架、电气配管、给水设备、消防设备、配电箱、弱电设备、消防电设备、暖通设备、阀门。
+
+详细字段与每种构件的几何约定见 `references/model-schema.md`。
+
+## 算量口径（全部显式可溯源）
+
+- 混凝土 V = 截面面积 × 长度/高度；墙扣减同层宿主门窗洞口；砌体墙计 `masonry_m3` 不计混凝土；模板：柱周长×高、梁(2h+b)×L、板底+侧边、墙 2×L×H−2×洞口、基础侧周长×高。
+- 钢筋：主筋 `count×d`、箍筋 `grade d@加密/非加密(肢数)`；纵筋长=构件长+2×35d；箍筋单根=2×[(b−2c)+(h−2c)]+2×11.9d+(肢数−2)×长边；kg/m=0.00617d²；柱端加密区 max(0.5m,H/6)，梁端 max(0.5m,1.5hb)。
+- 安装：管道三维中心线长度、表面积 πDL、钢管 0.02466×(D−t)×t；风管展开面积 2×(w+h)×L（镀锌板 0.75mm 估重）；桥架/配管长度，配管默认 3 线。
+- 所有数字在 `quantities.json` 的 `by_element[id].formulas` 中带算式；最终结算以 **江西省2024清单计价规范、江西省2017定额** 及广联达 GTJ/GQI 内置规则为准。
+
+## 脚本与文件
+
+| 脚本 | 作用 |
+|---|---|
+| `scripts/model_schema.py` | 构件分类表 `CATEGORY_MAP`、校验、几何约定、默认设置 |
+| `scripts/quantities.py` | 钢筋解析、逐构件工程量与公式 |
+| `scripts/cad_extract.py` | 从 `cad_segmenter` 输出目录按标准标注语法提取 `model.json` |
+| `scripts/model_builder.py` | 主入口：校验→算量→IFC/DXF/桥接包/报告/预览 |
+| `scripts/export_ifc.py` | 自研 IFC4 STEP 写出器（无 ifcopenshell 运行时依赖） |
+| `scripts/export_dxf.py` | 广联达分层二维 DXF、三维示意 DXF、预览 PNG |
+| `scripts/export_glodon.py` | GTJ/GQI CSV、Excel、桥接 JSON、导入指南 |
+| `scripts/make_demo_building_dxf.py` | 23 张两层建筑演示图纸生成器（含标准标注语法） |
+| `references/model-schema.md` | 数据字段、几何、配筋、GUID/单位 |
+| `references/glodon-import.md` | 广联达格式支持事实、三条导入路径、限制与核对 |
+| `adapters/prompt/model-extraction-prompt.md` | 给任意 AI 的“读分割图纸→输出 model.json”提示词 |
+
+## 边界与注意事项
+
+1. **自动提取语法**：`cad_extract.py` 识别的是 `make_demo_building_dxf.py` 同款标准标注（如 `KZ1 500×500 4C25 C8@100/200(2) @A1`）；真实设计院图纸命名千差万别，应使用 AI 提取提示词产出 `model_spec.json`，或扩展 `cad_extract.py` 的规则，不要假设自动提取万能。
+2. **模型精度**：参数化直棱柱/圆柱模型，不处理异形梁板、斜屋面、曲面、复杂节点；墙体洞口仅扣宿主门洞窗洞；板/梁重叠未做自动扣减（与 GTJ 的扣减规则不同，差异需在 GTJ 中复核）。
+3. **配筋**：是估算/核对口径，不做钢筋翻样、搭接分区、弯起筋、拉筋、措施筋；IFC 物理钢筋只展示柱/梁主要纵筋，完整钢筋信息在 `rebar_schedule.csv` 与 `Pset_Glodon/RebarSummary`。
+4. **广联达**：没有 Windows 客户端实测，不承诺“导入即 100% 正确”；DXF 导入后仍需识别/核对，IFC 走 GFC 的保真度取决于 Revit/BIMMAKE 与广联达插件版本。`.GTJ/.GQI/.gfc2/.gshmd` 不会生成。
+5. **参考来源**：B 站 `BV1FJs46rEHd`（Rudy的数字分身「AI 自动算量建模完整演示」）及同账号的 `BV1wdkSzTEJK`、`BV1s4mfz1Ek5` 展示的是其 AI 算量平台的流程（CAD 分类、多专业并行识别、自建三维模型、导出清单）；本技能只借鉴流程，不复刻其软件，也不声称与其有合作。广联达格式与导入方式来自公开帮助/服务新干线与 `gfc.glodon.com` 公开 GFC 标准说明。

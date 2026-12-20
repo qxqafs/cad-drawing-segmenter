@@ -1,0 +1,494 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+quantities.py — 从参数化建筑模型计算土建/钢筋/模板/安装工程量（v2.0.0）
+
+计算口径为“参数化估算/建模核对量”，公式全部显式写入 q["formulas"] 便于溯源：
+  - 混凝土体积 V = 截面面积 × 长度/高度；墙/板扣减同楼层宿主洞口。
+  - 模板面积：柱=周长×高；梁=(2×高+宽)×长；板=底面积+侧边；墙=2×长×高-洞口；基础=侧周长×高。
+  - 钢筋：纵筋长度=构件长度+2×35d（锚固）；箍筋弯钩=2×11.9d，端部加密区长度：
+       柱 max(0.5, H/6) 两端；梁 max(0.5, 1.5×梁高) 两端；箍筋肢数按标注 (n)。
+    理论重量 kg/m = 0.00617 × d²。
+  - 给排水/消防/空调水管道：长度按三维中心线；表面积 πDL；钢管重量 0.02466×(D-t)×t。
+  - 风管：展开面积 2×(宽+高)×L；镀锌钢板按 0.75mm 厚估算重量。
+  - 桥架/配管：长度；配管按 wires 根数计算电线长度。
+  - 设备/阀门/门窗：按数量（门窗另计面积）。
+注意：以上为可配置的估算口径；最终结算应以江西省2024清单计价规范、江西省2017定额及广联达内置计算规则为准。
+"""
+from __future__ import annotations
+
+import math
+import re
+from collections import defaultdict
+from typing import Any, Dict, List, Optional, Tuple
+
+from model_schema import (
+    CATEGORY_MAP,
+    KIND_CN,
+    MATERIAL_DENSITY,
+    segment_length_2d,
+    segment_length_3d,
+)
+
+GRADE_SYMBOL = {
+    "A": "HPB300", "Φ": "HPB300", "φ": "HPB300",
+    "B": "HRB335",
+    "C": "HRB400",
+    "D": "HRB500",
+    "E": "HRB535",
+}
+GRADE_ALIAS = {
+    "HPB300": "A", "HRB335": "B", "HRB400": "C", "HRB500": "D", "HRB535": "E",
+    "A": "A", "B": "B", "C": "C", "D": "D", "E": "E",
+}
+_MAIN_RE = re.compile(r"(\d+)\s*([ABCDEΦφ])\s*(\d+(?:\.\d+)?)")
+_STIRRUP_RE = re.compile(r"([ABCDEΦφ])\s*(\d+(?:\.\d+)?)\s*@\s*(\d+(?:\.\d+)?)(?:\s*/\s*(\d+(?:\.\d+)?))?(?:\s*\(\s*(\d+)\s*\))?")
+
+
+def kg_per_m(d_mm: float, factor: float = 0.00617) -> float:
+    return factor * d_mm * d_mm
+
+
+def parse_main_bars(text: Optional[str]) -> List[Dict[str, Any]]:
+    """解析 '4C25' / '2C25+2C20' / '4Φ25;6Φ25' 为 [{count,diameter_mm,grade,symbol}]。"""
+    if not text:
+        return []
+    out: List[Dict[str, Any]] = []
+    for m in _MAIN_RE.finditer(str(text)):
+        cnt, sym, dia = int(m.group(1)), m.group(2), float(m.group(3))
+        out.append({
+            "count": cnt, "diameter_mm": dia,
+            "symbol": sym.upper() if sym.isalpha() else sym,
+            "grade": GRADE_SYMBOL.get(sym.upper() if sym.isalpha() else sym, "HRB400"),
+        })
+    return out
+
+
+def parse_stirrup(text: Optional[str]) -> Optional[Dict[str, Any]]:
+    """解析 'C8@100/200(2)' -> grade, diameter_mm, spacing_dense_mm, spacing_normal_mm, legs。"""
+    if not text:
+        return None
+    m = _STIRRUP_RE.search(str(text))
+    if not m:
+        return None
+    sym, dia = m.group(1), float(m.group(2))
+    s1 = float(m.group(3))
+    s2 = float(m.group(4)) if m.group(4) else s1
+    legs = int(m.group(5)) if m.group(5) else 2
+    return {
+        "symbol": sym.upper() if sym.isalpha() else sym,
+        "grade": GRADE_SYMBOL.get(sym.upper() if sym.isalpha() else sym, "HRB400"),
+        "diameter_mm": dia,
+        "spacing_dense_mm": s1,
+        "spacing_normal_mm": s2,
+        "legs": legs,
+        "raw": str(text),
+    }
+
+
+def _bar_line(qty_kg: float, item: str, d: float, q: List[str]) -> Dict[str, Any]:
+    return {"item": item, "diameter_mm": d, "weight_kg": round(qty_kg, 3)}
+
+
+def _add(q: Dict[str, Any], key: str, value: float) -> None:
+    if value:
+        q[key] = q.get(key, 0.0) + value
+
+
+def _empty_q() -> Dict[str, Any]:
+    return {"concrete_m3": 0.0, "formwork_m2": 0.0, "rebar_kg": 0.0, "masonry_m3": 0.0,
+            "length_m": 0.0, "area_m2": 0.0, "surface_m2": 0.0, "weight_kg": 0.0, "count": 0.0,
+            "formulas": [], "rebar_details": []}
+
+
+def _stirrup_quantity(L: float, b: float, h: float, st: Dict[str, Any], dense_each: float,
+                      cover_m: float, settings: Dict[str, Any]) -> Tuple[float, float, int, List[str]]:
+    """返回 (总长 m, 重量 kg, 根数, 公式)。"""
+    sp_d = max(st["spacing_dense_mm"] / 1000.0, 1e-6)
+    sp_n = max(st["spacing_normal_mm"] / 1000.0, 1e-6)
+    dense = min(dense_each, max(L / 2.0, 0.0))
+    n_dense = math.floor(dense / sp_d) + 1 if dense > 0 else 0
+    mid_len = max(L - 2 * dense, 0.0)
+    n_mid = max(math.ceil(mid_len / sp_n) - 1, 0) if mid_len > sp_n else 0
+    n_total = 2 * n_dense + n_mid
+    d = st["diameter_mm"]
+    hook = 2 * settings["stirrup_hook_factor"] * d / 1000.0
+    inner_b = max(b - 2 * cover_m, 0.0)
+    inner_h = max(h - 2 * cover_m, 0.0)
+    single = 2 * (inner_b + inner_h) + hook + max(st.get("legs", 2) - 2, 0) * max(inner_b, inner_h)
+    total_len = single * n_total
+    weight = total_len * kg_per_m(d, settings["rebar_kg_per_m_factor"])
+    formula = (f"箍筋 {st['grade']} d={d:g}@{st['spacing_dense_mm']:g}/{st['spacing_normal_mm']:g}({st.get('legs', 2)})："
+               f"加密区每端{dense:.2f}m共{n_dense}根×2 + 中部{n_mid}根 = {n_total}根；"
+               f"单根=2×({inner_b:.3f}+{inner_h:.3f})+2×11.9d={single:.3f}m；总长={total_len:.3f}m×{kg_per_m(d, settings['rebar_kg_per_m_factor']):.4f}kg/m={weight:.2f}kg")
+    return total_len, weight, n_total, [formula]
+
+
+def quantities_for_element(e: Dict[str, Any], settings: Dict[str, Any],
+                           openings_by_host: Dict[str, List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """计算单个构件工程量；返回含 formulas 的 dict。"""
+    openings_by_host = openings_by_host or {}
+    q = _empty_q()
+    g = e["geometry"]
+    kind = e["kind"]
+    cat = e["category"]
+    rb = e.get("rebar") or {}
+    cover = settings.get("concrete_cover_mm", 25) / 1000.0
+    anchor_f = settings.get("bar_anchor_factor", 35)
+    kpm = lambda d: kg_per_m(d, settings.get("rebar_kg_per_m_factor", 0.00617))
+
+    if kind == "column":
+        b, h, H = g["width"], g["depth"], g["height"]
+        V = b * h * H
+        q["concrete_m3"] = V
+        q["formwork_m2"] = 2 * (b + h) * H
+        q["length_m"] = H
+        q["formulas"].append(f"柱混凝土 V={b}×{h}×{H}={V:.3f}m³；模板=(2×({b}+{h}))×{H}={q['formwork_m2']:.3f}m²")
+        _rebar_column(e, q, settings, cover, anchor_f, kpm)
+    elif kind in {"footing", "pile_cap"}:
+        b, d, h = g["width"], g["depth"], g["height"]
+        V = b * d * h
+        q["concrete_m3"] = V
+        q["formwork_m2"] = 2 * (b + d) * h
+        q["formulas"].append(f"{cat}混凝土 V={b}×{d}×{h}={V:.3f}m³；模板=2×({b}+{d})×{h}={q['formwork_m2']:.3f}m²")
+        _rebar_footing(e, q, settings, cover, kpm)
+    elif kind == "pile":
+        dia = g.get("diameter", g.get("width", 0.5))
+        h = g["height"]
+        V = math.pi * (dia / 2) ** 2 * h
+        q["concrete_m3"] = V
+        q["formwork_m2"] = 0.0  # 灌注桩成孔按长度，不另计模板
+        q["length_m"] = h
+        q["formulas"].append(f"桩混凝土 V=π×({dia}/2)²×{h}={V:.3f}m³（成孔长度 {h}m）")
+    elif kind == "beam":
+        L = segment_length_2d(g)
+        b, h = g["width"], g["height"]
+        V = b * h * L
+        q["concrete_m3"] = V
+        q["formwork_m2"] = (2 * h + b) * L
+        q["length_m"] = L
+        q["formulas"].append(f"梁混凝土 V={b}×{h}×{L:.3f}={V:.3f}m³；模板=(2×{h}+{b})×{L:.3f}={q['formwork_m2']:.3f}m²")
+        _rebar_beam(e, q, settings, cover, anchor_f, kpm)
+    elif kind == "slab":
+        w, d, t = g["width"], g["depth"], g["thickness"]
+        A = w * d
+        q["concrete_m3"] = A * t
+        q["formwork_m2"] = A + 2 * (w + d) * t
+        q["area_m2"] = A
+        q["formulas"].append(f"板混凝土 V={w}×{d}×{t}={A*t:.3f}m³；模板={A:.3f}+2×({w}+{d})×{t}={q['formwork_m2']:.3f}m²")
+        _rebar_slab(e, q, settings, anchor_f, kpm)
+    elif kind == "stair":
+        w, d, t = g["width"], g["depth"], g["thickness"]
+        A = w * d
+        q["concrete_m3"] = A * t
+        q["formwork_m2"] = A + 2 * (w + d) * t
+        q["area_m2"] = A
+        q["formulas"].append(f"楼梯混凝土(按板式) V={w}×{d}×{t}={A*t:.3f}m³；水平投影面积={A:.3f}m²")
+        _rebar_slab(e, q, settings, anchor_f, kpm, default_bottom="C10@150", default_top=None)
+    elif kind == "wall":
+        L = segment_length_2d(g)
+        H = g.get("height", 3.6)
+        t = g.get("thickness", 0.2)
+        opens = openings_by_host.get(e["id"], [])
+        open_area = sum(o["geometry"].get("width", 0) * o["geometry"].get("height", 0) for o in opens)
+        V = max(L * H - open_area, 0.0) * t
+        q["concrete_m3"] = V
+        q["formwork_m2"] = max(2 * L * H - 2 * open_area, 0.0)
+        q["length_m"] = L
+        q["area_m2"] = max(L * H - open_area, 0.0)
+        is_masonry = cat == "砌体墙" or e.get("material") == "masonry"
+        if is_masonry:
+            q["concrete_m3"] = 0.0
+            q["masonry_m3"] = V
+        q["formulas"].append(
+            f"墙{'砌体' if is_masonry else '混凝土'} V=({L:.3f}×{H}-洞口面积{open_area:.3f})×{t}={V:.3f}m³；"
+            f"模板/抹灰面积=2×{L:.3f}×{H}-2×{open_area:.3f}={q['formwork_m2']:.3f}m²"
+            + (f"；扣减宿主洞口 {len(opens)} 个" if opens else ""))
+        if not is_masonry:
+            _rebar_wall(e, q, settings, anchor_f, kpm)
+    elif kind in {"door", "window"}:
+        w, h = g["width"], g["height"]
+        q["count"] = 1.0
+        q["area_m2"] = w * h
+        q["formulas"].append(f"{cat} {w}×{h}={w*h:.3f}m²，1 樘")
+    elif kind == "pipe":
+        L = segment_length_3d(g)
+        D = g.get("diameter_mm", 100.0)
+        q["length_m"] = L
+        q["surface_m2"] = math.pi * D / 1000.0 * L
+        q["count"] = 1.0
+        mat = str(e.get("material", "steel"))
+        if any(k in mat for k in ("steel", "钢", "镀锌")):
+            th = g.get("wall_thickness_mm", settings.get("steel_pipe_thickness_mm", 3.0))
+            wgt = 0.02466 * (D - th) * th * L
+            q["weight_kg"] = wgt
+            q["formulas"].append(f"{cat}长度 L={L:.3f}m，DN{D:g}；表面积 π×{D/1000:.3f}×{L:.3f}={q['surface_m2']:.3f}m²；"
+                                 f"钢管重 0.02466×({D:g}-{th:g})×{th:g}×{L:.3f}={wgt:.2f}kg")
+        else:
+            q["formulas"].append(f"{cat}长度 L={L:.3f}m，DN{D:g}（{mat} 不计钢管重）；表面积={q['surface_m2']:.3f}m²")
+    elif kind == "duct":
+        L = segment_length_3d(g)
+        w = g.get("width_mm", 800.0) / 1000.0
+        h = g.get("height_mm", 400.0) / 1000.0
+        A = 2 * (w + h) * L
+        th = g.get("thickness_mm", 0.75)
+        wgt = A * th / 1000.0 * 7850.0
+        q["length_m"] = L
+        q["area_m2"] = A
+        q["surface_m2"] = A
+        q["weight_kg"] = wgt
+        q["count"] = 1.0
+        q["formulas"].append(f"{cat} {w*1000:g}×{h*1000:g}×{L:.3f}m；展开面积=2×({w}+{h})×{L:.3f}={A:.3f}m²；"
+                             f"钢板重={A:.3f}×{th:g}mm×7850={wgt:.2f}kg")
+    elif kind == "cable_tray":
+        L = segment_length_3d(g)
+        w = g.get("width_mm", 300.0)
+        h = g.get("height_mm", 100.0)
+        q["length_m"] = L
+        q["count"] = 1.0
+        q["formulas"].append(f"{cat} {w:g}×{h:g}，L={L:.3f}m")
+        if g.get("weight_kg_per_m"):
+            q["weight_kg"] = L * g["weight_kg_per_m"]
+    elif kind == "conduit":
+        L = segment_length_3d(g)
+        D = g.get("diameter_mm", 20.0)
+        wires = g.get("wires", 3)
+        q["length_m"] = L
+        q["count"] = 1.0
+        q["formulas"].append(f"{cat} PC{D:g}，L={L:.3f}m；穿线 {wires}×{L:.3f}={wires*L:.3f}m")
+        q["wire_length_m"] = wires * L
+    elif kind == "equipment":
+        q["count"] = 1.0
+        gdim = f"{g.get('width', 0)}×{g.get('depth', 0)}×{g.get('height', 0)}m"
+        q["formulas"].append(f"{cat}设备 {e.get('name')} 外形 {gdim}，1 台/套")
+        if g.get("weight_kg"):
+            q["weight_kg"] = float(g["weight_kg"])
+    elif kind == "valve":
+        q["count"] = 1.0
+        q["formulas"].append(f"{cat} {e.get('name')} 1 个")
+    q["unit_weight_kg"] = round(q["rebar_kg"] + q.get("weight_kg", 0.0), 3)
+    return q
+
+
+def _rebar_column(e, q, settings, cover, anchor_f, kpm):
+    rb = e.get("rebar") or {}
+    H = e["geometry"]["height"]
+    b, h = e["geometry"]["width"], e["geometry"]["depth"]
+    main_txt = rb.get("main") or rb.get("longitudinal")
+    total_w = 0.0
+    for grp in parse_main_bars(main_txt):
+        d = grp["diameter_mm"]
+        single = H + 2 * anchor_f * d / 1000.0
+        w = grp["count"] * single * kpm(d)
+        total_w += w
+        q["rebar_details"].append(_bar_line(w, f"纵筋 {grp['count']}{grp['symbol']}{d:g}", d, q["formulas"]))
+        q["formulas"].append(f"柱纵筋 {grp['count']}{grp['grade']} d={d:g}：单根 H+2×{anchor_f}d={single:.3f}m；"
+                             f"重={grp['count']}×{single:.3f}×{kpm(d):.4f}={w:.2f}kg")
+    st = parse_stirrup(rb.get("stirrup"))
+    if st:
+        dense_each = max(settings.get("dense_zone_min_m", 0.5), H / 6.0)
+        _, w, n, f = _stirrup_quantity(H, b, h, st, dense_each, cover, settings)
+        total_w += w
+        q["rebar_details"].append(_bar_line(w, f"箍筋 {st['grade']} d={st['diameter_mm']:g}@{st['spacing_dense_mm']:g}/{st['spacing_normal_mm']:g}", st["diameter_mm"], q["formulas"]))
+        q["formulas"].extend(f)
+        q["stirrup_count"] = n
+    q["rebar_kg"] = total_w
+
+
+def _rebar_beam(e, q, settings, cover, anchor_f, kpm):
+    rb = e.get("rebar") or {}
+    g = e["geometry"]
+    L = segment_length_2d(g)
+    b, h = g["width"], g["height"]
+    total_w = 0.0
+    for label, key in (("上部纵筋", "top"), ("下部纵筋", "bottom"), ("侧面筋", "side")):
+        for grp in parse_main_bars(rb.get(key)):
+            d = grp["diameter_mm"]
+            single = L + 2 * anchor_f * d / 1000.0
+            w = grp["count"] * single * kpm(d)
+            total_w += w
+            q["rebar_details"].append(_bar_line(w, f"{label} {grp['count']}{grp['symbol']}{d:g}", d, q["formulas"]))
+            q["formulas"].append(f"梁{label} {grp['count']}{grp['grade']} d={d:g}：单根 L+2×{anchor_f}d={single:.3f}m；"
+                                 f"重={grp['count']}×{single:.3f}×{kpm(d):.4f}={w:.2f}kg")
+    st = parse_stirrup(rb.get("stirrup"))
+    if st:
+        dense_each = max(settings.get("dense_zone_min_m", 0.5), settings.get("dense_zone_height_factor", 1.5) * h)
+        _, w, n, f = _stirrup_quantity(L, b, h, st, dense_each, cover, settings)
+        total_w += w
+        q["rebar_details"].append(_bar_line(w, f"箍筋 {st['grade']} d={st['diameter_mm']:g}@{st['spacing_dense_mm']:g}/{st['spacing_normal_mm']:g}", st["diameter_mm"], q["formulas"]))
+        q["formulas"].extend(f)
+        q["stirrup_count"] = n
+    q["rebar_kg"] = total_w
+
+
+def _slab_bar_dir(text: Optional[str], span: float, n_perp: float, settings: Dict[str, Any], anchor_f: float,
+                  kpm, label: str, q: List[Dict[str, Any]], formulas: List[str], layer: str) -> float:
+    if not text:
+        return 0.0
+    st = parse_stirrup(text)
+    if not st:
+        return 0.0
+    sp = max(st["spacing_normal_mm"] / 1000.0, 1e-6)
+    n = math.floor(n_perp / sp) + 1
+    d = st["diameter_mm"]
+    single = span + 2 * anchor_f * d / 1000.0
+    w = n * single * kpm(d)
+    q.append(_bar_line(w, f"{label} {st['grade']} d={d:g}@{st['spacing_normal_mm']:g}", d, formulas))
+    formulas.append(f"{label} {st['grade']} d={d:g}@{st['spacing_normal_mm']:g}：根数=floor({n_perp:.2f}/{sp:.3f})+1={n}根；"
+                    f"单根={span:.2f}+2×{anchor_f}d={single:.3f}m；重={n}×{single:.3f}×{kpm(d):.4f}={w:.2f}kg")
+    return w
+
+
+def _rebar_slab(e, q, settings, anchor_f, kpm, default_bottom: Optional[str] = None, default_top: Optional[str] = None):
+    rb = e.get("rebar") or {}
+    g = e["geometry"]
+    w, d = g["width"], g["depth"]
+    total_w = 0.0
+    # 支持 bottom / top 简写（同向同配）及 bottom_x/bottom_y/top_x/top_y
+    bx = rb.get("bottom_x") or rb.get("bottom") or default_bottom
+    by = rb.get("bottom_y") or rb.get("bottom") or default_bottom
+    tx = rb.get("top_x") or rb.get("top") or default_top
+    ty = rb.get("top_y") or rb.get("top") or default_top
+    total_w += _slab_bar_dir(bx, w, d, settings, anchor_f, kpm, "板底筋X向", q["rebar_details"], q["formulas"], "bottom")
+    total_w += _slab_bar_dir(by, d, w, settings, anchor_f, kpm, "板底筋Y向", q["rebar_details"], q["formulas"], "bottom")
+    total_w += _slab_bar_dir(tx, w, d, settings, anchor_f, kpm, "板面筋X向", q["rebar_details"], q["formulas"], "top")
+    total_w += _slab_bar_dir(ty, d, w, settings, anchor_f, kpm, "板面筋Y向", q["rebar_details"], q["formulas"], "top")
+    q["rebar_kg"] = total_w
+
+
+def _rebar_footing(e, q, settings, cover, kpm):
+    rb = e.get("rebar") or {}
+    g = e["geometry"]
+    w, d = g["width"], g["depth"]
+    bx = rb.get("bottom_x") or rb.get("bottom") or rb.get("main")
+    by = rb.get("bottom_y") or rb.get("bottom") or rb.get("main")
+    total_w = 0.0
+    if bx:
+        if isinstance(bx, str) and bx[:1].isdigit():
+            bx = "C" + bx
+        st = parse_stirrup(bx)
+        if st:
+            sp = max(st["spacing_normal_mm"] / 1000.0, 1e-6)
+            n = math.floor(d / sp) + 1
+            dmm = st["diameter_mm"]
+            single = w - 2 * cover
+            wt = n * single * kpm(dmm)
+            total_w += wt
+            q["rebar_details"].append(_bar_line(wt, f"基础底筋X向 d={dmm:g}@{st['spacing_normal_mm']:g}", dmm, q["formulas"]))
+            q["formulas"].append(f"基础底筋X向：根数=floor({d}/{sp})+1={n}根，单根={w}-2×保护层={single:.3f}m，重={wt:.2f}kg")
+    if by:
+        st = parse_stirrup(by)
+        if st:
+            sp = max(st["spacing_normal_mm"] / 1000.0, 1e-6)
+            n = math.floor(w / sp) + 1
+            dmm = st["diameter_mm"]
+            single = d - 2 * cover
+            wt = n * single * kpm(dmm)
+            total_w += wt
+            q["rebar_details"].append(_bar_line(wt, f"基础底筋Y向 d={dmm:g}@{st['spacing_normal_mm']:g}", dmm, q["formulas"]))
+            q["formulas"].append(f"基础底筋Y向：根数=floor({w}/{sp})+1={n}根，单根={d}-2×保护层={single:.3f}m，重={wt:.2f}kg")
+    q["rebar_kg"] = total_w
+
+
+def _rebar_wall(e, q, settings, anchor_f, kpm):
+    rb = e.get("rebar") or {}
+    g = e["geometry"]
+    L = segment_length_2d(g)
+    H = g.get("height", 3.6)
+    total_w = 0.0
+    for label, key, span, n_perp in (
+        ("墙竖向分布筋", "vertical", H, L),
+        ("墙水平分布筋", "horizontal", L, H),
+    ):
+        st = parse_stirrup(rb.get(key))
+        if not st:
+            continue
+        sp = max(st["spacing_normal_mm"] / 1000.0, 1e-6)
+        n = math.floor(n_perp / sp) + 1
+        faces = int(rb.get("faces", 2))
+        d = st["diameter_mm"]
+        single = span + 2 * anchor_f * d / 1000.0
+        wt = n * faces * single * kpm(d)
+        total_w += wt
+        q["rebar_details"].append(_bar_line(wt, f"{label} {st['grade']} d={d:g}@{st['spacing_normal_mm']:g} 双面", d, q["formulas"]))
+        q["formulas"].append(f"{label}：根数=(floor({n_perp:.2f}/{sp:.3f})+1)×{faces}面={n*faces}根；单根={single:.3f}m；重={wt:.2f}kg")
+    q["rebar_kg"] = total_w
+
+
+def compute_quantities(model: Dict[str, Any]) -> Dict[str, Any]:
+    """对整个规范化模型计算工程量，返回 {meta, by_element, summary, items}。"""
+    settings = model.get("settings") or {}
+    elements = model.get("elements") or []
+    storeys = {s["id"]: s for s in model.get("storeys") or []}
+    # 洞口按宿主墙/板归集
+    openings_by_host: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    for e in elements:
+        if e["kind"] in {"door", "window"}:
+            host = e["geometry"].get("host_id") or e.get("host_id")
+            if host:
+                openings_by_host[host].append(e)
+        # 楼板预留洞（可选）
+        for op in e["geometry"].get("openings", []) or []:
+            openings_by_host[e["id"]].append({"geometry": op})
+    by_el: Dict[str, Dict[str, Any]] = {}
+    for e in elements:
+        q = quantities_for_element(e, settings, openings_by_host)
+        q["unit"] = _primary_unit(e)
+        by_el[e["id"]] = q
+    # 汇总
+    def agg(iters):
+        keys = ["concrete_m3", "formwork_m2", "rebar_kg", "masonry_m3", "length_m", "area_m2",
+                "surface_m2", "weight_kg", "count", "wire_length_m"]
+        out = {k: 0.0 for k in keys}
+        for q in iters:
+            for k in keys:
+                out[k] += float(q.get(k, 0.0) or 0.0)
+        out["steel_mass_kg"] = out["rebar_kg"] + out["weight_kg"]
+        return {k: round(v, 3) for k, v in out.items()}
+
+    totals = agg(by_el.values())
+    by_storey = {}
+    for sid in storeys:
+        by_storey[sid] = agg(by_el[e["id"]] for e in elements if e["storey"] == sid)
+    by_category: Dict[str, Any] = {}
+    for cat in sorted({e["category"] for e in elements}):
+        by_category[cat] = agg(by_el[e["id"]] for e in elements if e["category"] == cat)
+        by_category[cat]["count_elements"] = sum(1 for e in elements if e["category"] == cat)
+    by_discipline: Dict[str, Any] = {}
+    for disc in sorted({e["discipline"] for e in elements}):
+        by_discipline[disc] = agg(by_el[e["id"]] for e in elements if e["discipline"] == disc)
+        by_discipline[disc]["count_elements"] = sum(1 for e in elements if e["discipline"] == disc)
+    return {
+        "meta": {
+            "tool": "cad-building-modeler/quantities",
+            "version": "2.0.0",
+            "basis": settings.get("quota_basis", "江西省2024清单计价规范、江西省2017定额"),
+            "region": settings.get("region", "江西"),
+            "settings": settings,
+            "note": "参数化估算口径；所有公式见 by_element[id].formulas；结算以广联达内置规则与地方定额为准。",
+        },
+        "by_element": by_el,
+        "summary": {
+            "totals": totals,
+            "by_storey": by_storey,
+            "by_category": by_category,
+            "by_discipline": by_discipline,
+        },
+    }
+
+
+def _primary_unit(e: Dict[str, Any]) -> str:
+    k = e["kind"]
+    if k in {"column", "beam", "slab", "footing", "pile_cap", "pile", "stair"}:
+        return "m³"
+    if k == "wall":
+        return "m³" if e["category"] == "砌体墙" else "m³"
+    if k in {"pipe", "duct", "cable_tray", "conduit"}:
+        return "m"
+    if k == "door":
+        return "樘"
+    if k == "window":
+        return "樘"
+    if k in {"equipment", "valve"}:
+        return "台/个"
+    return "项"

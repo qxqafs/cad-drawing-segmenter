@@ -12,6 +12,8 @@ Cherry Studio / 豆包工作 等）都可以通过 stdio 方式接入本服务�
   3. classify_drawing_text(text)                            按同一套规则给一段图签文字分类
   4. list_cad_layers(input_path)                            列出 DXF 图层及实体数量
   5. link_cad_sheets(input_path)                            跨图关联（系统图/大样图/平面图/剖面图、安装三图对应链）与剖面↔配筋一致性核对
+  6. build_building_model(spec_path|segment_dir)            生成完整参数化建筑模型（IFC4/三维DXF/广联达分层DXF/工程量/报告）
+  7. export_glodon_bridge(spec_path|segment_dir)            仅生成 GTJ/GQI 桥接包（分层 DXF + CSV/Excel + 导入指南）
 
 配置示例见同目录 mcp.example.json。
 依赖：pip install -r <repo>/requirements.txt（ezdxf）
@@ -28,6 +30,7 @@ from typing import Any, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "skills" / "cad-drawing-segmenter" / "scripts"
+MODEL_SCRIPTS = ROOT / "skills" / "cad-building-modeler" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import cad_rules  # noqa: E402
@@ -96,7 +99,99 @@ TOOLS: List[Dict[str, Any]] = [
             "required": ["input_path"],
         },
     },
+    {
+        "name": "build_building_model",
+        "description": "从结构化模型 spec（model.json）或 cad_segmenter 输出目录生成完整参数化建筑模型：区分框架柱/构造柱/暗柱、框架梁/屋面框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、给排水/消防/暖通/电气管道风管桥架配管设备；"
+                       "计算混凝土/模板/钢筋/砌体/安装工程量（逐条公式），输出 IFC4 模型、广联达 GTJ/GQI 分层 DXF、三维示意 DXF、preview.png、report.md 与 glodon/ 桥接包（CSV+Excel+导入指南）。"
+                       "注意：不直接写 .GTJ/.GQI/.gfc2 闭源二进制；广联达导入走分层 DXF 或 IFC→Revit/BIMMAKE→GFC。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec_path": {"type": "string", "description": "模型参数 JSON（model.json/model_spec.json）绝对路径；与 segment_dir 二选一"},
+                "segment_dir": {"type": "string", "description": "cad_segmenter 输出目录（含 result.json 与 segments/）；二选一"},
+                "output_dir": {"type": "string", "description": "输出目录；默认 <输入目录>/building_model_out"},
+                "preview": {"type": "boolean", "description": "是否生成 preview.png，默认 true"},
+                "ifc": {"type": "boolean", "description": "是否生成 building_model.ifc，默认 true"},
+                "dxf": {"type": "boolean", "description": "是否生成 glodon_cad_import.dxf 与 model_3d.dxf，默认 true"},
+            },
+        },
+    },
+    {
+        "name": "export_glodon_bridge",
+        "description": "生成广联达 GTJ/GQI 导入桥接包：glodon_cad_import.dxf（按 GTJ-*/GQI-* 图层分层的每层平面）、glodon/gtj_components.csv、gqi_components.csv、rebar_schedule.csv、glodon_workbook.xlsx、glodon_import_guide.md 与 glodon_bridge.json。"
+                       "输入为模型 spec 或分割输出目录；返回 manifest 与关键文件路径。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec_path": {"type": "string", "description": "模型参数 JSON 绝对路径；与 segment_dir 二选一"},
+                "segment_dir": {"type": "string", "description": "cad_segmenter 输出目录；二选一"},
+                "output_dir": {"type": "string", "description": "输出目录；默认 <输入目录>/glodon_bridge_out"},
+            },
+        },
+    },
 ]
+
+
+def _run_builder(args: List[str], timeout: int = 600) -> Dict[str, Any]:
+    cmd = [sys.executable, str(MODEL_SCRIPTS / "model_builder.py")] + args
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    return {"returncode": r.returncode, "stdout": r.stdout.strip(), "stderr": r.stderr.strip()}
+
+
+def _builder_common(a: Dict[str, Any], default_subdir: str, glodon_only: bool = False) -> Dict[str, Any]:
+    spec_path = a.get("spec_path")
+    seg_dir = a.get("segment_dir")
+    if not spec_path and not seg_dir:
+        raise ValueError("需要 spec_path 或 segment_dir")
+    if spec_path and not Path(str(spec_path)).expanduser().exists():
+        raise FileNotFoundError(f"spec 不存在: {spec_path}")
+    if seg_dir and not Path(str(seg_dir)).expanduser().exists():
+        raise FileNotFoundError(f"segment_dir 不存在: {seg_dir}")
+    if a.get("output_dir"):
+        out = Path(str(a["output_dir"])).expanduser()
+    elif spec_path:
+        out = Path(str(spec_path)).expanduser().parent / default_subdir
+    else:
+        out = Path(str(seg_dir)).expanduser() / default_subdir
+    out.mkdir(parents=True, exist_ok=True)
+    args = ["--out", str(out), "--quiet"]
+    if spec_path:
+        args += ["--spec", str(Path(str(spec_path)).expanduser())]
+    else:
+        args += ["--segment-dir", str(Path(str(seg_dir)).expanduser())]
+    if glodon_only:
+        args += ["--no-ifc", "--no-preview"]
+    else:
+        if not a.get("preview", True):
+            args.append("--no-preview")
+        if not a.get("ifc", True):
+            args.append("--no-ifc")
+        if not a.get("dxf", True):
+            args.append("--no-dxf")
+    r = _run_builder(args)
+    if r["returncode"] != 0:
+        raise RuntimeError(f"模型生成失败: {r['stderr'][-1000:] or r['stdout'][-1000:]}")
+    manifest = json.loads((out / "glodon" / "glodon_bridge.json").read_text(encoding="utf-8"))
+    q = json.loads((out / "quantities.json").read_text(encoding="utf-8"))
+    return {
+        "output_dir": str(out),
+        "totals": q["summary"]["totals"],
+        "by_discipline": {k: {"count": v.get("count_elements"), "concrete_m3": v.get("concrete_m3"), "rebar_kg": v.get("rebar_kg"), "length_m": v.get("length_m")} for k, v in q["summary"]["by_discipline"].items()},
+        "glodon_counts": manifest["counts"],
+        "files": manifest["files"],
+        "report": str(out / "report.md"),
+        "ifc": str(out / "building_model.ifc") if Path(out / "building_model.ifc").exists() else None,
+        "preview": str(out / "preview.png") if Path(out / "preview.png").exists() else None,
+        "native_binary_written": False,
+    }
+
+
+def tool_build_building_model(a: Dict[str, Any]) -> Dict[str, Any]:
+    return _builder_common(a, "building_model_out", glodon_only=False)
+
+
+def tool_export_glodon_bridge(a: Dict[str, Any]) -> Dict[str, Any]:
+    return _builder_common(a, "glodon_bridge_out", glodon_only=True)
 
 
 def _run_segmenter(args: List[str], timeout: int = 600) -> Dict[str, Any]:
@@ -234,6 +329,8 @@ _TOOL_IMPL = {
     "classify_drawing_text": tool_classify_drawing_text,
     "list_cad_layers": tool_list_cad_layers,
     "link_cad_sheets": tool_link_cad_sheets,
+    "build_building_model": tool_build_building_model,
+    "export_glodon_bridge": tool_export_glodon_bridge,
 }
 
 

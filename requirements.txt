@@ -1,5 +1,12 @@
-# cad-drawing-segmenter 运行依赖（Python 3.9+）
+# cad-drawing-segmenter / cad-building-modeler 运行依赖（Python 3.9+）
 ezdxf>=1.1.0
+openpyxl>=3.0.0          # 生成 glodon_workbook.xlsx（缺失时自动跳过 Excel，仅输出 CSV）
 
-# 可选：处理 PDF 图纸（按页分类 + 拆分单页 PDF）时安装
+# 可选：模型预览图 preview.png
+matplotlib>=3.5.0
+
+# 可选：处理 PDF 图纸（按页分类 + 拆分单页 PDF）
 # pip install pymupdf>=1.24.0
+
+# 可选：仅测试用（IFC4 结构 + EXPRESS 规则校验，不是运行依赖）
+# pip install ifcopenshell pytest

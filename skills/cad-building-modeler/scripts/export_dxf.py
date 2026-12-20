@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+export_dxf.py — 导出广联达 GTJ/GQI 友好的分层二维 DXF（glodon_cad_import.dxf）
+                 与三维线框/实体示意 DXF（model_3d.dxf），v2.0.0
+
+广联达导入定位：
+  - glodon_cad_import.dxf 是给 GTJ/GQI “添加图纸 / 导入图纸”的二维 CAD：
+    每层一张平面，按广联达识别习惯分层（GTJ-柱边线/梁边线/板边线/墙边线/基础/门窗…，
+    GQI-给水/排水/消防/强电/弱电/火灾报警/空调水/空调风/防排烟/设备），带标注文字。
+    GTJ/GQI 目前只能把 DXF/DWG 作为“图纸”导入，再用智能识别或手绘转为原生构件；
+    本 DXF 已把构件尺寸/编号标注放在标准图层，可显著减少识别整理工作。
+  - model_3d.dxf 是三维示意（按专业分层），给 CAD/BIM 查看，不是广联达原生模型格式。
+"""
+from __future__ import annotations
+
+import math
+from typing import Any, Dict, List, Optional, Tuple
+
+import ezdxf
+from ezdxf.enums import TextEntityAlignment
+
+from model_schema import segment_length_2d, segment_length_3d
+
+LAYER_COLORS = {
+    "GTJ-轴网": 8, "GTJ-柱边线": 1, "GTJ-柱标注": 1, "GTJ-梁边线": 3, "GTJ-梁标注": 3,
+    "GTJ-板边线": 5, "GTJ-板标注": 5, "GTJ-墙边线": 4, "GTJ-墙标注": 4,
+    "GTJ-基础": 30, "GTJ-基础梁": 30, "GTJ-门": 6, "GTJ-窗": 6, "GTJ-楼梯": 2,
+    "GQI-给水": 5, "GQI-排水": 4, "GQI-消防": 1, "GQI-空调水": 3,
+    "GQI-空调风": 2, "GQI-防排烟": 1, "GQI-通风": 2,
+    "GQI-强电": 1, "GQI-弱电": 6, "GQI-火灾报警": 1, "GQI-配管": 4,
+    "GQI-设备": 7, "GQI-阀门": 7,
+    "IFC-建筑": 8, "IFC-结构": 3, "IFC-给排水": 5, "IFC-电气": 1, "IFC-暖通": 2,
+    "IFC-钢筋": 1,
+}
+
+
+def _ensure_layers(doc, names: List[str]) -> None:
+    for n in names:
+        if n not in doc.layers:
+            doc.layers.add(n, color=LAYER_COLORS.get(n, 7))
+
+
+def _grid_axes(model: Dict[str, Any]) -> Tuple[List[Tuple[str, float]], List[Tuple[str, float]]]:
+    g = model.get("grids") or {}
+    xs: List[Tuple[str, float]] = []
+    ys: List[Tuple[str, float]] = []
+    if isinstance(g, dict) and "x" in g and "y" in g:
+        xs = [(str(k), float(v)) for k, v in g["x"].items()]
+        ys = [(str(k), float(v)) for k, v in g["y"].items()]
+        xs.sort(key=lambda t: t[1]); ys.sort(key=lambda t: t[1])
+    elif isinstance(g, dict):
+        for k, v in g.items():
+            if isinstance(v, (list, tuple)) and len(v) >= 2:
+                xs.append((str(k), float(v[0]))); ys.append((str(k), float(v[1])))
+    return xs, ys
+
+
+def _text(msp, txt: str, x: float, y: float, height: float, layer: str,
+          align=TextEntityAlignment.MIDDLE_CENTER) -> None:
+    t = msp.add_text(txt, height=height, dxfattribs={"layer": layer})
+    t.set_placement((x, y), align=align)
+
+
+def _add_rect(msp, x: float, y: float, w: float, d: float, layer: str) -> None:
+    msp.add_lwpolyline([(x, y), (x + w, y), (x + w, y + d), (x, y + d)], close=True, dxfattribs={"layer": layer})
+
+
+def _mep_layer(e: Dict[str, Any]) -> str:
+    sys = e.get("system", "其他")
+    k = e["kind"]
+    if k == "conduit":
+        return "GQI-配管"
+    if k == "valve":
+        return "GQI-阀门"
+    if k == "equipment":
+        return "GQI-设备"
+    if k == "cable_tray":
+        return {"强电": "GQI-强电", "弱电": "GQI-弱电", "火灾报警": "GQI-火灾报警"}.get(sys, "GQI-强电")
+    if k == "duct":
+        return {"空调风": "GQI-空调风", "防排烟": "GQI-防排烟", "通风": "GQI-通风"}.get(sys, "GQI-空调风")
+    if k == "pipe":
+        return {"给水": "GQI-给水", "排水": "GQI-排水", "消防": "GQI-消防", "空调水": "GQI-空调水"}.get(sys, "GQI-给水")
+    return "GQI-设备"
+
+
+def export_glodon_dxf(model: Dict[str, Any], path: str) -> None:
+    """每层一张 1:100 平面图（1m=1000 图纸单位），按 GTJ/GQI 图层命名。"""
+    doc = ezdxf.new("R2010", setup=True)
+    msp = doc.modelspace()
+    _ensure_layers(doc, list(LAYER_COLORS))
+    xs, ys = _grid_axes(model)
+    storeys = model["storeys"]
+    span_x = (max([x for _, x in xs], default=0.0) - min([x for _, x in xs], default=0.0)) or 12.0
+    offset_x = 0.0
+    for idx, s in enumerate(storeys):
+        ox = offset_x + (idx * (max(span_x, 12.0) + 6.0)) * 1000.0
+        oy = 0.0
+        P = lambda x, y: (ox + x * 1000.0, oy + y * 1000.0)
+        # 标题
+        _text(msp, f"楼层：{s['name']}  标高 {s.get('elevation', 0.0):.3f}m  层高 {s.get('height', 3.6):.3f}m",
+              ox + 6000, oy + 14000, 450, "GTJ-轴网", TextEntityAlignment.LEFT)
+        _text(msp, f"广联达 GTJ/GQI 算量导入底图 — {s['name']}（单位：mm，比例 1:100）",
+              ox + 6000, oy + 13200, 320, "GTJ-轴网", TextEntityAlignment.LEFT)
+        # 轴网
+        gx0, gx1 = (xs[0][1] if xs else 0.0), (xs[-1][1] if xs else span_x)
+        gy0, gy1 = (ys[0][1] if ys else 0.0), (ys[-1][1] if ys else 8.0)
+        for name, x in xs:
+            msp.add_line(P(x, gy0 - 0.8), P(x, gy1 + 0.8), dxfattribs={"layer": "GTJ-轴网"})
+            _text(msp, name, P(x, gy0 - 1.1)[0], P(x, gy0 - 1.1)[1], 300, "GTJ-轴网")
+        for name, y in ys:
+            msp.add_line(P(gx0 - 0.8, y), P(gx1 + 0.8, y), dxfattribs={"layer": "GTJ-轴网"})
+            _text(msp, name, P(gx0 - 1.1, y)[0], P(gx0 - 1.1, y)[1], 300, "GTJ-轴网")
+        for name, x in xs:
+            for n2, y in ys:
+                _text(msp, f"{name}{n2}", P(x, y)[0] + 120, P(x, y)[1] + 120, 160, "GTJ-轴网", TextEntityAlignment.LEFT)
+        # 构件
+        for e in model["elements"]:
+            if e["storey"] != s["id"]:
+                continue
+            g = e["geometry"]
+            k = e["kind"]
+            if k == "column":
+                w, d = g["width"], g["depth"]
+                _add_rect(msp, P(g["x"] - w / 2, g["y"] - d / 2)[0], P(g["x"] - w / 2, g["y"] - d / 2)[1], w * 1000, d * 1000, "GTJ-柱边线")
+                _text(msp, f"{e['name']} {w*1000:.0f}×{d*1000:.0f}", P(g["x"], g["y"] + d / 2 + 0.35)[0], P(g["x"], g["y"] + d / 2 + 0.35)[1],
+                      200, "GTJ-柱标注")
+            elif k in {"footing", "pile_cap"}:
+                w, d = g["width"], g["depth"]
+                _add_rect(msp, P(g["x"] - w / 2, g["y"] - d / 2)[0], P(g["x"] - w / 2, g["y"] - d / 2)[1], w * 1000, d * 1000, "GTJ-基础")
+                _text(msp, f"{e['name']} {w*1000:.0f}×{d*1000:.0f}×{g['height']*1000:.0f}", P(g["x"], g["y"] + d / 2 + 0.35)[0], P(g["x"], g["y"] + d / 2 + 0.35)[1], 200, "GTJ-基础")
+            elif k == "pile":
+                dia = g.get("diameter", g.get("width", 0.5))
+                msp.add_circle(P(g["x"], g["y"]), dia / 2 * 1000, dxfattribs={"layer": "GTJ-基础"})
+                _text(msp, f"{e['name']} D{dia*1000:.0f}", P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], 160, "GTJ-基础")
+            elif k == "beam":
+                L = segment_length_2d(g)
+                b = g["width"]
+                dx, dy = (g["x2"] - g["x1"]) / L, (g["y2"] - g["y1"]) / L
+                nx, ny = -dy * b / 2, dx * b / 2
+                pts = [P(g["x1"] + nx, g["y1"] + ny), P(g["x2"] + nx, g["y2"] + ny),
+                       P(g["x2"] - nx, g["y2"] - ny), P(g["x1"] - nx, g["y1"] - ny)]
+                msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": "GTJ-基础梁" if e["category"] == "基础梁" else "GTJ-梁边线"})
+                mx, my = (g["x1"] + g["x2"]) / 2 + nx * 1.6, (g["y1"] + g["y2"]) / 2 + ny * 1.6
+                _text(msp, f"{e['name']} {b*1000:.0f}×{g['height']*1000:.0f} {e['category']}", P(mx, my)[0], P(mx, my)[1], 190,
+                      "GTJ-基础梁" if e["category"] == "基础梁" else "GTJ-梁标注")
+            elif k == "slab":
+                _add_rect(msp, P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], g["width"] * 1000, g["depth"] * 1000, "GTJ-板边线")
+                _text(msp, f"{e['name']} h={g['thickness']*1000:.0f} {e['category']}", P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[0],
+                      P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[1], 200, "GTJ-板标注")
+            elif k == "stair":
+                _add_rect(msp, P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], g["width"] * 1000, g["depth"] * 1000, "GTJ-楼梯")
+                _text(msp, f"{e['name']} 楼梯", P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[0], P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[1], 200, "GTJ-楼梯")
+            elif k == "wall":
+                L = segment_length_2d(g)
+                t = g.get("thickness", 0.2)
+                if L < 1e-9:
+                    continue
+                dx, dy = (g["x2"] - g["x1"]) / L, (g["y2"] - g["y1"]) / L
+                nx, ny = -dy * t / 2, dx * t / 2
+                pts = [P(g["x1"] + nx, g["y1"] + ny), P(g["x2"] + nx, g["y2"] + ny),
+                       P(g["x2"] - nx, g["y2"] - ny), P(g["x1"] - nx, g["y1"] - ny)]
+                msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": "GTJ-墙边线"})
+                mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
+                _text(msp, f"{e['name']} {t*1000:.0f} {e['category']}", P(mx, my + t / 2 + 0.25)[0], P(mx, my + t / 2 + 0.25)[1], 170, "GTJ-墙标注")
+            elif k in {"door", "window"}:
+                layer = "GTJ-门" if k == "door" else "GTJ-窗"
+                w = g["width"]
+                ang = math.radians(g.get("angle_deg", 0.0))
+                x1, y1 = g["x"] - math.cos(ang) * w / 2, g["y"] - math.sin(ang) * w / 2
+                x2, y2 = g["x"] + math.cos(ang) * w / 2, g["y"] + math.sin(ang) * w / 2
+                msp.add_line(P(x1, y1), P(x2, y2), dxfattribs={"layer": layer})
+                _text(msp, e["name"], P(g["x"], g["y"] + 0.25)[0], P(g["x"], g["y"] + 0.25)[1], 150, layer)
+            elif k in {"pipe", "conduit"}:
+                layer = _mep_layer(e)
+                p1, p2 = P(g["x1"], g["y1"]), P(g["x2"], g["y2"])
+                if math.dist(p1, p2) < 1.0:  # 立管：小圆
+                    msp.add_circle(p1, 80, dxfattribs={"layer": layer})
+                else:
+                    msp.add_line(p1, p2, dxfattribs={"layer": layer})
+                spec = f"DN{g.get('diameter_mm', 100):g}" if k == "pipe" else f"PC{g.get('diameter_mm', 20):g}"
+                mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
+                _text(msp, f"{e['name']} {spec} {e.get('system', '')}", P(mx, my + 0.18)[0], P(mx, my + 0.18)[1], 160, layer)
+            elif k in {"duct", "cable_tray"}:
+                layer = _mep_layer(e)
+                L = segment_length_2d(g)
+                wm = (g.get("width_mm", 800.0) if k == "duct" else g.get("width_mm", 300.0)) / 1000.0
+                if L < 1e-9:
+                    wm = wm
+                    msp.add_circle(P(g["x1"], g["y1"]), wm * 500, dxfattribs={"layer": layer})
+                else:
+                    dx, dy = (g["x2"] - g["x1"]) / L, (g["y2"] - g["y1"]) / L
+                    nx, ny = -dy * wm / 2, dx * wm / 2
+                    pts = [P(g["x1"] + nx, g["y1"] + ny), P(g["x2"] + nx, g["y2"] + ny),
+                           P(g["x2"] - nx, g["y2"] - ny), P(g["x1"] - nx, g["y1"] - ny)]
+                    msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": layer})
+                spec = f"{g.get('width_mm', 0):g}×{g.get('height_mm', 0):g}" if k == "duct" else f"{g.get('width_mm', 0):g}×{g.get('height_mm', 0):g}"
+                mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
+                _text(msp, f"{e['name']} {spec}", P(mx, my)[0], P(mx, my)[1], 160, layer)
+            elif k == "equipment":
+                layer = _mep_layer(e)
+                w, d = g.get("width", 0.8), g.get("depth", 0.6)
+                _add_rect(msp, P(g["x"] - w / 2, g["y"] - d / 2)[0], P(g["x"] - w / 2, g["y"] - d / 2)[1], w * 1000, d * 1000, layer)
+                _text(msp, f"{e['name']} {e['category']}", P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], 150, layer)
+            elif k == "valve":
+                layer = _mep_layer(e)
+                msp.add_circle(P(g["x"], g["y"]), 120, dxfattribs={"layer": layer})
+    doc.saveas(path)
+
+
+# ----------------------------- 3D DXF 示意 -----------------------------
+
+def _box_faces(msp, corners: List[Tuple[float, float, float]], layer: str) -> None:
+    """corners 顺序：底面 0-3（逆时针），顶面 4-7（对应）。按 6 个面画 3DFACE。"""
+    faces = [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    for f in faces:
+        msp.add_3dface([corners[i] for i in f], dxfattribs={"layer": layer})
+
+
+def _oriented_box(g: Dict[str, Any], x1, y1, z1, length, width, height, vertical_profile: bool = False) -> List[Tuple[float, float, float]]:
+    """沿水平/空间轴线的长方体 8 角点。vertical_profile=True 时 X 向为高度（梁/风管竖向）。"""
+    dx, dy, dz = x1[0] - y1[0], x1[1] - y1[1], x1[2] - y1[2]  # placeholder never used
+    return []
+
+
+def _box_from_segment(p1: Tuple[float, float, float], p2: Tuple[float, float, float],
+                      up_h: float, side_w: float, bottom_centered: bool = True) -> List[Tuple[float, float, float]]:
+    vx, vy, vz = p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]
+    L = math.sqrt(vx * vx + vy * vy + vz * vz)
+    if L < 1e-9:
+        vx, vy, vz, L = 1.0, 0.0, 0.2, 1.0
+    ux, uy, uz = vx / L, vy / L, vz / L
+    # side vector = up × u  (horizontal perpendicular)
+    sx, sy, sz = -uy, ux, 0.0
+    sl = math.hypot(sx, sy)
+    if sl < 1e-9:
+        sx, sy, sz = 1.0, 0.0, 0.0
+    else:
+        sx, sy = sx / sl, sy / sl
+    # vertical vector = u × side
+    tx, ty, tz = uy * sz - uz * sy, uz * sx - ux * sz, ux * sy - uy * sx
+    # bottom offset: for beams p1 z is bottom; box extends up only
+    sw, sh = side_w / 2.0, up_h
+    pts = []
+    for zoff in (0.0, sh):
+        for sgn_s in (-1, 1):
+            for end in (0.0, L):
+                pts.append((p1[0] + ux * end + sx * sw * sgn_s + tx * zoff,
+                            p1[1] + uy * end + sy * sw * sgn_s + ty * zoff,
+                            p1[2] + uz * end + sz * sw * sgn_s + tz * zoff))
+    # 上述循环顺序不是底面0-3/顶面4-7，重排
+    corners = []
+    c = [(s, e) for s in (-1, 1) for e in (0.0, L)]
+    # 底面：s=-1/e=0 (0), s=-1/e=L (1), s=1/e=L (2), s=1/e=0 (3)
+    order = [(-1, 0.0), (-1, L), (1, L), (1, 0.0)]
+    for zoff in (0.0, sh):
+        for sgn_s, end in order:
+            corners.append((p1[0] + ux * end + sx * sw * sgn_s + tx * zoff,
+                            p1[1] + uy * end + sy * sw * sgn_s + ty * zoff,
+                            p1[2] + uz * end + sz * sw * sgn_s + tz * zoff))
+    return corners
+
+
+def export_3d_dxf(model: Dict[str, Any], path: str) -> None:
+    """三维示意 DXF：构件用 3DFACE 盒体/多边形柱线，钢筋用红色竖线/横线。"""
+    doc = ezdxf.new("R2010", setup=True)
+    msp = doc.modelspace()
+    _ensure_layers(doc, list(LAYER_COLORS))
+    for e in model["elements"]:
+        g = e["geometry"]
+        k = e["kind"]
+        layer = {"structure": "IFC-结构", "architecture": "IFC-建筑", "mep": "IFC-给排水"}.get(e["discipline"], "IFC-结构")
+        if e["discipline"] == "mep":
+            layer = {"给水": "IFC-给排水", "排水": "IFC-给排水", "消防": "IFC-给排水", "空调水": "IFC-给排水",
+                     "强电": "IFC-电气", "弱电": "IFC-电气", "火灾报警": "IFC-电气",
+                     "空调风": "IFC-暖通", "防排烟": "IFC-暖通", "通风": "IFC-暖通"}.get(e.get("system", ""), "IFC-结构")
+        if k in {"column", "footing", "pile_cap", "equipment", "valve"}:
+            x, y, z = g["x"], g["y"], g.get("z", 0.0)
+            w, d, h = g["width"], g["depth"], g["height"]
+            corners = [(x - w / 2, y - d / 2, z), (x + w / 2, y - d / 2, z), (x + w / 2, y + d / 2, z), (x - w / 2, y + d / 2, z),
+                       (x - w / 2, y - d / 2, z + h), (x + w / 2, y - d / 2, z + h), (x + w / 2, y + d / 2, z + h), (x - w / 2, y + d / 2, z + h)]
+            _box_faces(msp, corners, layer)
+        elif k == "pile":
+            dia = g.get("diameter", g.get("width", 0.5))
+            x, y, z = g["x"], g["y"], g.get("z", 0.0)
+            h = g["height"]
+            r = dia / 2.0
+            msp.add_circle((x, y, z), r, dxfattribs={"layer": layer})
+            msp.add_circle((x, y, z + h), r, dxfattribs={"layer": layer})
+            for sx, sy in ((r, 0), (-r, 0), (0, r), (0, -r)):
+                msp.add_line((x + sx, y + sy, z), (x + sx, y + sy, z + h), dxfattribs={"layer": layer})
+        elif k == "beam":
+            L = segment_length_2d(g)
+            p1 = (g["x1"], g["y1"], g.get("z1", 0.0)); p2 = (g["x2"], g["y2"], g.get("z2", g.get("z1", 0.0)))
+            _box_faces(msp, _box_from_segment(p1, p2, g["height"], g["width"]), layer)
+        elif k == "wall":
+            L = segment_length_2d(g)
+            p1 = (g["x1"], g["y1"], g.get("bottom_z", 0.0))
+            p2 = (g["x2"], g["y2"], g.get("bottom_z", 0.0))
+            _box_faces(msp, _box_from_segment(p1, p2, g.get("height", 3.6), g.get("thickness", 0.2)), layer)
+        elif k in {"slab", "stair"}:
+            x, y, z = g["x"], g["y"], g.get("z", 0.0)
+            w, d, t = g["width"], g["depth"], g["thickness"]
+            corners = [(x, y, z), (x + w, y, z), (x + w, y + d, z), (x, y + d, z),
+                       (x, y, z + t), (x + w, y, z + t), (x + w, y + d, z + t), (x, y + d, z + t)]
+            _box_faces(msp, corners, layer)
+        elif k in {"door", "window"}:
+            ang = math.radians(g.get("angle_deg", 0.0))
+            dx, dy = math.cos(ang), math.sin(ang)
+            w = g["width"]
+            p1 = (g["x"] - dx * w / 2, g["y"] - dy * w / 2, g.get("z", 0.0))
+            p2 = (g["x"] + dx * w / 2, g["y"] + dy * w / 2, g.get("z", 0.0))
+            _box_faces(msp, _box_from_segment(p1, p2, g["height"], 0.05), layer)
+        elif k in {"pipe", "conduit"}:
+            p1 = (g["x1"], g["y1"], g.get("z1", 0.0)); p2 = (g["x2"], g["y2"], g.get("z2", g.get("z1", 0.0)))
+            msp.add_polyline3d([p1, p2], dxfattribs={"layer": layer})
+        elif k == "duct":
+            p1 = (g["x1"], g["y1"], g.get("z1", 0.0)); p2 = (g["x2"], g["y2"], g.get("z2", g.get("z1", 0.0)))
+            _box_faces(msp, _box_from_segment(p1, p2, g.get("height_mm", 400.0) / 1000.0, g.get("width_mm", 800.0) / 1000.0), layer)
+        elif k == "cable_tray":
+            p1 = (g["x1"], g["y1"], g.get("z1", 0.0)); p2 = (g["x2"], g["y2"], g.get("z2", g.get("z1", 0.0)))
+            _box_faces(msp, _box_from_segment(p1, p2, g.get("height_mm", 100.0) / 1000.0, g.get("width_mm", 300.0) / 1000.0), layer)
+        # 钢筋示意：柱纵筋四角红线 + 梁上下纵筋红线
+        rb = e.get("rebar") or {}
+        if k == "column" and rb.get("main"):
+            b, h, H = g["width"], g["depth"], g["height"]
+            z0 = g.get("z", 0.0) + 0.04
+            z1 = g.get("z", 0.0) + H - 0.04
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    msp.add_line((g["x"] + sx * (b / 2 - 0.04), g["y"] + sy * (h / 2 - 0.04), z0),
+                                 (g["x"] + sx * (b / 2 - 0.04), g["y"] + sy * (h / 2 - 0.04), z1),
+                                 dxfattribs={"layer": "IFC-钢筋"})
+        elif k == "beam":
+            L = segment_length_2d(g)
+            dx, dy = (g["x2"] - g["x1"]) / L, (g["y2"] - g["y1"]) / L
+            nx, ny = -dy, dx
+            b, h = g["width"], g["height"]
+            z0 = g.get("z1", 0.0)
+            for zz in (z0 + 0.04, z0 + h - 0.04):
+                for off in (-b / 2 + 0.04, b / 2 - 0.04):
+                    msp.add_line((g["x1"] + nx * off, g["y1"] + ny * off, zz),
+                                 (g["x2"] + nx * off, g["y2"] + ny * off, zz),
+                                 dxfattribs={"layer": "IFC-钢筋"})
+    doc.saveas(path)
+
+
+# ----------------------------- 3D 预览 PNG -----------------------------
+
+def export_preview_png(model: Dict[str, Any], path: str) -> bool:
+    """用 matplotlib 画三维轴测示意图（不依赖中文字体，图例用英文）。"""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+    except Exception:
+        return False
+    fig = plt.figure(figsize=(12, 8), dpi=140)
+    ax = fig.add_subplot(111, projection="3d")
+    colors = {"column": "#d62728", "beam": "#1f77b4", "slab": "#9467bd", "wall": "#8c564b",
+              "footing": "#7f7f7f", "pile_cap": "#7f7f7f", "pile": "#555555", "stair": "#ff7f0e",
+              "door": "#e377c2", "window": "#17becf", "duct": "#2ca02c", "pipe": "#17becf",
+              "cable_tray": "#bcbd22", "conduit": "#ffbb78", "equipment": "#e377c2", "valve": "#e377c2"}
+    for e in model["elements"]:
+        g, k = e["geometry"], e["kind"]
+        col = colors.get(k, "#999999")
+        alpha = 0.55 if k in {"slab", "wall", "beam"} else 0.85
+        if k in {"column", "footing", "pile_cap", "equipment", "valve"}:
+            x, y, z = g["x"], g["y"], g.get("z", 0.0)
+            w, d, h = g["width"], g["depth"], g["height"]
+            faces = []
+            for zz in (z, z + h):
+                faces_ring = [(x - w / 2, y - d / 2, zz), (x + w / 2, y - d / 2, zz), (x + w / 2, y + d / 2, zz), (x - w / 2, y + d / 2, zz)]
+                faces.append(faces_ring)
+            polys = [faces[0], faces[1],
+                     [faces[0][0], faces[0][1], faces[1][1], faces[1][0]],
+                     [faces[0][1], faces[0][2], faces[1][2], faces[1][1]],
+                     [faces[0][2], faces[0][3], faces[1][3], faces[1][2]],
+                     [faces[0][3], faces[0][0], faces[1][0], faces[1][3]]]
+            ax.add_collection3d(Poly3DCollection(polys, facecolors=col, edgecolors="k", linewidths=0.15, alpha=alpha))
+        elif k in {"slab", "stair"}:
+            x, y, z = g["x"], g["y"], g.get("z", 0.0)
+            w, d, t = g["width"], g["depth"], g["thickness"]
+            b = [(x, y, z), (x + w, y, z), (x + w, y + d, z), (x, y + d, z)]
+            tp = [(px, py, z + t) for px, py, _ in b]
+            polys = [b, tp, [b[0], b[1], tp[1], tp[0]], [b[1], b[2], tp[2], tp[1]], [b[2], b[3], tp[3], tp[2]], [b[3], b[0], tp[0], tp[3]]]
+            ax.add_collection3d(Poly3DCollection(polys, facecolors=col, edgecolors="k", linewidths=0.12, alpha=alpha))
+        elif k == "beam":
+            p1 = (g["x1"], g["y1"], g.get("z1", 0.0)); p2 = (g["x2"], g["y2"], g.get("z2", g.get("z1", 0.0)))
+            corners = _box_from_segment(p1, p2, g["height"], g["width"])
+            polys = [[corners[i] for i in f] for f in [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]]
+            ax.add_collection3d(Poly3DCollection(polys, facecolors=col, edgecolors="k", linewidths=0.12, alpha=alpha))
+        elif k == "wall":
+            p1 = (g["x1"], g["y1"], g.get("bottom_z", 0.0)); p2 = (g["x2"], g["y2"], g.get("bottom_z", 0.0))
+            corners = _box_from_segment(p1, p2, g.get("height", 3.6), g.get("thickness", 0.2))
+            polys = [[corners[i] for i in f] for f in [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]]
+            ax.add_collection3d(Poly3DCollection(polys, facecolors=col, edgecolors="k", linewidths=0.1, alpha=0.25))
+        elif k in {"pipe", "conduit", "duct", "cable_tray"}:
+            ax.plot([g["x1"], g["x2"]], [g["y1"], g["y2"]], [g.get("z1", 0.0), g.get("z2", g.get("z1", 0.0))], color=col, linewidth=1.8 if k != "conduit" else 0.8)
+    # 范围与视角
+    xs = [e["geometry"].get("x", e["geometry"].get("x1", 0)) for e in model["elements"]] + \
+         [e["geometry"].get("x", e["geometry"].get("x2", 0)) + (e["geometry"].get("width", 0) if "x" in e["geometry"] else 0) for e in model["elements"]]
+    ys = [e["geometry"].get("y", e["geometry"].get("y1", 0)) for e in model["elements"]] + \
+         [e["geometry"].get("y", e["geometry"].get("y2", 0)) + (e["geometry"].get("depth", 0) if "y" in e["geometry"] else 0) for e in model["elements"]]
+    zs = [s.get("elevation", 0) + s.get("height", 3.6) for s in model["storeys"]]
+    ax.set_xlim(min(xs) - 1, max(xs) + 1); ax.set_ylim(min(ys) - 1, max(ys) + 1); ax.set_zlim(0, max(zs) + 1)
+    ax.set_xlabel("X (m)"); ax.set_ylabel("Y (m)"); ax.set_zlabel("Z (m)")
+    ax.view_init(elev=22, azim=-55)
+    ax.set_title(f"Parametric Building Model - {model.get('meta', {}).get('project', '')} ({len(model['elements'])} elements)", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return True

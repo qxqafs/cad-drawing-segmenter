@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+export_glodon.py — 生成广联达 GTJ/GQI 导入桥接包（CSV/XLSX/JSON/操作指南），v2.0.0
+
+说明：广联达 .GTJ / .GQI / .gfc2 / .gshmd 是闭源格式，未安装广联达且无官方写入 SDK 时
+不能伪造原生工程文件。本模块输出可验证的“导入桥接包”：
+  - glodon_cad_import.dxf：GTJ/GQI 可直接“添加图纸”的分层 CAD（由 export_dxf 生成）
+  - gtj_components.csv / gqi_components.csv / rebar_schedule.csv / model_elements.csv
+  - glodon_workbook.xlsx：同一批表的 Excel 版本，便于人工核对、筛选
+  - glodon_bridge.json：机器可读的清单（构件数量、楼层、映射、导入路径）
+  - glodon_import_guide.md：按广联达软件实际菜单逐步操作
+"""
+from __future__ import annotations
+
+import csv
+import json
+import math
+import os
+from pathlib import Path
+from typing import Any, Dict, List
+
+from model_schema import KIND_CN, segment_length_2d, segment_length_3d
+from quantities import compute_quantities
+
+
+def _fmt(v: Any, n: int = 3) -> str:
+    if isinstance(v, float):
+        return f"{v:.{n}f}".rstrip("0").rstrip(".") if "." in f"{v:.{n}f}" else f"{v:.{n}f}"
+    return str(v if v is not None else "")
+
+
+def _grid_pos(e: Dict[str, Any]) -> str:
+    g = e["geometry"]
+    if "x" in g:
+        return f"X={g['x']:.2f},Y={g['y']:.2f},Z={g.get('z', 0.0):.2f}"
+    if "x1" in g:
+        return f"({g['x1']:.2f},{g['y1']:.2f},{g.get('z1', 0.0):.2f})→({g['x2']:.2f},{g['y2']:.2f},{g.get('z2', g.get('z1', 0.0)):.2f})"
+    return ""
+
+
+def build_gtj_rows(model: Dict[str, Any], qall: Dict[str, Any]) -> List[Dict[str, Any]]:
+    storeys = {s["id"]: s["name"] for s in model["storeys"]}
+    rows = []
+    for e in model["elements"]:
+        if e["discipline"] not in {"structure", "architecture"}:
+            continue
+        g = e["geometry"]
+        q = qall["by_element"][e["id"]]
+        rb = e.get("rebar") or {}
+        if e["kind"] == "column":
+            spec = f"{g['width']*1000:.0f}×{g['depth']*1000:.0f}, H={g['height']*1000:.0f}"
+            length = g["height"]
+        elif e["kind"] == "beam":
+            spec = f"{g['width']*1000:.0f}×{g['height']*1000:.0f}"
+            length = segment_length_2d(g)
+        elif e["kind"] in {"slab", "stair"}:
+            spec = f"h={g['thickness']*1000:.0f}, {g['width']*1000:.0f}×{g['depth']*1000:.0f}"
+            length = g["width"] * g["depth"]
+        elif e["kind"] == "wall":
+            spec = f"t={g.get('thickness', 0.2)*1000:.0f}, H={g.get('height', 3.6)*1000:.0f}"
+            length = segment_length_2d(g)
+        elif e["kind"] in {"footing", "pile_cap", "equipment", "valve"}:
+            spec = f"{g['width']*1000:.0f}×{g['depth']*1000:.0f}×{g['height']*1000:.0f}"
+            length = 0.0
+        elif e["kind"] == "pile":
+            spec = f"D={g.get('diameter', g.get('width', 0.5))*1000:.0f}, L={g['height']*1000:.0f}"
+            length = g["height"]
+        elif e["kind"] in {"door", "window"}:
+            spec = f"{g['width']*1000:.0f}×{g['height']*1000:.0f}"
+            length = 0.0
+        else:
+            spec = ""
+            length = 0.0
+        main_txt = "；".join(f"{k}:{v}" for k, v in rb.items() if v)
+        rows.append({
+            "序号": len(rows) + 1,
+            "楼层": storeys.get(e["storey"], e["storey"]),
+            "广联达构件类别": e["category"],
+            "构件名称/编号": e["name"],
+            "构件ID": e["id"],
+            "截面/厚度(mm)": spec,
+            "材质/混凝土等级": e.get("concrete_grade") or e.get("material", ""),
+            "定位/坐标(m)": _grid_pos(e),
+            "长度/高度(m)": round(length, 3),
+            "配筋信息": main_txt,
+            "体积(m3)": round(q.get("concrete_m3", 0.0) + q.get("masonry_m3", 0.0), 3),
+            "模板/面积(m2)": round(q.get("formwork_m2", 0.0), 3),
+            "钢筋量(kg)": round(q.get("rebar_kg", 0.0), 3),
+            "数量(樘/个)": round(q.get("count", 0.0), 3),
+            "来源图号": e.get("source", {}).get("sheet", ""),
+            "来源图名": e.get("source", {}).get("title", ""),
+            "置信度": e.get("confidence", 1.0),
+            "备注": "；".join(e.get("tags", []) or []) or "按 glodon_import_guide.md 导入/识别",
+        })
+    return rows
+
+
+def build_gqi_rows(model: Dict[str, Any], qall: Dict[str, Any]) -> List[Dict[str, Any]]:
+    storeys = {s["id"]: s["name"] for s in model["storeys"]}
+    rows = []
+    for e in model["elements"]:
+        if e["discipline"] != "mep":
+            continue
+        g = e["geometry"]
+        q = qall["by_element"][e["id"]]
+        k = e["kind"]
+        if k == "pipe":
+            spec = f"DN{g.get('diameter_mm', 100):g}"
+            length = segment_length_3d(g)
+            unit = "m"
+        elif k == "duct":
+            spec = f"{g.get('width_mm', 800):g}×{g.get('height_mm', 400):g}"
+            length = segment_length_3d(g)
+            unit = "m"
+        elif k == "cable_tray":
+            spec = f"{g.get('width_mm', 300):g}×{g.get('height_mm', 100):g}"
+            length = segment_length_3d(g)
+            unit = "m"
+        elif k == "conduit":
+            spec = f"PC{g.get('diameter_mm', 20):g}"
+            length = segment_length_3d(g)
+            unit = "m"
+        elif k == "equipment":
+            spec = f"{g.get('width', 0)*1000:.0f}×{g.get('depth', 0)*1000:.0f}×{g.get('height', 0)*1000:.0f}"
+            length = 0.0
+            unit = "台/套"
+        elif k == "valve":
+            spec = f"DN{g.get('diameter_mm', 100):g}" if g.get("diameter_mm") else ""
+            length = 0.0
+            unit = "个"
+        else:
+            spec, length, unit = "", 0.0, ""
+        rows.append({
+            "序号": len(rows) + 1,
+            "楼层": storeys.get(e["storey"], e["storey"]),
+            "专业": {"给水": "给排水", "排水": "给排水", "消防": "消防", "空调水": "暖通", "空调风": "暖通",
+                     "防排烟": "暖通", "通风": "暖通", "强电": "电气", "弱电": "电气", "火灾报警": "消防电"}.get(e.get("system", ""), "其他"),
+            "子系统/回路": e.get("system", ""),
+            "广联达GQI构件类型": e.get("gqi") or KIND_CN.get(k, ""),
+            "构件名称/编号": e["name"],
+            "构件ID": e["id"],
+            "规格/截面": spec,
+            "材质": e.get("material", ""),
+            "起点": _grid_pos(e).split("→")[0] if "→" in _grid_pos(e) else _grid_pos(e),
+            "终点": _grid_pos(e).split("→")[1] if "→" in _grid_pos(e) else "",
+            "长度(m)": round(length, 3),
+            "表面积(m2)": round(q.get("surface_m2", 0.0), 3),
+            "数量": round(q.get("count", 0.0), 3),
+            "主要工程量": round(q.get("length_m", 0.0) if unit == "m" else (q.get("count", 0.0) if unit != "m" else 0.0), 3),
+            "单位": unit,
+            "来源图号": e.get("source", {}).get("sheet", ""),
+            "来源图名": e.get("source", {}).get("title", ""),
+            "备注": "；".join(e.get("tags", []) or []) or "按 glodon_import_guide.md 导入/识别",
+        })
+    return rows
+
+
+def build_rebar_rows(model: Dict[str, Any], qall: Dict[str, Any]) -> List[Dict[str, Any]]:
+    storeys = {s["id"]: s["name"] for s in model["storeys"]}
+    rows = []
+    for e in model["elements"]:
+        q = qall["by_element"][e["id"]]
+        for d in q.get("rebar_details", []) or []:
+            rows.append({
+                "序号": len(rows) + 1,
+                "楼层": storeys.get(e["storey"], e["storey"]),
+                "构件类别": e["category"],
+                "构件名称": e["name"],
+                "构件ID": e["id"],
+                "钢筋项目": d.get("item", ""),
+                "直径(mm)": d.get("diameter_mm", ""),
+                "重量(kg)": d.get("weight_kg", 0.0),
+                "来源图号": e.get("source", {}).get("sheet", ""),
+                "备注": "按参数化锚固/弯钩口径计算，翻样以广联达 GTJ 内置规则为准",
+            })
+    return rows
+
+
+def build_element_rows(model: Dict[str, Any], qall: Dict[str, Any]) -> List[Dict[str, Any]]:
+    storeys = {s["id"]: s["name"] for s in model["storeys"]}
+    rows = []
+    for e in model["elements"]:
+        q = qall["by_element"][e["id"]]
+        rows.append({
+            "ID": e["id"], "楼层": storeys.get(e["storey"], e["storey"]), "专业": e["discipline"],
+            "大类": KIND_CN.get(e["kind"], e["kind"]), "结构类型": e["category"], "名称": e["name"],
+            "系统": e.get("system", ""), "材质": e.get("material", ""), "混凝土等级": e.get("concrete_grade", ""),
+            "几何JSON": json.dumps(e["geometry"], ensure_ascii=False),
+            "配筋JSON": json.dumps(e.get("rebar") or {}, ensure_ascii=False),
+            "体积m3": round(q.get("concrete_m3", 0.0) + q.get("masonry_m3", 0.0), 3),
+            "模板m2": round(q.get("formwork_m2", 0.0), 3),
+            "钢筋kg": round(q.get("rebar_kg", 0.0), 3),
+            "长度m": round(q.get("length_m", 0.0), 3),
+            "面积m2": round(q.get("area_m2", 0.0), 3),
+            "表面积m2": round(q.get("surface_m2", 0.0), 3),
+            "重量kg": round(q.get("weight_kg", 0.0), 3),
+            "数量": round(q.get("count", 0.0), 3),
+            "来源图号": e.get("source", {}).get("sheet", ""),
+            "来源图名": e.get("source", {}).get("title", ""),
+            "置信度": e.get("confidence", 1.0),
+        })
+    return rows
+
+
+def _write_csv(path: Path, rows: List[Dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    headers: List[str] = []
+    for r in rows:
+        for k in r:
+            if k not in headers:
+                headers.append(k)
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=headers)
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+
+
+def _write_xlsx(path: Path, sheets: Dict[str, List[Dict[str, Any]]]) -> bool:
+    try:
+        from openpyxl import Workbook
+        from openpyxl.styles import Alignment, Font, PatternFill
+        from openpyxl.utils import get_column_letter
+    except Exception:
+        return False
+    wb = Workbook()
+    wb.remove(wb.active)
+    for name, rows in sheets.items():
+        ws = wb.create_sheet(title=name[:31])
+        headers: List[str] = []
+        for r in rows:
+            for k in r:
+                if k not in headers:
+                    headers.append(k)
+        ws.append(headers)
+        for r in rows:
+            ws.append([r.get(h, "") for h in headers])
+        for c in ws[1]:
+            c.font = Font(bold=True, color="FFFFFF")
+            c.fill = PatternFill("solid", fgColor="2F5597")
+            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        for i, h in enumerate(headers, 1):
+            maxlen = max([len(str(h))] + [len(str(r.get(h, ""))) for r in rows[:200]])
+            ws.column_dimensions[get_column_letter(i)].width = min(max(maxlen * 1.4, 10), 42)
+        ws.freeze_panes = "A2"
+        ws.auto_filter.ref = ws.dimensions
+    wb.save(path)
+    return True
+
+
+def write_glodon_bridge(model: Dict[str, Any], qall: Dict[str, Any], out_dir: str, dxf_path: str) -> Dict[str, Any]:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    gtj = build_gtj_rows(model, qall)
+    gqi = build_gqi_rows(model, qall)
+    rebar = build_rebar_rows(model, qall)
+    elements = build_element_rows(model, qall)
+    _write_csv(out / "gtj_components.csv", gtj)
+    _write_csv(out / "gqi_components.csv", gqi)
+    _write_csv(out / "rebar_schedule.csv", rebar)
+    _write_csv(out / "model_elements.csv", elements)
+    xlsx_ok = _write_xlsx(out / "glodon_workbook.xlsx", {
+        "GTJ土建构件": gtj, "GQI安装构件": gqi, "钢筋明细": rebar, "全部构件": elements,
+    })
+    manifest = {
+        "tool": "cad-building-modeler/glodon-bridge",
+        "version": "2.0.0",
+        "project": model.get("meta", {}).get("project", ""),
+        "storeys": model.get("storeys", []),
+        "counts": {
+            "gtj_rows": len(gtj), "gqi_rows": len(gqi), "rebar_rows": len(rebar), "elements": len(elements),
+            "by_category": {k: v for k, v in qall["summary"]["by_category"].items()},
+        },
+        "files": {
+            "cad_drawing_for_glodon": dxf_path,
+            "gtj_components_csv": str(out / "gtj_components.csv"),
+            "gqi_components_csv": str(out / "gqi_components.csv"),
+            "rebar_schedule_csv": str(out / "rebar_schedule.csv"),
+            "model_elements_csv": str(out / "model_elements.csv"),
+            "excel_workbook": str(out / "glodon_workbook.xlsx") if xlsx_ok else None,
+        },
+        "glodon_import_paths": {
+            "gtj_from_cad": "GTJ 左上角「添加图纸」导入 glodon_cad_import.dxf → 定位/对齐 → 识别轴网/柱/梁/板/墙/门窗/基础",
+            "gtj_from_revit_ifc": "building_model.ifc → Revit/BIMMAKE 打开 → 广联达BIM算量插件导出 GFC(gfc2) → GTJ「导入GFC」",
+            "gqi_from_cad": "GQI 添加图纸 glodon_cad_import.dxf → 分专业识别/绘制给排水、电气、暖通、消防",
+            "gqi_from_gtj": "GTJ 左上角 T → 导出 gshmd → GQI「导入土建模型」选择 .gshmd",
+            "not_supported": ["插件不直接写 .GTJ/.GQI/.gfc2/.gshmd 二进制工程文件（闭源格式，且本机未安装广联达无法验证）"],
+        },
+        "native_binary_written": False,
+        "verification": {
+            "ifc_validated_with": "ifcopenshell (unit test optional)" if _has_ifcopenshell() else None,
+            "glodon_desktop_tested": False,
+            "note": "本机 Linux 环境无广联达 Windows 客户端；DXF 用 ezdxf 检查图层/实体，IFC 用 ifcopenshell 校验；最终导入请在 Windows GTJ/GQI 中复测。",
+        },
+    }
+    (out / "glodon_bridge.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "glodon_import_guide.md").write_text(_guide_text(model, manifest), encoding="utf-8")
+    return manifest
+
+
+def _has_ifcopenshell() -> bool:
+    try:
+        import ifcopenshell  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+def _guide_text(model: Dict[str, Any], manifest: Dict[str, Any]) -> str:
+    counts = manifest["counts"]
+    lines = [
+        "# 广联达 GTJ / GQI 导入指南（cad-building-modeler v2.0.0）",
+        "",
+        "> 重要：本插件不直接生成 `.GTJ`、`.GQI`、`.gfc2`、`.gshmd` 原生二进制工程；这些是广联达闭源格式。",
+        "> 本包提供 **广联达可直接添加的 DXF 图纸**、**构件/钢筋/安装明细表（CSV+Excel）**、**IFC4 完整模型**。",
+        "> 三条官方可落地的导入路径如下；本机为 Linux 无广联达客户端，未做客户端实测，请在 Windows 广联达中按下列步骤导入核对。",
+        "",
+        f"- 项目：{model.get('meta', {}).get('project', '')}",
+        f"- 楼层：{len(model.get('storeys', []))} 层；构件 {counts['elements']} 个（GTJ 行 {counts['gtj_rows']}，GQI 行 {counts['gqi_rows']}，钢筋明细 {counts['rebar_rows']}）",
+        f"- 算量依据：{model['settings'].get('quota_basis', '')}",
+        "",
+        "## 路径 A（最快、直接进 GTJ/GQI）：导入分层 DXF 图纸",
+        "",
+        "文件：`glodon_cad_import.dxf`（每层一张平面，1m=1000 图纸单位，1:100，单位 mm，按 GTJ/GQI 图层命名）",
+        "",
+        "### GTJ 土建计量",
+        "1. 打开 GTJ2025/GTJ2026，新建工程，选择地区（江西）及清单/定额规则，按提示设置钢筋平法规则（22G）。",
+        "2. 工程设置 → 楼层设置：按本模型楼层表建立楼层，输入层高与标高（见下）。",
+        "3. 图纸管理 → 添加图纸 → 选择 `glodon_cad_import.dxf`；在图层管理中确认 `GTJ-轴网`、`GTJ-柱边线/柱标注`、`GTJ-梁边线/梁标注`、`GTJ-板边线/板标注`、`GTJ-墙边线/墙标注`、`GTJ-基础/基础梁`、`GTJ-门/窗/楼梯` 已加载。",
+        "4. 进入建模：识别轴网 → 提取柱边线/柱标注识别柱 → 提取梁边线/梁标注识别梁 → 提取板边线/板标注识别板（点/自动识别板） → 提取墙边线识别墙 → 识别门窗 → 识别基础。",
+        "5. 对照 `glodon_workbook.xlsx` 的「GTJ土建构件」表核对构件编号、截面、混凝土等级、钢筋标注；识别不全的构件可用表格里的坐标/尺寸手工补画。",
+        "6. 汇总计算，按楼层/构件查看工程量，与 `report.md` 的算量汇总对账。",
+        "",
+        "### GQI 安装计量",
+        "1. 打开 GQI2021/GQI2026，新建工程，专业选择给排水/电气/暖通（对应图纸中的 `GQI-*` 图层）。",
+        "2. 添加图纸 → 选择 `glodon_cad_import.dxf`；图层中 `GQI-给水/排水/消防/空调水` 为管道，`GQI-空调风/防排烟/通风` 为风管，`GQI-强电/弱电/火灾报警/配管` 为桥架/配管，`GQI-设备/阀门` 为设备。",
+        "3. 分别进入给排水、电气、暖通专业，按系统识别/绘制管道、风管、桥架、配管、设备；系统编号、规格（DN、宽×高）已写在标注文字里。",
+        "4. 对照 `glodon_workbook.xlsx` 的「GQI安装构件」表核对系统/回路、规格、长度；不一致处以图纸与表格为准人工修正。",
+        "5. 若有土建模型：先在 GTJ 左上角 T → 导出 gshmd，再在 GQI 的 BIM 模型/GTJ 模型管理 → 导入土建模型 → 选择 `.gshmd`；GQI 可用于套管/剔槽/碰撞避让。",
+        "",
+        "## 路径 B（完整三维模型 → GTJ）：IFC → Revit/BIMMAKE → GFC → GTJ",
+        "",
+        "GTJ 不能直接导入 IFC；官方支持的是 Revit 通过广联达 BIM 算量插件导出 GFC（`.gfc2`）后，GTJ 左上角 T → 导入 → 导入 GFC。",
+        "1. 用 Revit（或 BIMMAKE，支持导入 IFC）打开 `building_model.ifc`。",
+        "2. 检查构件类别是否被识别为柱/梁/板/墙/基础/门窗/管道/风管（IFC 已写入 ObjectType=中文构件类型，Pset_Glodon 中有广联达类别）。",
+        "3. 在 Revit 的「广联达BIM算量」插件中做工程设置，导出 GFC（`.gfc2` / `.gsm`）。",
+        "4. GTJ 新建工程（同地区规则）→ 左上角 T → 导入 → 导入 GFC → 选择导出的 `.gfc2`。",
+        "5. 导入后逐层检查：柱/墙/梁/板截面、标高、材质、钢筋；GFC 导入后的算量规则与配筋仍以 GTJ 内置规则为准，需人工复核。",
+        "",
+        "## 路径 C（安装三维）：IFC → Revit → GFC → GQI",
+        "",
+        "GQI 的「导入Revit三维实体」需要先安装 G+ 工作台的 Revit 插件（Revit to GFC for GQI），由 Revit 导出 GFC 后在 GQI 导入；或用路径 A 的 DXF 识别。",
+        "",
+        "## 楼层表",
+        "",
+        "| 楼层ID | 楼层 | 标高(m) | 层高(m) |",
+        "|---|---|---|---|",
+    ]
+    for s in model.get("storeys", []):
+        lines.append(f"| {s['id']} | {s['name']} | {s.get('elevation', 0.0):.3f} | {s.get('height', 3.6):.3f} |")
+    lines += [
+        "",
+        "## 核对清单（导入后必做）",
+        "",
+        "- [ ] 构件总数与类别数量与 `glodon_bridge.json` 的 counts 一致（或差异已记录）。",
+        "- [ ] 各层柱/梁/板/墙/基础截面、标高、混凝土等级正确。",
+        "- [ ] 钢筋：柱纵筋/箍筋、梁上部/下部/箍筋/侧面筋、板底筋/面筋与 `rebar_schedule.csv` 对照。",
+        "- [ ] 安装：管道 DN、材质、系统编号；风管宽×高；桥架/配管规格；设备数量。",
+        "- [ ] GTJ 汇总工程量与 `report.md` 差异逐项说明（计算规则、扣减、锚固/弯钩口径不同属正常，以 GTJ 内置规则为准）。",
+        "",
+        "## 已知边界",
+        "",
+        "- DXF 为参数化生成的整层平面，不是设计院原始施工图；真实项目请优先把设计院 DWG/DXF 导入 `cad-drawing-segmenter` 分割后，将识别出的构件参数写入 `model_spec.json`（见 `adapters/prompt/model-extraction-prompt.md`），再运行 `model_builder.py`。",
+        "- 本插件没有广联达 Windows 客户端，不能声称已在 GTJ/GQI 中实测通过；导入路径依据广联达官方帮助/服务新干线公开资料整理。",
+        "- 生成的 IFC 已通过 ifcopenshell 结构校验（如有安装），但 GFC 转换质量取决于 Revit/BIMMAKE 与广联达插件版本。",
+        "",
+    ]
+    return "\n".join(lines)
