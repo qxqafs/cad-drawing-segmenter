@@ -1,6 +1,6 @@
 # 建筑算量模型报告 — 四层框架-剪力墙综合楼（CAD 自动提取）
 
-> 工具：cad-building-modeler v2.2.0｜生成时间：2026-12-21｜算量口径：江西省2024清单计价规范、江西省2017定额
+> 工具：cad-building-modeler v2.3.0｜生成时间：2026-12-21｜算量口径：江西省2024清单计价规范、江西省2017定额
 
 ## 一、模型概览
 
@@ -342,16 +342,16 @@
 5. **算量与导出**：显式公式算量 → IFC4 + 广联达分层 DXF + GTJ/GQI 明细表 + 导入指南。
 
 
-## 五、Revit → 广联达 GTJ / GQI 桥接
+## 十一、Revit → 广联达 GTJ / GQI 桥接
 
-- 打开用 IFC：`revit_handoff/revit_import.ifc`（IFC4；schema/EXPRESS 预检 通过）
+- 打开用 IFC：`revit_handoff/revit_import.ifc`（IFC4；EXPRESS 规则预检：通过）
 - Revit 操作：`文件 → 打开 → IFC → revit_import.ifc` → 另存为 `.rvt`（不要用「链接 IFC」）
 - GTJ：Revit `广联达BIM算量` 选项卡 → 工程设置 → 构件转化 → 导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC
 - GQI：Revit `Revit to GFC for GQI` → 导出安装计量文件(.gfc) → GQI `导入Revit三维实体` / `导入GFC`
 - 逐构件对照表：`revit_handoff/revit_type_mapping.csv`；详细步骤见 `revit_handoff/revit_glodon_import_guide.md`
 - 类型名命名检查：通过 480 / 待人工映射 0
 
-## 六、广联达 GTJ / GQI 识别前格式自检
+## 十二、广联达 GTJ / GQI 识别前格式自检
 
 - 结果：**通过**（静态格式自检，不代表 Windows 客户端实测）。
 - 逐层 GTJ 文件 6 个；逐层逐专业 GQI 文件 20 个；GQI 标签核对 119 个、缺失 0 个。

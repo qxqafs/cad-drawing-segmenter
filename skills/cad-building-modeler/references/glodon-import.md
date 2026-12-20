@@ -1,4 +1,4 @@
-# 广联达 GTJ / GQI 导入事实与操作（v2.2.0）
+# 广联达 GTJ / GQI 导入事实与操作（v2.3.0）
 
 ## 1. 公开资料结论（截至 2026-12）
 
@@ -20,11 +20,11 @@
 | `glodon_workbook.xlsx` | 上述 4 张表的 Excel 版本（带表头样式、冻结首行、筛选） |
 | `glodon_bridge.json` | 计数、文件清单、导入路径、`native_binary_written: false`、验证状态 |
 | `glodon_import_guide.md` | 按广联达菜单逐步导入 + 楼层表 + 核对清单 + 边界 |
-| `glodon_recognition_check.md` / `.json` | 识别前静态格式自检（v2.2）：逐 DXF audit、图层、梁集中标注、GQI 标签对齐；不是客户端实测 |
+| `glodon_recognition_check.md` / `.json` | 识别前静态格式自检（v2.2 起）：逐 DXF audit、图层、梁集中标注、GQI 标签对齐；不是客户端实测 |
 
-上级目录同时有：`glodon_cad/`（**v2.2 推荐**：逐层 GTJ + 逐层逐专业 GQI，见下）、`glodon_cad_import.dxf`（全楼层汇总兼容图，单位 mm，1m=1000；1:100）与 `building_model.ifc`。
+上级目录同时有：`glodon_cad/`（**v2.3 推荐**：逐层 GTJ + 逐层逐专业 GQI，见下）、`glodon_cad_import.dxf`（全楼层汇总兼容图，单位 mm，1m=1000；1:100）与 `building_model.ifc`。
 
-### 2.1 `glodon_cad/` 逐层逐专业文件包（v2.2.0）
+### 2.1 `glodon_cad/` 逐层逐专业文件包（v2.3.0）
 
 | 文件 | 内容 |
 |---|---|
@@ -34,7 +34,7 @@
 
 > 为什么拆：GTJ 按楼层识别构件，全楼层叠在一张 DXF 容易串层/遮挡；GQI 按专业识别，给排水/电气/消防/消防电混在一张图会增加选层与系统归属错误。逐层逐专业文件让每次“添加图纸→提取”→ 只面对一个楼层、一个专业。
 
-## 3. 图层与标注约定（v2.2.0）
+## 3. 图层与标注约定（v2.3.0）
 
 ### GTJ 图层
 
@@ -105,12 +105,14 @@
 
 | 项 | 状态 |
 |---|---|
-| `building_model.ifc` 文本结构 | `ifcopenshell.open` 成功；`validate(..., express_rules=True)` 0 条记录（v2.2.0） |
+| `building_model.ifc` 文本结构 | `ifcopenshell.open` 成功；示例已用 `--strict-ifc` 运行 `validate(..., express_rules=True)` 0 条记录；默认快速模式仅 schema/基础规则，报告标注 `validation_mode=basic`；结果按 IFC SHA-256 缓存（v2.3.0） |
 | IFC 构件/属性/工程量（演示） | 3 层（BASE/F1/F2）：24 柱、39 梁、12 板、10 墙、12 基础、2 楼梯、4 门、6 窗、458 钢筋实体；`NetVolume` 合计 = 混凝土 + 砌体 = 170.142 m³ |
 | v2.1 Revit 增强 | 中文 `\X2\` 转义；10 个 `IfcOpeningElement`+`IfcRelVoidsElement`；9 个 `IfcDistributionSystem`；5 种 `IfcMaterial`；各构件 `IfcXxxType`（如 `框架柱 KZ1`）；MEP：23 `IfcPipeSegment`、4 `IfcDuctSegment`、8 `IfcCableCarrierSegment`、1 `IfcValve`、2 `IfcElectricDistributionBoard`、1 `IfcFan`、2 代理设备；`ifcopenshell.geom` 抽检无异常 |
 | `revit_handoff/` | 6 个文件齐全：`revit_import.ifc`、`revit_type_mapping.csv`（150 行）、`revit_ifc_class_map.csv`、`revit_glodon_import_guide.md`、`revit_handoff.json`（`ready_for_revit: true`，命名检查 150/150 通过）、`revit_ifc_check.md` |
 | `glodon_cad/`（演示） | 3 个单层 GTJ（BASE/F1/F2）+ 8 个单层单专业 GQI；`glodon_recognition_check`：audit 0 错误、39 根梁集中标注全覆盖、41 个 GQI 标签 0 缺失 |
-| 复杂验证（63 张） | 480 构件、39 类、6 层；`glodon_cad/` 6 个 GTJ + 20 个 GQI；134 根梁集中标注全覆盖、119 个 GQI 标签 0 缺失、audit 0 错误；IFC 34,650 实体、EXPRESS 0 错误 |
+| 复杂验证（63 张） | 480 构件、38 类、6 层；`glodon_cad/` 6 个 GTJ + 20 个 GQI；134 根梁集中标注全覆盖、119 个 GQI 标签 0 缺失、audit 0 错误；IFC 34,650 实体、EXPRESS 0 错误 |
+| 真实施工图风格/脏数据（11 张） | 26 构件、未匹配 0、19 类；多行梁集中标注 2 组、原位标注 2 条、楼层表 4 行；`glodon_audit` 通过；快速 IFC 校验 0 错误（v2.3.0） |
+| v2.3 性能基准（同机 63 张） | `model_builder` 11.68 s → 5.87 s（约 −50%）；生成→分割→提取→建模整流程 16.49 s → 11.57 s（约 −30%）；原因：默认 `express_rules=False` + IFC 哈希缓存 |
 | Windows Revit 实测 | **未做**（当前 Linux 云主机无 Revit/Windows）；IFC 通过 schema/EXPRESS/几何抽检，不替代客户端打开实测 |
 | `glodon_cad_import.dxf` | `ezdxf.audit()` 0 errors / 0 fixes；图层齐全（GTJ-*/GQI-*） |
 | `model_3d.dxf` | `ezdxf.audit()` 0 errors / 0 fixes |
@@ -126,6 +128,8 @@
 - GQI 识别功能索引：`https://aecos.glodon.com/ext-product/help/tn8x76ct/zomfejw4/v1/w52nh67m`
 - GQI2021 消防专项：`https://aecore.glodon.com/doc/GQI2021/44ee55894e1f4320b521e6e2006777ee`
 - B 站视频：`https://www.bilibili.com/video/BV1FJs46rEHd/`（同账号：`BV1wdkSzTEJK`、`BV1s4mfz1Ek5`）
+- B 站 CAD 识别/建模优化参考：BIMMAKE CAD 识别 `https://www.bilibili.com/video/av523708486/`；柱大样 `https://www.bilibili.com/video/BV1se411d7CP/`；建模顺序 `https://www.bilibili.com/video/BV1fy4y1d7nh/`；梁标注提取 `https://m.bilibili.com/video/av50040414.html`；同名梁/跨号 `https://www.bilibili.com/video/BV15N411T7Qq/`；ArchFlow `https://www.bilibili.com/video/BV1RDNV6VEyG/`；图框分割 `https://www.bilibili.com/video/BV1ue4BeEEnm/`、`https://www.bilibili.com/opus/999145015254974496`；暗柱/端柱 `https://m.bilibili.com/opus/936004726788456483`；平法悬挑跨号 `https://m.bilibili.com/opus/641494146449670200`
+- 广联达 GTJ2025 板识别帮助：`https://aecore.glodon.com/doc/GTJ2025/0950b3c00572441f901995db0588e5dc`；CAD 翻模顺序：`https://m.fwxgx.com/articles/5501`
 - 广联达 GFC 标准公开页：`https://gfc.glodon.com/GFC2/`
 - 广联达官方帮助/服务新干线关于 GTJ 导入 GFC、GQI 导入 GTJ gshmd 与 Revit 插件的公开问答（具体菜单名以所用 2021/2025/2026 版本为准，版本间入口可能略有差异）：
   - Autodesk：在 Revit 中使用 IFC 文件（文件→打开→IFC vs 插入→链接 IFC）：`https://www.autodesk.com.cn/support/technical/article/caas/tsarticles/tsarticles/CHS/ts/15wosBcKG2bZBu4NU5VcIT.html`

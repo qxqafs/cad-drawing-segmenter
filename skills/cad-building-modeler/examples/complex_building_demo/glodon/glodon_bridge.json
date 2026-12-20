@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/glodon-bridge",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
   "storeys": [
     {
@@ -582,12 +582,12 @@
     }
   },
   "files": {
-    "cad_drawing_for_glodon": "/tmp/complex_out_v22/glodon_cad_import.dxf",
-    "gtj_components_csv": "/tmp/complex_out_v22/glodon/gtj_components.csv",
-    "gqi_components_csv": "/tmp/complex_out_v22/glodon/gqi_components.csv",
-    "rebar_schedule_csv": "/tmp/complex_out_v22/glodon/rebar_schedule.csv",
-    "model_elements_csv": "/tmp/complex_out_v22/glodon/model_elements.csv",
-    "excel_workbook": "/tmp/complex_out_v22/glodon/glodon_workbook.xlsx",
+    "cad_drawing_for_glodon": "/tmp/regen_ex/complex_out/glodon_cad_import.dxf",
+    "gtj_components_csv": "/tmp/regen_ex/complex_out/glodon/gtj_components.csv",
+    "gqi_components_csv": "/tmp/regen_ex/complex_out/glodon/gqi_components.csv",
+    "rebar_schedule_csv": "/tmp/regen_ex/complex_out/glodon/rebar_schedule.csv",
+    "model_elements_csv": "/tmp/regen_ex/complex_out/glodon/model_elements.csv",
+    "excel_workbook": "/tmp/regen_ex/complex_out/glodon/glodon_workbook.xlsx",
     "revit_ifc": "revit_handoff/revit_import.ifc",
     "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
     "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
@@ -646,7 +646,7 @@
   },
   "revit_handoff": {
     "tool": "cad-building-modeler/revit-bridge",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
     "files": {
       "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -697,7 +697,13 @@
       },
       "required_ok": true,
       "chinese_escaped": true,
-      "warnings": []
+      "warnings": [],
+      "express_rules_checked": true,
+      "validation_mode": "express+basic",
+      "cache_hit": null,
+      "ifc_sha256": "e9aee4584939a8d30eca12c3f9fe47c5a93cd0e43d235c26340e6c2d84ea7a13",
+      "basic_errors": [],
+      "express_errors": []
     },
     "ifc_class_counts": {
       "IfcWall": 35,
@@ -724,6 +730,8 @@
       "failed_ids": []
     },
     "ready_for_revit": true,
+    "ifc_validation_mode": "express+basic",
+    "express_rules_checked": true,
     "native_glodon_test": false,
     "native_glodon_note": "本机（Linux 云主机）无 Windows Revit/GTJ/GQI，未在客户端实测；导入步骤见 revit_glodon_import_guide.md。",
     "workflow": [

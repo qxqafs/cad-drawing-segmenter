@@ -1,6 +1,6 @@
 # 建筑算量模型报告 — 两层框架建筑（CAD 自动提取）
 
-> 工具：cad-building-modeler v2.2.0｜生成时间：2026-12-21｜算量口径：江西省2024清单计价规范、江西省2017定额
+> 工具：cad-building-modeler v2.3.0｜生成时间：2026-12-21｜算量口径：江西省2024清单计价规范、江西省2017定额
 
 ## 一、模型概览
 
@@ -321,7 +321,7 @@
 
 ## 十一、Revit → 广联达 GTJ / GQI 桥接
 
-- 打开用 IFC：`revit_handoff/revit_import.ifc`（IFC4；schema/EXPRESS 预检 通过）
+- 打开用 IFC：`revit_handoff/revit_import.ifc`（IFC4；EXPRESS 规则预检：通过）
 - Revit 操作：`文件 → 打开 → IFC → revit_import.ifc` → 另存为 `.rvt`（不要用「链接 IFC」）
 - GTJ：Revit `广联达BIM算量` 选项卡 → 工程设置 → 构件转化 → 导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC
 - GQI：Revit `Revit to GFC for GQI` → 导出安装计量文件(.gfc) → GQI `导入Revit三维实体` / `导入GFC`

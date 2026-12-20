@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_schema.py — 建筑算量模型的数据结构、构件分类与广联达映射（v2.2.0）
+model_schema.py — 建筑算量模型的数据结构、构件分类与广联达映射（v2.3.0）
 
 模型中间文件 model.json 是 CAD 识别与三维导出/算量之间的唯一真值：
   meta / settings / storeys / grids / elements
@@ -20,7 +20,7 @@ import math
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 
 # 构件大类（kind）→ 中文名
 KIND_CN: Dict[str, str] = {
@@ -54,6 +54,7 @@ CATEGORY_MAP: Dict[str, Dict[str, Any]] = {
     "框架柱": {"kind": "column", "discipline": "structure", "gtj": "框架柱"},
     "构造柱": {"kind": "column", "discipline": "structure", "gtj": "构造柱"},
     "暗柱": {"kind": "column", "discipline": "structure", "gtj": "暗柱"},
+    "端柱": {"kind": "column", "discipline": "structure", "gtj": "端柱"},
     "框架梁": {"kind": "beam", "discipline": "structure", "gtj": "框架梁"},
     "屋面框架梁": {"kind": "beam", "discipline": "structure", "gtj": "屋面框架梁"},
     "非框架梁": {"kind": "beam", "discipline": "structure", "gtj": "非框架梁"},

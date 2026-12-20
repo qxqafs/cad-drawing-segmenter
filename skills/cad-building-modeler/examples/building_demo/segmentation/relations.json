@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "tool": "cad-drawing-segmenter/relations",
+    "version": "1.3.0",
+    "generated_at": "2026-12-21 03:59:07",
+    "sheet_count": 23
+  },
+  "links": [
+    {
+      "link_id": "L01",
+      "type": "system_plan",
+      "from_sheet": 14,
+      "to_sheet": 15,
+      "from_title": "强电配电系统图",
+      "to_title": "一层照明平面图",
+      "status": "linked",
+      "confidence": 0.85,
+      "keys": [
+        "AL1"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：AL1",
+        "所属子系统：强电",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L02",
+      "type": "system_plan",
+      "from_sheet": 14,
+      "to_sheet": 16,
+      "from_title": "强电配电系统图",
+      "to_title": "二层照明平面图",
+      "status": "linked",
+      "confidence": 0.85,
+      "keys": [
+        "AL1"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：AL1",
+        "所属子系统：强电",
+        "系统图楼层=通用（不区分楼层），平面图楼层=2层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L03",
+      "type": "system_plan",
+      "from_sheet": 18,
+      "to_sheet": 21,
+      "from_title": "空调水系统图",
+      "to_title": "一层空调风管平面图",
+      "status": "linked",
+      "confidence": 0.85,
+      "keys": [
+        "KT1"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：KT1",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L04",
+      "type": "system_plan",
+      "from_sheet": 18,
+      "to_sheet": 22,
+      "from_title": "空调水系统图",
+      "to_title": "二层空调风管平面图",
+      "status": "linked",
+      "confidence": 0.85,
+      "keys": [
+        "KT2"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：KT2",
+        "系统图楼层=通用（不区分楼层），平面图楼层=2层（系统图跨层，兼容）"
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "type": "system_plan_missing",
+      "severity": "warn",
+      "sheet_id": 10,
+      "expected": "给排水平面图",
+      "evidence": "“#10 给水系统图”是给排水系统图，但整套图纸中未找到同专业平面图"
+    }
+  ],
+  "consistency": [],
+  "install": {
+    "summary": {
+      "system_sheets": 3,
+      "detail_sheets": 0,
+      "plan_sheets": 11,
+      "links": {
+        "system_plan": 4,
+        "install_detail_plan": 0,
+        "system_detail": 0
+      },
+      "chains": 0,
+      "complete": 0,
+      "partial": 0
+    },
+    "chains": []
+  },
+  "summary": {
+    "links": {
+      "system_plan": 4
+    },
+    "link_total": 4,
+    "weak_links": 0,
+    "missing": 1,
+    "missing_warn": 1,
+    "consistency": {
+      "pass": 0,
+      "mismatch": 0,
+      "unverified": 0,
+      "total": 0
+    },
+    "install": {
+      "system_sheets": 3,
+      "detail_sheets": 0,
+      "plan_sheets": 11,
+      "links": {
+        "system_plan": 4,
+        "install_detail_plan": 0,
+        "system_detail": 0
+      },
+      "chains": 0,
+      "complete": 0,
+      "partial": 0
+    }
+  }
+}

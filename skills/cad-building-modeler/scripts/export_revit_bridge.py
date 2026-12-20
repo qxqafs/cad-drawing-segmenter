@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.2.0）
+export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.3.0）
 
 产物（写入 <out>/revit_handoff/）：
   revit_import.ifc               供 Revit「文件 → 打开 → IFC」打开的 IFC4 模型
@@ -16,6 +16,7 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import os
 import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -44,7 +45,7 @@ IFC_CLASS_MAP: Dict[str, Tuple[str, str, str]] = {
 }
 
 GLODON_KEYWORDS: Dict[str, List[str]] = {
-    "框架柱": ["框架柱", "KZ"], "构造柱": ["构造柱", "GZ"], "暗柱": ["暗柱", "AZ"],
+    "框架柱": ["框架柱", "KZ"], "构造柱": ["构造柱", "GZ"], "暗柱": ["暗柱", "AZ", "GHJ", "YBZ", "GBZ"], "端柱": ["端柱", "DZ"],
     "框架梁": ["框架梁", "KL", "XL"], "屋面框架梁": ["屋面框架梁", "WKL"],
     "基础梁": ["基础梁", "JCL", "DL"], "非框架梁": ["非框架梁", "L"],
     "连梁": ["连梁", "LL"], "圈梁": ["圈梁", "QL"], "过梁": ["过梁", "GL"],
@@ -91,16 +92,36 @@ def _naming_check(e: Dict[str, Any]) -> Tuple[bool, str]:
     return (bool(hit), "命中：" + "、".join(hit[:3]) if hit else "类型名未含关键词，请在广联达『构件转化』手动指定")
 
 
-def _ifc_checks(ifc_path: Path) -> Dict[str, Any]:
-    """用 ifcopenshell 做 schema + EXPRESS 规则校验；未安装时退化为正则统计。"""
+def _ifc_cache_dir() -> Path:
+    """IFC 校验缓存目录（按 IFC 内容 SHA-256 命中；可用环境变量覆盖）。"""
+    base = os.environ.get("CAD_MODELER_IFC_CACHE_DIR")
+    d = Path(base) if base else (Path.home() / ".cache" / "cad-building-modeler" / "ifc_checks")
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _ifc_checks(ifc_path: Path, strict: bool = False) -> Dict[str, Any]:
+    """用 ifcopenshell 做 schema/规则校验；未安装时退化为正则统计。
+
+    v2.3.0 性能优化：
+      - 默认快速模式：只运行 `express_rules=False`（schema + 基础规则），比 EXPRESS 规则快约 4~6 秒；
+      - `strict=True`（CLI `--strict-ifc`）：运行 `express_rules=True` 完整 EXPRESS 校验；
+      - 结果按 IFC 内容 SHA-256 缓存，重复建模/回归测试直接复用；报告会明确标注是否已跑 EXPRESS。
+    """
+    import hashlib
     out: Dict[str, Any] = {"ifcopenshell": False, "schema": None, "entity_count": 0,
                            "validation_errors": [], "counts": {}, "required_ok": False,
-                           "chinese_escaped": False, "warnings": []}
+                           "chinese_escaped": False, "warnings": [],
+                           "express_rules_checked": False, "validation_mode": "regex",
+                           "cache_hit": None, "ifc_sha256": None,
+                           "basic_errors": [], "express_errors": []}
     if not ifc_path.exists():
         out["warnings"].append("IFC 文件不存在")
         return out
-    text = ifc_path.read_text(encoding="utf-8", errors="replace")
+    raw = ifc_path.read_bytes()
+    text = raw.decode("utf-8", errors="replace")
     out["chinese_escaped"] = "\\X2\\" in text
+    out["ifc_sha256"] = hashlib.sha256(raw).hexdigest()
     try:
         import ifcopenshell
         import ifcopenshell.validate
@@ -115,6 +136,22 @@ def _ifc_checks(ifc_path: Path) -> Dict[str, Any]:
         out["required_ok"] = all(out["counts"].get(k, 0) > 0 for k in ("IFCPROJECT", "IFCSITE", "IFCBUILDING", "IFCBUILDINGSTOREY"))
         return out
     out["ifcopenshell"] = True
+
+    # 命中缓存：strict 请求可复用 strict；basic 请求优先 strict（信息更完整）
+    cache_dir = _ifc_cache_dir()
+    cache_strict = cache_dir / f"{out['ifc_sha256']}.strict.json"
+    cache_basic = cache_dir / f"{out['ifc_sha256']}.basic.json"
+    for path, mode in ([(cache_strict, "strict")] +
+                       ([(cache_basic, "basic")] if not strict else [])):
+        if path.exists():
+            try:
+                cached = json.loads(path.read_text(encoding="utf-8"))
+                if cached.get("ifc_sha256") == out["ifc_sha256"]:
+                    cached["cache_hit"] = mode
+                    return cached
+            except Exception:
+                pass
+
     f = ifcopenshell.open(str(ifc_path))
     out["schema"] = f.schema
     out["entity_count"] = len(list(f))
@@ -126,27 +163,54 @@ def _ifc_checks(ifc_path: Path) -> Dict[str, Any]:
         out["counts"][t] = len(f.by_type(t))
     out["required_ok"] = all(out["counts"].get(k, 0) > 0 for k in
                              ("IfcProject", "IfcSite", "IfcBuilding", "IfcBuildingStorey"))
-    log = logging.getLogger("revit_ifc_check")
-    log.setLevel(logging.CRITICAL)
-    recs: List[str] = []
 
-    class _H(logging.Handler):
-        def emit(self, record):  # noqa: D401
-            recs.append(record.getMessage())
+    def _run(express: bool) -> List[str]:
+        log = logging.getLogger("revit_ifc_check")
+        log.setLevel(logging.CRITICAL)
+        log.propagate = False
+        recs: List[str] = []
 
-    h = _H()
-    log.addHandler(h)
-    try:
-        ifcopenshell.validate.validate(f, log, express_rules=True)
-    finally:
-        log.removeHandler(h)
-    out["validation_errors"] = recs[:20]
-    if recs:
-        out["warnings"].append(f"IFC EXPRESS 校验存在 {len(recs)} 条错误")
+        class _H(logging.Handler):
+            def emit(self, record):  # noqa: D401
+                recs.append(record.getMessage())
+
+        h = _H()
+        log.addHandler(h)
+        try:
+            ifcopenshell.validate.validate(f, log, express_rules=express)
+        finally:
+            log.removeHandler(h)
+        return recs
+
+    if strict:
+        recs = _run(True)
+        out["express_rules_checked"] = True
+        out["validation_mode"] = "express+basic"
+        out["express_errors"] = recs[:20]
+        out["validation_errors"] = recs[:20]
+        if recs:
+            out["warnings"].append(f"IFC EXPRESS 校验存在 {len(recs)} 条错误")
+        cache_path = cache_strict
+    else:
+        recs = _run(False)
+        out["express_rules_checked"] = False
+        out["validation_mode"] = "basic"
+        out["basic_errors"] = recs[:20]
+        out["validation_errors"] = recs[:20]
+        if recs:
+            out["warnings"].append(f"IFC 基础/schema 校验存在 {len(recs)} 条错误")
+        out["warnings"].append("默认快速模式未运行 EXPRESS 规则校验；需要完整校验请加 --strict-ifc（结果按 IFC 哈希缓存）")
+        cache_path = cache_basic
+
     if not out["chinese_escaped"]:
         out["warnings"].append("IFC 中未检测到 \\X2\\ 中文转义")
+    try:
+        tmp = cache_path.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(cache_path)
+    except Exception:
+        pass
     return out
-
 
 def _build_rows(model: Dict[str, Any], qall: Dict[str, Any]) -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
@@ -203,6 +267,8 @@ def _guide_text(model: Dict[str, Any], qall: Dict[str, Any], checks: Dict[str, A
                 class_counts: List[Tuple[str, int]], out_dir: Path) -> str:
     t = qall["summary"]["totals"]
     storeys = "、".join(f"{s['name']}({s.get('elevation', 0):.3f}m)" for s in model["storeys"])
+    storeys_short = "、".join(f"`{s['name']}`" for s in model["storeys"])
+    storeys_elev = "、".join(f"{s['name']} {s.get('elevation', 0):.3f}m / 层高 {s.get('height', 0):.3f}m" for s in model["storeys"])
     lines: List[str] = []
     lines += [
         f"# Revit → 广联达 GTJ / GQI 逐步导入指南（v{EXPORT_VERSION}）",
@@ -216,7 +282,7 @@ def _guide_text(model: Dict[str, Any], qall: Dict[str, Any], checks: Dict[str, A
         f"- 模型：`{model.get('meta', {}).get('project', '未命名')}`；楼层：{storeys}",
         f"- 构件：{len(model['elements'])} 个（土建/建筑 {sum(1 for e in model['elements'] if e['discipline'] in {'structure', 'architecture'})}，安装 {sum(1 for e in model['elements'] if e['discipline'] == 'mep')}）",
         f"- 算量口径：混凝土 {t['concrete_m3']:.2f} m³；砌体 {t['masonry_m3']:.2f} m³；模板 {t['formwork_m2']:.2f} m²；钢筋 {t['rebar_kg']:.1f} kg；安装长度 {t['length_m']:.2f} m",
-        f"- 预检：IFC schema=`{checks.get('schema')}`；EXPRESS 校验错误 {len(checks.get('validation_errors', []))} 条；空间层级 {'完整' if checks.get('required_ok') else '不完整'}",
+        f"- 预检：IFC schema=`{checks.get('schema')}`；校验模式 `{checks.get('validation_mode')}`；EXPRESS 规则校验 {'已运行，错误 ' + str(len(checks.get('validation_errors', []))) + ' 条' if checks.get('express_rules_checked') else '未运行（默认快速模式，可用 --strict-ifc 启用）'}；空间层级 {'完整' if checks.get('required_ok') else '不完整'}",
         f"- 本目录：`revit_import.ifc`（Revit 打开用）、`revit_type_mapping.csv`（逐构件对照）、`revit_ifc_class_map.csv`（类别汇总）、`revit_handoff.json`（预检机器可读）",
         "",
         "## 1. 安装两个广联达 Revit 插件（只装一次）",
@@ -263,9 +329,9 @@ def _guide_text(model: Dict[str, Any], qall: Dict[str, Any], checks: Dict[str, A
         "",
         "1. 回到 Revit 左上角 **`文件`** → **`打开`** → **`IFC`**（注意：不是 `插入 → 链接 IFC`；链接是只读参照，不能作为可编辑原生模型导出 GFC）。",
         "2. 选择本目录下 **`revit_import.ifc`** → 点击 `打开`。",
-        "3. 等待导入完成（文件内含 150 个构件、约 458 个钢筋实体；如提示缺少族/模板，选择允许/确定）。",
-        "4. 在左侧 **项目浏览器 → 楼层平面** 中应看到 `一层`、`二层`；打开 `一层` 和 `{3D}` 检查：",
-        "   - 柱/梁/板/墙/基础/门窗是否在正确标高（一层 0.000m，二层 3.600m）；",
+        f"3. 等待导入完成（文件内含 {len(model['elements'])} 个构件、{checks.get('counts', {}).get('IfcReinforcingBar', 0)} 个钢筋实体；如提示缺少族/模板，选择允许/确定）。",
+        f"4. 在左侧 **项目浏览器 → 楼层平面** 中应看到 {storeys_short}；打开首层和 `{{3D}}` 检查：",
+        f"   - 柱/梁/板/墙/基础/门窗是否在正确标高（{storeys_elev}）；",
         "   - 墙体上的门/窗位置是否出现洞口（本 IFC 已用 `IfcOpeningElement + IfcRelVoidsElement` 开洞）；",
         "   - 在 `属性` 里查看类型名是否为 `框架柱 KZ1`、`框架梁 KL1`、`屋面框架梁 WKL1`、`基础梁 JCL1`、`现浇板 LB1`、`剪力墙 Q1`、`砌体墙 MQ1`、`给水管道 JL-1` 等中文类别名。",
         "5. 左上角 **`文件`** → **`另存为`** → **`项目`** → 保存为 `revit_import.rvt`（建议放在本目录同一文件夹）。",
@@ -280,7 +346,7 @@ def _guide_text(model: Dict[str, Any], qall: Dict[str, Any], checks: Dict[str, A
         "2. 点击 **`登录`** → 输入广联云账号密码（或创建账户）→ 登录。",
         "3. 点击 **`工程设置`**（在工程设置完成前，后续按钮通常为灰色）：",
         "   - **`工程概况`**：填写工程名称（如“二层框架教学楼”）、结构类型（框架结构）、设防烈度、檐高、抗震等级、室外地坪标高（本示例 0.000）；右侧“链接模型导出范围”若使用本模型（非链接）可跳过；点击 **`下一步`**。",
-        "   - **`楼层转化`**：左栏勾选 `一层`、`二层`，右栏核对标高（0.000 / 3.600）与层高（3.600/3.600）；在楼层表中将 **`首层`** 设为 `一层`；选中楼层可改混凝土标号（本模型默认 C30）；点击 **`下一步`**。",
+        f"   - **`楼层转化`**：左栏勾选 {storeys_short}，右栏核对标高与层高（{storeys_elev}）；在楼层表中将 **`首层`** 设为第一条楼层；选中楼层可改混凝土标号（本模型默认 C30）；点击 **`下一步`**。",
         "   - **`构件转化`**：逐行核对，重点看以下类型（其余见 `revit_type_mapping.csv`）：",
         "",
         "| Revit 中的类型名（应显示） | 算量类型/类别（GTJ） | 说明 |",
@@ -330,7 +396,7 @@ def _guide_text(model: Dict[str, Any], qall: Dict[str, Any], checks: Dict[str, A
         "",
         "## 5. 导入前后核对清单",
         "",
-        f"- [ ] IFC 预检：schema=`{checks.get('schema')}`，EXPRESS 错误 {len(checks.get('validation_errors', []))} 条",
+        f"- [ ] IFC 预检：schema=`{checks.get('schema')}`，模式=`{checks.get('validation_mode')}`，错误 {len(checks.get('validation_errors', []))} 条" + ("（已完成 EXPRESS 规则校验）" if checks.get("express_rules_checked") else "（默认快速模式未跑 EXPRESS，可用 `--strict-ifc`）"),
         f"- [ ] 构件数量：Revit 中可见构件约 {len(model['elements'])} 个（土建/建筑 {sum(1 for e in model['elements'] if e['discipline'] in {'structure', 'architecture'})}，安装 {sum(1 for e in model['elements'] if e['discipline'] == 'mep')}）",
         "- [ ] 楼层：一层 0.000 / 二层 3.600；柱、梁、板、墙的竖向位置正确",
         "- [ ] 类型名：`框架柱 KZ1`、`框架梁 KL1`、`屋面框架梁 WKL1`、`基础梁 JCL1`、`现浇板 LB1`、`剪力墙 Q1`、`砌体墙 MQ1`、`门 M1021`、`窗 …`、`楼梯 LT1` 等",
@@ -362,7 +428,7 @@ def _guide_text(model: Dict[str, Any], qall: Dict[str, Any], checks: Dict[str, A
 
 
 def build_revit_handoff(model: Dict[str, Any], qall: Dict[str, Any], out_dir: str,
-                        ifc_path: Optional[str] = None) -> Dict[str, Any]:
+                        ifc_path: Optional[str] = None, strict_ifc: bool = False) -> Dict[str, Any]:
     """生成 revit_handoff/ 目录，返回清单 dict。"""
     out = Path(out_dir) / "revit_handoff"
     out.mkdir(parents=True, exist_ok=True)
@@ -377,7 +443,7 @@ def build_revit_handoff(model: Dict[str, Any], qall: Dict[str, Any], out_dir: st
         if alt.exists():
             shutil.copyfile(alt, dst_ifc)
 
-    checks = _ifc_checks(dst_ifc)
+    checks = _ifc_checks(dst_ifc, strict=strict_ifc)
     rows = _build_rows(model, qall)
     # 汇总 IFC 类
     class_counts: Dict[str, int] = {}
@@ -434,6 +500,8 @@ def build_revit_handoff(model: Dict[str, Any], qall: Dict[str, Any], out_dir: st
             "failed_ids": [r["构件ID"] for r in naming_fail[:30]],
         },
         "ready_for_revit": bool(dst_ifc.exists() and checks.get("required_ok") and not checks.get("validation_errors")),
+        "ifc_validation_mode": checks.get("validation_mode"),
+        "express_rules_checked": bool(checks.get("express_rules_checked")),
         "native_glodon_test": False,
         "native_glodon_note": "本机（Linux 云主机）无 Windows Revit/GTJ/GQI，未在客户端实测；导入步骤见 revit_glodon_import_guide.md。",
         "workflow": [
@@ -453,7 +521,8 @@ def build_revit_handoff(model: Dict[str, Any], qall: Dict[str, Any], out_dir: st
         f"- 项目：{manifest['project']}",
         f"- IFC 文件：`revit_import.ifc`（{dst_ifc.stat().st_size if dst_ifc.exists() else 0} 字节）",
         f"- schema：`{checks.get('schema')}`；实体总数：{checks.get('entity_count')}",
-        f"- EXPRESS 校验错误：**{len(checks.get('validation_errors', []))}** 条",
+        f"- 校验模式：`{checks.get('validation_mode')}`（`express_rules_checked={checks.get('express_rules_checked')}`，缓存命中 `{checks.get('cache_hit')}`）",
+        f"- 校验错误：**{len(checks.get('validation_errors', []))}** 条" + ("（EXPRESS 规则）" if checks.get("express_rules_checked") else "（仅 schema/基础规则；未跑 EXPRESS，用 `--strict-ifc` 可启用）"),
         f"- 空间层级（Project/Site/Building/Storey）：{'完整' if checks.get('required_ok') else '不完整'}",
         f"- 中文 STEP 转义：{cn_note}",
         f"- 构件：{len(model['elements'])} 个；类型名命名检查：通过 {manifest['naming']['passed']} / 待人工 {manifest['naming']['failed']}",
@@ -485,13 +554,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--model", required=True, help="model.json 路径")
     ap.add_argument("--ifc", help="IFC 路径（默认 <model同目录>/building_model.ifc）")
     ap.add_argument("--out", required=True, help="模型输出目录（会写入 revit_handoff/）")
+    ap.add_argument("--strict-ifc", action="store_true", help="运行完整 IFC EXPRESS 规则校验（较慢，结果按 IFC 哈希缓存）")
     args = ap.parse_args(argv)
     model = json.loads(Path(args.model).read_text(encoding="utf-8"))
     qall = compute_quantities(model)
     ifc = args.ifc or str(Path(args.model).resolve().parent / "building_model.ifc")
-    manifest = build_revit_handoff(model, qall, args.out, ifc)
+    manifest = build_revit_handoff(model, qall, args.out, ifc, strict_ifc=args.strict_ifc)
     print(json.dumps({"ready_for_revit": manifest["ready_for_revit"], "naming": manifest["naming"],
-                      "ifc_check": {k: manifest["ifc_check"].get(k) for k in ("schema", "entity_count", "required_ok")},
+                      "ifc_check": {k: manifest["ifc_check"].get(k) for k in ("schema", "entity_count", "required_ok", "validation_mode", "express_rules_checked", "cache_hit")},
                       "guide": manifest["files"]["guide"]}, ensure_ascii=False, indent=2))
     return 0
 

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 export_dxf.py — 导出广联达 GTJ/GQI 友好的分层二维 DXF（glodon_cad_import.dxf）
-                 与三维线框/实体示意 DXF（model_3d.dxf），v2.2.0
+                 与三维线框/实体示意 DXF（model_3d.dxf），v2.3.0
 
 广联达导入定位：
   - glodon_cad_import.dxf 是给 GTJ/GQI “添加图纸 / 导入图纸”的二维 CAD：
@@ -300,7 +300,7 @@ def export_glodon_package(model: Dict[str, Any], out_dir: str) -> List[Dict[str,
                          "professional": grp, "elements": len(els),
                          "layers": sorted({e.dxf.layer for e in doc.modelspace() if e.dxf.layer != "GTJ-轴网" and e.dxf.layer != "0"})})
     pkg = {
-        "version": "2.2.0",
+        "version": "2.3.0",
         "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。",
         "files": info,
         "gtj_file_count": sum(1 for i in info if i["software"] == "GTJ"),

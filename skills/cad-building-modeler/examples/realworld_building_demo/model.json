@@ -1,0 +1,1147 @@
+{
+  "meta": {
+    "tool": "cad-building-modeler/extract",
+    "version": "2.3.0",
+    "project": "2层建筑（含屋面层）（CAD 自动提取）",
+    "generated_at": "2026-12-21",
+    "source_segment_dir": "/tmp/regen_ex/realworld_seg",
+    "extraction": {
+      "sheets": 11,
+      "elements": 26,
+      "parsed_labels": 26,
+      "unmatched_count": 0,
+      "unmatched": [],
+      "recognition": {
+        "normalized_texts": 53,
+        "layer_roles": {
+          "beam": 8,
+          "beam_original": 2,
+          "column": 7,
+          "footing": 3,
+          "foundation_beam": 3,
+          "grid": 66,
+          "mep": 2,
+          "opening": 2,
+          "slab": 3,
+          "wall": 3
+        },
+        "methods": {
+          "inferred_span": 7,
+          "inferred_wall": 2,
+          "inferred_grid_point": 10,
+          "multiline_concentrated": 2,
+          "anchor": 2,
+          "beam_original": 2,
+          "inferred_bay": 3
+        },
+        "confidence_buckets": {
+          "high>=0.9": 4,
+          "medium0.8-0.9": 18,
+          "low<0.8": 4
+        },
+        "multiline_clusters": 2,
+        "inferred_positions": 24,
+        "original_annotations": 2,
+        "floor_table_rows": 4,
+        "low_confidence_count": 22,
+        "low_confidence_sample": [
+          {
+            "id": "F1-PIPE-01",
+            "category": "给水管道",
+            "storey": "F1",
+            "name": "JL-1",
+            "confidence": 0.76,
+            "method": "inferred_span",
+            "sheet": "水施-01"
+          },
+          {
+            "id": "F1-PIPE-02",
+            "category": "排水管道",
+            "storey": "F1",
+            "name": "WL-1",
+            "confidence": 0.76,
+            "method": "inferred_span",
+            "sheet": "水施-01"
+          },
+          {
+            "id": "F1-DOOR-01",
+            "category": "门",
+            "storey": "F1",
+            "name": "M1021",
+            "confidence": 0.78,
+            "method": "inferred_wall",
+            "sheet": "建施-01"
+          },
+          {
+            "id": "F1-WIN-01",
+            "category": "窗",
+            "storey": "F1",
+            "name": "C1518",
+            "confidence": 0.78,
+            "method": "inferred_wall",
+            "sheet": "建施-01"
+          },
+          {
+            "id": "F1-WALL-01",
+            "category": "砌体墙",
+            "storey": "F1",
+            "name": "MQ1",
+            "confidence": 0.8,
+            "method": "inferred_span",
+            "sheet": "建施-01"
+          },
+          {
+            "id": "F1-WALL-02",
+            "category": "砌体墙",
+            "storey": "F1",
+            "name": "MQ2",
+            "confidence": 0.8,
+            "method": "inferred_span",
+            "sheet": "建施-01"
+          },
+          {
+            "id": "F1-WALL-03",
+            "category": "剪力墙",
+            "storey": "F1",
+            "name": "Q1",
+            "confidence": 0.8,
+            "method": "inferred_span",
+            "sheet": "建施-01"
+          },
+          {
+            "id": "F1-COL-01",
+            "category": "框架柱",
+            "storey": "F1",
+            "name": "KZ1",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-02"
+          },
+          {
+            "id": "F1-COL-02",
+            "category": "框架柱",
+            "storey": "F1",
+            "name": "KZ2",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-02"
+          },
+          {
+            "id": "F1-COL-03",
+            "category": "暗柱",
+            "storey": "F1",
+            "name": "GHJ1",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-02"
+          },
+          {
+            "id": "F1-COL-04",
+            "category": "暗柱",
+            "storey": "F1",
+            "name": "YBZ2",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-02"
+          },
+          {
+            "id": "F1-COL-05",
+            "category": "端柱",
+            "storey": "F1",
+            "name": "DZ1",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-02"
+          },
+          {
+            "id": "F1-SLAB-01",
+            "category": "现浇板",
+            "storey": "F1",
+            "name": "LB1",
+            "confidence": 0.82,
+            "method": "inferred_bay",
+            "sheet": "结施-04"
+          },
+          {
+            "id": "F1-SLAB-02",
+            "category": "悬挑板",
+            "storey": "F1",
+            "name": "XB1",
+            "confidence": 0.82,
+            "method": "inferred_bay",
+            "sheet": "结施-04"
+          },
+          {
+            "id": "F2-COL-01",
+            "category": "构造柱",
+            "storey": "F2",
+            "name": "GZ1",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-05"
+          },
+          {
+            "id": "F2-COL-02",
+            "category": "暗柱",
+            "storey": "F2",
+            "name": "GHJ3",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-05"
+          },
+          {
+            "id": "RF-SLAB-01",
+            "category": "现浇板",
+            "storey": "RF",
+            "name": "WB1",
+            "confidence": 0.82,
+            "method": "inferred_bay",
+            "sheet": "结施-08"
+          },
+          {
+            "id": "BASE-FDN-01",
+            "category": "独立基础",
+            "storey": "BASE",
+            "name": "DJ01",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-09"
+          },
+          {
+            "id": "BASE-CAP-01",
+            "category": "承台",
+            "storey": "BASE",
+            "name": "CT1",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-09"
+          },
+          {
+            "id": "BASE-PILE-01",
+            "category": "桩",
+            "storey": "BASE",
+            "name": "ZH1",
+            "confidence": 0.82,
+            "method": "inferred_grid_point",
+            "sheet": "结施-09"
+          },
+          {
+            "id": "F1-BEAM-02",
+            "category": "框架梁",
+            "storey": "F1",
+            "name": "KL2",
+            "confidence": 0.84,
+            "method": "inferred_span",
+            "sheet": "结施-03"
+          },
+          {
+            "id": "F2-BEAM-01",
+            "category": "非框架梁",
+            "storey": "F2",
+            "name": "L1",
+            "confidence": 0.84,
+            "method": "inferred_span",
+            "sheet": "结施-06"
+          }
+        ]
+      }
+    }
+  },
+  "settings": {
+    "units": "m",
+    "concrete_cover_mm": 25,
+    "stirrup_hook_factor": 11.9,
+    "bar_anchor_factor": 35,
+    "rebar_kg_per_m_factor": 0.00617,
+    "dense_zone_min_m": 0.5,
+    "dense_zone_height_factor": 1.5,
+    "steel_pipe_thickness_mm": 3.0,
+    "region": "江西",
+    "quota_basis": "江西省2024清单计价规范、江西省2017定额",
+    "stairs_rise_m": 0.15,
+    "stairs_tread_m": 0.28
+  },
+  "storeys": [
+    {
+      "id": "BASE",
+      "name": "基础层",
+      "elevation": -1.8,
+      "height": 1.8,
+      "convention": "基础底面标高"
+    },
+    {
+      "id": "F1",
+      "name": "一层",
+      "elevation": 0.0,
+      "height": 4.5
+    },
+    {
+      "id": "F2",
+      "name": "二层",
+      "elevation": 4.5,
+      "height": 3.6
+    },
+    {
+      "id": "RF",
+      "name": "屋面层",
+      "elevation": 8.1,
+      "height": 3.0
+    }
+  ],
+  "grids": {
+    "x": {
+      "A": 0.0,
+      "B": 6.0,
+      "C": 12.0
+    },
+    "y": {
+      "1": 0.0,
+      "2": 5.0
+    }
+  },
+  "elements": [
+    {
+      "kind": "wall",
+      "category": "砌体墙",
+      "discipline": "architecture",
+      "storey": "F1",
+      "name": "MQ1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 0.0,
+        "x2": 6.0,
+        "y2": 0.0,
+        "z1": 0.0,
+        "z2": 0.0,
+        "thickness": 0.2,
+        "height": 4.5,
+        "bottom_z": 0.0
+      },
+      "rebar": {},
+      "concrete_grade": "",
+      "source": {
+        "sheet": 2,
+        "title": "一层平面图",
+        "drawing_no": "建施-01",
+        "layer": "A-墙体标注"
+      },
+      "confidence": 0.8,
+      "material": "masonry",
+      "id": "F1-WALL-01",
+      "recognition_method": "inferred_span",
+      "tags": []
+    },
+    {
+      "kind": "wall",
+      "category": "砌体墙",
+      "discipline": "architecture",
+      "storey": "F1",
+      "name": "MQ2",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 5.0,
+        "x2": 6.0,
+        "y2": 5.0,
+        "z1": 0.0,
+        "z2": 0.0,
+        "thickness": 0.2,
+        "height": 4.5,
+        "bottom_z": 0.0
+      },
+      "rebar": {},
+      "concrete_grade": "",
+      "source": {
+        "sheet": 2,
+        "title": "一层平面图",
+        "drawing_no": "建施-01",
+        "layer": "A-墙体标注"
+      },
+      "confidence": 0.8,
+      "material": "masonry",
+      "id": "F1-WALL-02",
+      "recognition_method": "inferred_span",
+      "tags": []
+    },
+    {
+      "kind": "wall",
+      "category": "剪力墙",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "Q1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 0.0,
+        "x2": 0.0,
+        "y2": 5.0,
+        "z1": 0.0,
+        "z2": 0.0,
+        "thickness": 0.2,
+        "height": 4.5,
+        "bottom_z": 0.0
+      },
+      "rebar": {
+        "vertical": "C8@200",
+        "horizontal": "C8@200"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 2,
+        "title": "一层平面图",
+        "drawing_no": "建施-01",
+        "layer": "A-墙体标注"
+      },
+      "confidence": 0.8,
+      "id": "F1-WALL-03",
+      "recognition_method": "inferred_span",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "door",
+      "category": "门",
+      "discipline": "architecture",
+      "storey": "F1",
+      "name": "M1021",
+      "geometry": {
+        "x": 3.0,
+        "y": 0.0,
+        "z": 0.0,
+        "width": 1.0,
+        "height": 2.1,
+        "angle_deg": 0.0,
+        "host_id": "F1-WALL-01"
+      },
+      "source": {
+        "sheet": 2,
+        "title": "一层平面图",
+        "drawing_no": "建施-01",
+        "layer": "A-门窗标注"
+      },
+      "confidence": 0.78,
+      "id": "F1-DOOR-01",
+      "recognition_method": "inferred_wall",
+      "material": "steel",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "kind": "window",
+      "category": "窗",
+      "discipline": "architecture",
+      "storey": "F1",
+      "name": "C1518",
+      "geometry": {
+        "x": 1.5,
+        "y": 0.0,
+        "z": 0.9,
+        "width": 1.5,
+        "height": 1.8,
+        "angle_deg": 0.0,
+        "host_id": "F1-WALL-01",
+        "sill_height": 0.9
+      },
+      "source": {
+        "sheet": 2,
+        "title": "一层平面图",
+        "drawing_no": "建施-01",
+        "layer": "A-门窗标注"
+      },
+      "confidence": 0.78,
+      "id": "F1-WIN-01",
+      "recognition_method": "inferred_wall",
+      "material": "steel",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "kind": "column",
+      "category": "框架柱",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "KZ1",
+      "geometry": {
+        "x": 6.0,
+        "y": 0.0,
+        "z": 0.0,
+        "width": 0.5,
+        "depth": 0.5,
+        "height": 4.5
+      },
+      "rebar": {
+        "main": "4C25",
+        "stirrup": "C8@100/200(2)"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 3,
+        "title": "一层柱平法施工图",
+        "drawing_no": "结施-02",
+        "layer": "S-柱平法标注"
+      },
+      "confidence": 0.82,
+      "id": "F1-COL-01",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "column",
+      "category": "框架柱",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "KZ2",
+      "geometry": {
+        "x": 12.0,
+        "y": 0.0,
+        "z": 0.0,
+        "width": 0.6,
+        "depth": 0.6,
+        "height": 4.5
+      },
+      "rebar": {
+        "main": "4C25",
+        "stirrup": "C8@100/200(2)"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 3,
+        "title": "一层柱平法施工图",
+        "drawing_no": "结施-02",
+        "layer": "S-柱平法标注"
+      },
+      "confidence": 0.82,
+      "id": "F1-COL-02",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "column",
+      "category": "暗柱",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "GHJ1",
+      "geometry": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "width": 0.4,
+        "depth": 0.4,
+        "height": 4.5
+      },
+      "rebar": {
+        "main": "6C20",
+        "stirrup": "C8@100(2)"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 3,
+        "title": "一层柱平法施工图",
+        "drawing_no": "结施-02",
+        "layer": "S-柱平法标注"
+      },
+      "confidence": 0.82,
+      "id": "F1-COL-03",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "column",
+      "category": "暗柱",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "YBZ2",
+      "geometry": {
+        "x": 12.0,
+        "y": 5.0,
+        "z": 0.0,
+        "width": 0.3,
+        "depth": 0.4,
+        "height": 4.5
+      },
+      "rebar": {
+        "main": "4C20",
+        "stirrup": "C8@200(2)"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 3,
+        "title": "一层柱平法施工图",
+        "drawing_no": "结施-02",
+        "layer": "S-柱平法标注"
+      },
+      "confidence": 0.82,
+      "id": "F1-COL-04",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "column",
+      "category": "端柱",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "DZ1",
+      "geometry": {
+        "x": 6.0,
+        "y": 5.0,
+        "z": 0.0,
+        "width": 0.5,
+        "depth": 0.6,
+        "height": 4.5
+      },
+      "rebar": {
+        "main": "6C22",
+        "stirrup": "C8@100/200(2)"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 3,
+        "title": "一层柱平法施工图",
+        "drawing_no": "结施-02",
+        "layer": "S-柱平法标注"
+      },
+      "confidence": 0.82,
+      "id": "F1-COL-05",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "beam",
+      "category": "框架梁",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "KL1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 0.0,
+        "z1": 4.5,
+        "x2": 6.0,
+        "y2": 0.0,
+        "z2": 4.5,
+        "width": 0.3,
+        "height": 0.7
+      },
+      "rebar": {
+        "top": "2C25",
+        "bottom": "3C25",
+        "stirrup": "C8@100/200(2)",
+        "side": "4C12",
+        "original": [
+          "4C25"
+        ]
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 4,
+        "title": "一层梁平法施工图",
+        "drawing_no": "结施-03",
+        "layer": "S-梁集中标注",
+        "annotation_mode": "multi_line_concentrated",
+        "matched_lines": 4
+      },
+      "confidence": 0.9,
+      "span_count": 2,
+      "cantilever": 1,
+      "id": "F1-BEAM-01",
+      "recognition_method": "multiline_concentrated",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "beam",
+      "category": "框架梁",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "KL2",
+      "geometry": {
+        "x1": 6.0,
+        "y1": 0.0,
+        "z1": 4.5,
+        "x2": 6.0,
+        "y2": 5.0,
+        "z2": 4.5,
+        "width": 0.3,
+        "height": 0.7
+      },
+      "rebar": {
+        "top": "2C25",
+        "bottom": "3C25",
+        "stirrup": "C8@100/200(2)",
+        "side": "",
+        "original": [
+          "2C22"
+        ]
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 4,
+        "title": "一层梁平法施工图",
+        "drawing_no": "结施-03",
+        "layer": "S-梁集中标注"
+      },
+      "confidence": 0.84,
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-02",
+      "recognition_method": "inferred_span",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "beam",
+      "category": "非框架梁",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "L1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 5.0,
+        "z1": 4.5,
+        "x2": 6.0,
+        "y2": 5.0,
+        "z2": 4.5,
+        "width": 0.25,
+        "height": 0.5
+      },
+      "rebar": {
+        "top": "2C20",
+        "bottom": "2C20",
+        "stirrup": "C6@200(2)",
+        "side": ""
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 4,
+        "title": "一层梁平法施工图",
+        "drawing_no": "结施-03",
+        "layer": "S-梁集中标注"
+      },
+      "confidence": 0.93,
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-03",
+      "recognition_method": "anchor",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "slab",
+      "category": "现浇板",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "LB1",
+      "geometry": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 4.5,
+        "width": 6.0,
+        "depth": 5.0,
+        "thickness": 0.12
+      },
+      "rebar": {
+        "bottom_x": "C8@150",
+        "bottom_y": "C8@150",
+        "top_x": "C8@150",
+        "top_y": "C8@150"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 5,
+        "title": "一层板平法施工图",
+        "drawing_no": "结施-04",
+        "layer": "S-板平法标注"
+      },
+      "confidence": 0.82,
+      "id": "F1-SLAB-01",
+      "recognition_method": "inferred_bay",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "slab",
+      "category": "悬挑板",
+      "discipline": "structure",
+      "storey": "F1",
+      "name": "XB1",
+      "geometry": {
+        "x": 6.0,
+        "y": 0.0,
+        "z": 4.5,
+        "width": 6.0,
+        "depth": 5.0,
+        "thickness": 0.1
+      },
+      "rebar": {},
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 5,
+        "title": "一层板平法施工图",
+        "drawing_no": "结施-04",
+        "layer": "S-板平法标注"
+      },
+      "confidence": 0.82,
+      "id": "F1-SLAB-02",
+      "recognition_method": "inferred_bay",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "column",
+      "category": "构造柱",
+      "discipline": "structure",
+      "storey": "F2",
+      "name": "GZ1",
+      "geometry": {
+        "x": 0.0,
+        "y": 5.0,
+        "z": 4.5,
+        "width": 0.3,
+        "depth": 0.3,
+        "height": 3.6
+      },
+      "rebar": {
+        "main": "4C14",
+        "stirrup": "C6@100/200(2)"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 6,
+        "title": "二层柱平法施工图",
+        "drawing_no": "结施-05",
+        "layer": "S-柱平法标注"
+      },
+      "confidence": 0.82,
+      "id": "F2-COL-01",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "column",
+      "category": "暗柱",
+      "discipline": "structure",
+      "storey": "F2",
+      "name": "GHJ3",
+      "geometry": {
+        "x": 6.0,
+        "y": 0.0,
+        "z": 4.5,
+        "width": 0.3,
+        "depth": 0.4,
+        "height": 3.6
+      },
+      "rebar": {
+        "main": "4C18",
+        "stirrup": "C6@200(2)"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 6,
+        "title": "二层柱平法施工图",
+        "drawing_no": "结施-05",
+        "layer": "S-柱平法标注"
+      },
+      "confidence": 0.82,
+      "id": "F2-COL-02",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "beam",
+      "category": "非框架梁",
+      "discipline": "structure",
+      "storey": "F2",
+      "name": "L1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 5.0,
+        "z1": 8.1,
+        "x2": 6.0,
+        "y2": 5.0,
+        "z2": 8.1,
+        "width": 0.25,
+        "height": 0.55
+      },
+      "rebar": {
+        "top": "2C20",
+        "bottom": "2C20",
+        "stirrup": "C6@200(2)",
+        "side": ""
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 7,
+        "title": "二层梁平法施工图",
+        "drawing_no": "结施-06",
+        "layer": "S-梁集中标注"
+      },
+      "confidence": 0.84,
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-01",
+      "recognition_method": "inferred_span",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "beam",
+      "category": "屋面框架梁",
+      "discipline": "structure",
+      "storey": "RF",
+      "name": "WKL1",
+      "geometry": {
+        "x1": 6.0,
+        "y1": 0.0,
+        "z1": 11.1,
+        "x2": 12.0,
+        "y2": 0.0,
+        "z2": 11.1,
+        "width": 0.3,
+        "height": 0.65
+      },
+      "rebar": {
+        "top": "2C25",
+        "bottom": "4C25",
+        "stirrup": "C8@100/200(2)",
+        "side": ""
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 8,
+        "title": "屋面层梁平法施工图",
+        "drawing_no": "结施-07",
+        "layer": "S-梁集中标注"
+      },
+      "confidence": 0.93,
+      "span_count": 2,
+      "cantilever": 0,
+      "id": "RF-BEAM-01",
+      "recognition_method": "anchor",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "slab",
+      "category": "现浇板",
+      "discipline": "structure",
+      "storey": "RF",
+      "name": "WB1",
+      "geometry": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 11.1,
+        "width": 6.0,
+        "depth": 5.0,
+        "thickness": 0.12
+      },
+      "rebar": {
+        "bottom_x": "C8@150",
+        "bottom_y": "C8@150",
+        "top_x": "C8@150",
+        "top_y": "C8@150"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 9,
+        "title": "屋面层板平法施工图",
+        "drawing_no": "结施-08",
+        "layer": "S-板平法标注"
+      },
+      "confidence": 0.82,
+      "id": "RF-SLAB-01",
+      "recognition_method": "inferred_bay",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "beam",
+      "category": "基础梁",
+      "discipline": "structure",
+      "storey": "BASE",
+      "name": "JCL1",
+      "geometry": {
+        "x1": 6.0,
+        "y1": 0.0,
+        "z1": 0.0,
+        "x2": 6.0,
+        "y2": 5.0,
+        "z2": 0.0,
+        "width": 0.3,
+        "height": 0.7
+      },
+      "rebar": {
+        "top": "2C25",
+        "bottom": "3C25",
+        "stirrup": "C8@100/200(2)",
+        "side": ""
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 10,
+        "title": "基础平面布置图",
+        "drawing_no": "结施-09",
+        "layer": "S-基础梁标注",
+        "annotation_mode": "multi_line_concentrated",
+        "matched_lines": 3
+      },
+      "confidence": 0.9,
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "BASE-BEAM-01",
+      "recognition_method": "multiline_concentrated",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "footing",
+      "category": "独立基础",
+      "discipline": "structure",
+      "storey": "BASE",
+      "name": "DJ01",
+      "geometry": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -1.8,
+        "width": 2.4,
+        "depth": 2.4,
+        "height": 0.6
+      },
+      "rebar": {
+        "bottom": "C12@150"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 10,
+        "title": "基础平面布置图",
+        "drawing_no": "结施-09",
+        "layer": "S-基础标注"
+      },
+      "confidence": 0.82,
+      "id": "BASE-FDN-01",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "pile_cap",
+      "category": "承台",
+      "discipline": "structure",
+      "storey": "BASE",
+      "name": "CT1",
+      "geometry": {
+        "x": 12.0,
+        "y": 5.0,
+        "z": -1.8,
+        "width": 3.0,
+        "depth": 3.0,
+        "height": 1.0
+      },
+      "rebar": {
+        "bottom": "C14@150"
+      },
+      "concrete_grade": "C30",
+      "source": {
+        "sheet": 10,
+        "title": "基础平面布置图",
+        "drawing_no": "结施-09",
+        "layer": "S-基础标注"
+      },
+      "confidence": 0.82,
+      "id": "BASE-CAP-01",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "tags": []
+    },
+    {
+      "kind": "pile",
+      "category": "桩",
+      "discipline": "structure",
+      "storey": "BASE",
+      "name": "ZH1",
+      "geometry": {
+        "x": 6.0,
+        "y": 5.0,
+        "z": -13.8,
+        "width": 0.6,
+        "depth": 0.6,
+        "height": 12.0,
+        "diameter": 0.6
+      },
+      "concrete_grade": "C35",
+      "source": {
+        "sheet": 10,
+        "title": "基础平面布置图",
+        "drawing_no": "结施-09",
+        "layer": "S-基础标注"
+      },
+      "confidence": 0.82,
+      "id": "BASE-PILE-01",
+      "recognition_method": "inferred_grid_point",
+      "material": "reinforced_concrete",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "discipline": "mep",
+      "system": "给水",
+      "storey": "F1",
+      "name": "JL-1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 0.0,
+        "z1": 1.0,
+        "x2": 6.0,
+        "y2": 0.0,
+        "z2": 1.0,
+        "diameter_mm": 50
+      },
+      "source": {
+        "sheet": 11,
+        "title": "一层给排水平面图",
+        "drawing_no": "水施-01",
+        "layer": "P-给水管道"
+      },
+      "confidence": 0.76,
+      "kind": "pipe",
+      "category": "给水管道",
+      "material": "steel",
+      "id": "F1-PIPE-01",
+      "recognition_method": "inferred_span",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "discipline": "mep",
+      "system": "排水",
+      "storey": "F1",
+      "name": "WL-1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 0.0,
+        "z1": 1.0,
+        "x2": 0.0,
+        "y2": 5.0,
+        "z2": 1.0,
+        "diameter_mm": 100
+      },
+      "source": {
+        "sheet": 11,
+        "title": "一层给排水平面图",
+        "drawing_no": "水施-01",
+        "layer": "P-排水管道"
+      },
+      "confidence": 0.76,
+      "kind": "pipe",
+      "category": "排水管道",
+      "material": "steel",
+      "id": "F1-PIPE-02",
+      "recognition_method": "inferred_span",
+      "rebar": {},
+      "tags": []
+    }
+  ]
+}

@@ -9,8 +9,8 @@
     {
       "name": "cad-drawing-segmenter",
       "source": "./",
-      "description": "CAD 图纸分割识别 + 参数化建筑算量模型（Revit 友好 IFC4 与 revit_handoff 桥接包 / 广联达 GTJ·GQI 分层 DXF / 工程量报告）；含安装专业三图对应与完整土建/钢筋/安装建模。",
-      "version": "2.2.0",
+      "description": "CAD 图纸分割识别 + 参数化建筑算量模型（Revit 友好 IFC4 与 revit_handoff 桥接包 / 广联达 GTJ·GQI 分层 DXF / 工程量报告）；含安装专业三图对应与完整土建/钢筋/安装建模；v2.3 增强真实施工图风格识别（多行梁标注/无轴号推断/原位标注/楼层表/端柱暗柱）与 IFC 快速校验缓存。",
+      "version": "2.3.0",
       "author": {
         "name": "qxqafs"
       },
@@ -33,5 +33,5 @@
       ]
     }
   ],
-  "version": "2.2.0"
+  "version": "2.3.0"
 }

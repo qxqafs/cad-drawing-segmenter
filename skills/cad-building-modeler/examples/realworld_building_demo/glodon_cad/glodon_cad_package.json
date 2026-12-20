@@ -1,0 +1,80 @@
+{
+  "version": "2.3.0",
+  "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。",
+  "files": [
+    {
+      "file": "GTJ-BASE.dxf",
+      "software": "GTJ",
+      "storey": "基础层",
+      "storey_id": "BASE",
+      "professional": "土建",
+      "elements": 4,
+      "layers": [
+        "GTJ-基础",
+        "GTJ-基础梁"
+      ]
+    },
+    {
+      "file": "GTJ-F1.dxf",
+      "software": "GTJ",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "土建",
+      "elements": 15,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F1-给排水.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "给排水",
+      "elements": 2,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水"
+      ]
+    },
+    {
+      "file": "GTJ-F2.dxf",
+      "software": "GTJ",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "土建",
+      "elements": 3,
+      "layers": [
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线"
+      ]
+    },
+    {
+      "file": "GTJ-RF.dxf",
+      "software": "GTJ",
+      "storey": "屋面层",
+      "storey_id": "RF",
+      "professional": "土建",
+      "elements": 2,
+      "layers": [
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线"
+      ]
+    }
+  ],
+  "gtj_file_count": 4,
+  "gqi_file_count": 1
+}

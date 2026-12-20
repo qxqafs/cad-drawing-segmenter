@@ -1,16 +1,48 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
     "generated_at": "2026-12-21",
-    "source_segment_dir": "/tmp/complex_seg_out",
+    "source_segment_dir": "/tmp/regen_ex/complex_seg",
     "extraction": {
       "sheets": 63,
       "elements": 480,
       "parsed_labels": 480,
       "unmatched_count": 0,
-      "unmatched": []
+      "unmatched": [],
+      "recognition": {
+        "normalized_texts": 264,
+        "layer_roles": {
+          "beam": 128,
+          "column": 84,
+          "door": 13,
+          "equipment": 27,
+          "footing": 19,
+          "foundation_beam": 6,
+          "grid": 1272,
+          "mep": 92,
+          "slab": 49,
+          "stair": 5,
+          "valve": 2,
+          "wall": 35,
+          "window": 22
+        },
+        "methods": {
+          "anchor": 480
+        },
+        "confidence_buckets": {
+          "high>=0.9": 480,
+          "medium0.8-0.9": 0,
+          "low<0.8": 0
+        },
+        "multiline_clusters": 0,
+        "inferred_positions": 0,
+        "original_annotations": 0,
+        "floor_table_rows": 0,
+        "low_confidence_count": 0,
+        "low_confidence_sample": []
+      }
     }
   },
   "settings": {
@@ -112,6 +144,7 @@
       },
       "confidence": 0.9,
       "id": "F1-WALL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -145,6 +178,7 @@
       },
       "confidence": 0.9,
       "id": "F1-WALL-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -176,6 +210,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F1-WALL-03",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -206,6 +241,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F1-WALL-04",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -236,6 +272,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F1-WALL-05",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -266,6 +303,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F1-WALL-06",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -296,6 +334,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F1-WALL-07",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -326,6 +365,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F1-WALL-08",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -351,6 +391,7 @@
       },
       "confidence": 0.9,
       "id": "F1-DOOR-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -378,6 +419,7 @@
       },
       "confidence": 0.9,
       "id": "F1-DOOR-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -405,6 +447,7 @@
       },
       "confidence": 0.9,
       "id": "F1-DOOR-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -433,6 +476,7 @@
       },
       "confidence": 0.9,
       "id": "F1-WIN-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -461,6 +505,7 @@
       },
       "confidence": 0.9,
       "id": "F1-WIN-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -489,6 +534,7 @@
       },
       "confidence": 0.9,
       "id": "F1-WIN-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -517,6 +563,7 @@
       },
       "confidence": 0.9,
       "id": "F1-WIN-04",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -545,6 +592,7 @@
       },
       "confidence": 0.9,
       "id": "F1-WIN-05",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -576,6 +624,7 @@
       },
       "confidence": 0.9,
       "id": "F1-STAIR-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -609,6 +658,7 @@
       },
       "confidence": 0.9,
       "id": "F2-WALL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -642,6 +692,7 @@
       },
       "confidence": 0.9,
       "id": "F2-WALL-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -673,6 +724,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F2-WALL-03",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -703,6 +755,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F2-WALL-04",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -733,6 +786,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F2-WALL-05",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -763,6 +817,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F2-WALL-06",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -793,6 +848,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F2-WALL-07",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -823,6 +879,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F2-WALL-08",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -848,6 +905,7 @@
       },
       "confidence": 0.9,
       "id": "F2-DOOR-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -875,6 +933,7 @@
       },
       "confidence": 0.9,
       "id": "F2-DOOR-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -902,6 +961,7 @@
       },
       "confidence": 0.9,
       "id": "F2-DOOR-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -930,6 +990,7 @@
       },
       "confidence": 0.9,
       "id": "F2-WIN-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -958,6 +1019,7 @@
       },
       "confidence": 0.9,
       "id": "F2-WIN-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -986,6 +1048,7 @@
       },
       "confidence": 0.9,
       "id": "F2-WIN-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1014,6 +1077,7 @@
       },
       "confidence": 0.9,
       "id": "F2-WIN-04",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1042,6 +1106,7 @@
       },
       "confidence": 0.9,
       "id": "F2-WIN-05",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1073,6 +1138,7 @@
       },
       "confidence": 0.9,
       "id": "F2-STAIR-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1106,6 +1172,7 @@
       },
       "confidence": 0.9,
       "id": "F3-WALL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1139,6 +1206,7 @@
       },
       "confidence": 0.9,
       "id": "F3-WALL-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1170,6 +1238,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F3-WALL-03",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1200,6 +1269,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F3-WALL-04",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1230,6 +1300,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F3-WALL-05",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1260,6 +1331,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F3-WALL-06",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1290,6 +1362,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F3-WALL-07",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1320,6 +1393,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F3-WALL-08",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1345,6 +1419,7 @@
       },
       "confidence": 0.9,
       "id": "F3-DOOR-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1372,6 +1447,7 @@
       },
       "confidence": 0.9,
       "id": "F3-DOOR-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1399,6 +1475,7 @@
       },
       "confidence": 0.9,
       "id": "F3-DOOR-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1427,6 +1504,7 @@
       },
       "confidence": 0.9,
       "id": "F3-WIN-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1455,6 +1533,7 @@
       },
       "confidence": 0.9,
       "id": "F3-WIN-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1483,6 +1562,7 @@
       },
       "confidence": 0.9,
       "id": "F3-WIN-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1511,6 +1591,7 @@
       },
       "confidence": 0.9,
       "id": "F3-WIN-04",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1539,6 +1620,7 @@
       },
       "confidence": 0.9,
       "id": "F3-WIN-05",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1570,6 +1652,7 @@
       },
       "confidence": 0.9,
       "id": "F3-STAIR-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1603,6 +1686,7 @@
       },
       "confidence": 0.9,
       "id": "F4-WALL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1636,6 +1720,7 @@
       },
       "confidence": 0.9,
       "id": "F4-WALL-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1667,6 +1752,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F4-WALL-03",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1697,6 +1783,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F4-WALL-04",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1727,6 +1814,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F4-WALL-05",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1757,6 +1845,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F4-WALL-06",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1787,6 +1876,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F4-WALL-07",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1817,6 +1907,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "F4-WALL-08",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -1842,6 +1933,7 @@
       },
       "confidence": 0.9,
       "id": "F4-DOOR-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1869,6 +1961,7 @@
       },
       "confidence": 0.9,
       "id": "F4-DOOR-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1896,6 +1989,7 @@
       },
       "confidence": 0.9,
       "id": "F4-DOOR-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1924,6 +2018,7 @@
       },
       "confidence": 0.9,
       "id": "F4-WIN-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1952,6 +2047,7 @@
       },
       "confidence": 0.9,
       "id": "F4-WIN-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -1980,6 +2076,7 @@
       },
       "confidence": 0.9,
       "id": "F4-WIN-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -2008,6 +2105,7 @@
       },
       "confidence": 0.9,
       "id": "F4-WIN-04",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -2036,6 +2134,7 @@
       },
       "confidence": 0.9,
       "id": "F4-WIN-05",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -2067,6 +2166,7 @@
       },
       "confidence": 0.9,
       "id": "F4-STAIR-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2100,6 +2200,7 @@
       },
       "confidence": 0.9,
       "id": "RF-WALL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2131,6 +2232,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "RF-WALL-02",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -2161,6 +2263,7 @@
       "confidence": 0.9,
       "material": "masonry",
       "id": "RF-WALL-03",
+      "recognition_method": "anchor",
       "tags": []
     },
     {
@@ -2186,6 +2289,7 @@
       },
       "confidence": 0.9,
       "id": "RF-DOOR-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -2214,6 +2318,7 @@
       },
       "confidence": 0.9,
       "id": "RF-WIN-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -2242,6 +2347,7 @@
       },
       "confidence": 0.9,
       "id": "RF-WIN-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -2273,6 +2379,7 @@
       },
       "confidence": 0.9,
       "id": "RF-STAIR-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2302,6 +2409,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2331,6 +2439,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2360,6 +2469,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-CAP-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2387,6 +2497,7 @@
       },
       "confidence": 0.95,
       "id": "BASE-PILE-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "rebar": {},
       "tags": []
@@ -2417,6 +2528,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-CAP-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2444,6 +2556,7 @@
       },
       "confidence": 0.95,
       "id": "BASE-PILE-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "rebar": {},
       "tags": []
@@ -2474,6 +2587,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2503,6 +2617,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2532,6 +2647,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2561,6 +2677,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2590,6 +2707,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2619,6 +2737,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2648,6 +2767,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2677,6 +2797,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2706,6 +2827,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2735,6 +2857,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2764,6 +2887,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-13",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2793,6 +2917,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-14",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2822,6 +2947,7 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-15",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2852,10 +2978,11 @@
         "sheet": 6,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
       "id": "BASE-BEAM-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2886,10 +3013,11 @@
         "sheet": 6,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
       "id": "BASE-BEAM-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2920,10 +3048,11 @@
         "sheet": 6,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
       "id": "BASE-BEAM-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2954,10 +3083,11 @@
         "sheet": 6,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
       "id": "BASE-BEAM-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2988,10 +3118,11 @@
         "sheet": 6,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
       "id": "BASE-BEAM-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3022,10 +3153,11 @@
         "sheet": 6,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
       "id": "BASE-BEAM-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3056,6 +3188,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3086,6 +3219,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3116,6 +3250,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3146,6 +3281,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3176,6 +3312,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3206,6 +3343,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3236,6 +3374,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3266,6 +3405,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3296,6 +3436,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3326,6 +3467,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3356,6 +3498,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3386,6 +3529,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3416,6 +3560,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-13",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3446,6 +3591,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-14",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3476,6 +3622,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-15",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3506,6 +3653,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-16",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3536,6 +3684,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-17",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3566,6 +3715,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-18",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3596,6 +3746,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-19",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3626,6 +3777,7 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-20",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3656,6 +3808,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3686,6 +3839,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3716,6 +3870,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3746,6 +3901,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3776,6 +3932,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3806,6 +3963,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3836,6 +3994,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3866,6 +4025,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3896,6 +4056,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3926,6 +4087,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3956,6 +4118,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -3986,6 +4149,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4016,6 +4180,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-13",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4046,6 +4211,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-14",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4076,6 +4242,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-15",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4106,6 +4273,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-16",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4136,6 +4304,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-17",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4166,6 +4335,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-18",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4196,6 +4366,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-19",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4226,6 +4397,7 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-20",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4256,6 +4428,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4286,6 +4459,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4316,6 +4490,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4346,6 +4521,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4376,6 +4552,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4406,6 +4583,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4436,6 +4614,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4466,6 +4645,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4496,6 +4676,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4526,6 +4707,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4556,6 +4738,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4586,6 +4769,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4616,6 +4800,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-13",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4646,6 +4831,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-14",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4676,6 +4862,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-15",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4706,6 +4893,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-16",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4736,6 +4924,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-17",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4766,6 +4955,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-18",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4796,6 +4986,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-19",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4826,6 +5017,7 @@
       },
       "confidence": 0.95,
       "id": "F3-COL-20",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4856,6 +5048,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4886,6 +5079,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4916,6 +5110,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4946,6 +5141,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -4976,6 +5172,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5006,6 +5203,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5036,6 +5234,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5066,6 +5265,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5096,6 +5296,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5126,6 +5327,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5156,6 +5358,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5186,6 +5389,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5216,6 +5420,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-13",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5246,6 +5451,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-14",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5276,6 +5482,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-15",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5306,6 +5513,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-16",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5336,6 +5544,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-17",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5366,6 +5575,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-18",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5396,6 +5606,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-19",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5426,6 +5637,7 @@
       },
       "confidence": 0.95,
       "id": "F4-COL-20",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5456,6 +5668,7 @@
       },
       "confidence": 0.95,
       "id": "RF-COL-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5486,6 +5699,7 @@
       },
       "confidence": 0.95,
       "id": "RF-COL-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5516,6 +5730,7 @@
       },
       "confidence": 0.95,
       "id": "RF-COL-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5546,6 +5761,7 @@
       },
       "confidence": 0.95,
       "id": "RF-COL-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5580,6 +5796,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5614,6 +5831,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5648,6 +5866,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5682,6 +5901,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5716,6 +5936,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5750,6 +5971,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5784,6 +6006,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5818,6 +6041,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5852,6 +6076,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5886,6 +6111,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5920,6 +6146,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5954,6 +6181,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -5988,6 +6216,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-13",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6022,6 +6251,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-14",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6056,6 +6286,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-15",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6090,6 +6321,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-16",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6124,6 +6356,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-17",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6158,6 +6391,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-18",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6192,6 +6426,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-19",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6226,6 +6461,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-20",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6260,6 +6496,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-21",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6294,6 +6531,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-22",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6328,6 +6566,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-23",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6362,6 +6601,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-24",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6396,6 +6636,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-25",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6430,6 +6671,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-26",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6464,6 +6706,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-27",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6498,6 +6741,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-28",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6532,6 +6776,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-29",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6566,6 +6811,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-30",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6600,6 +6846,7 @@
       },
       "confidence": 0.93,
       "id": "F1-BEAM-31",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6634,6 +6881,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6668,6 +6916,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6702,6 +6951,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6736,6 +6986,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6770,6 +7021,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6804,6 +7056,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6838,6 +7091,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6872,6 +7126,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6906,6 +7161,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6940,6 +7196,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -6974,6 +7231,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7008,6 +7266,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7042,6 +7301,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-13",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7076,6 +7336,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-14",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7110,6 +7371,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-15",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7144,6 +7406,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-16",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7178,6 +7441,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-17",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7212,6 +7476,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-18",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7246,6 +7511,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-19",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7280,6 +7546,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-20",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7314,6 +7581,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-21",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7348,6 +7616,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-22",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7382,6 +7651,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-23",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7416,6 +7686,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-24",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7450,6 +7721,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-25",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7484,6 +7756,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-26",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7518,6 +7791,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-27",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7552,6 +7826,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-28",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7586,6 +7861,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-29",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7620,6 +7896,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-30",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7654,6 +7931,7 @@
       },
       "confidence": 0.93,
       "id": "F2-BEAM-31",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7688,6 +7966,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7722,6 +8001,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7756,6 +8036,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7790,6 +8071,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7824,6 +8106,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7858,6 +8141,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7892,6 +8176,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7926,6 +8211,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7960,6 +8246,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -7994,6 +8281,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8028,6 +8316,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8062,6 +8351,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8096,6 +8386,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-13",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8130,6 +8421,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-14",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8164,6 +8456,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-15",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8198,6 +8491,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-16",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8232,6 +8526,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-17",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8266,6 +8561,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-18",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8300,6 +8596,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-19",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8334,6 +8631,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-20",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8368,6 +8666,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-21",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8402,6 +8701,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-22",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8436,6 +8736,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-23",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8470,6 +8771,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-24",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8504,6 +8806,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-25",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8538,6 +8841,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-26",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8572,6 +8876,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-27",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8606,6 +8911,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-28",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8640,6 +8946,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-29",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8674,6 +8981,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-30",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8708,6 +9016,7 @@
       },
       "confidence": 0.93,
       "id": "F3-BEAM-31",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8742,6 +9051,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8776,6 +9086,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8810,6 +9121,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8844,6 +9156,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8878,6 +9191,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8912,6 +9226,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8946,6 +9261,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -8980,6 +9296,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9014,6 +9331,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9048,6 +9366,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9082,6 +9401,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9116,6 +9436,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9150,6 +9471,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-13",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9184,6 +9506,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-14",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9218,6 +9541,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-15",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9252,6 +9576,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-16",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9286,6 +9611,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-17",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9320,6 +9646,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-18",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9354,6 +9681,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-19",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9388,6 +9716,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-20",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9422,6 +9751,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-21",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9456,6 +9786,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-22",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9490,6 +9821,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-23",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9524,6 +9856,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-24",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9558,6 +9891,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-25",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9592,6 +9926,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-26",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9626,6 +9961,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-27",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9660,6 +9996,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-28",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9694,6 +10031,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-29",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9728,6 +10066,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-30",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9762,6 +10101,7 @@
       },
       "confidence": 0.93,
       "id": "F4-BEAM-31",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9796,6 +10136,7 @@
       },
       "confidence": 0.93,
       "id": "RF-BEAM-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9830,6 +10171,7 @@
       },
       "confidence": 0.93,
       "id": "RF-BEAM-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9864,6 +10206,7 @@
       },
       "confidence": 0.93,
       "id": "RF-BEAM-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9898,6 +10241,7 @@
       },
       "confidence": 0.93,
       "id": "RF-BEAM-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9930,6 +10274,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9962,6 +10307,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -9994,6 +10340,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10026,6 +10373,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10058,6 +10406,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10090,6 +10439,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10122,6 +10472,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10154,6 +10505,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10186,6 +10538,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10218,6 +10571,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10250,6 +10604,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10282,6 +10637,7 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10314,6 +10670,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10346,6 +10703,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10378,6 +10736,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10410,6 +10769,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10442,6 +10802,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10474,6 +10835,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10506,6 +10868,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10538,6 +10901,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10570,6 +10934,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10602,6 +10967,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10634,6 +11000,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10666,6 +11033,7 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10698,6 +11066,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10730,6 +11099,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10762,6 +11132,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10794,6 +11165,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10826,6 +11198,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10858,6 +11231,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10890,6 +11264,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10922,6 +11297,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10954,6 +11330,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -10986,6 +11363,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11018,6 +11396,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11050,6 +11429,7 @@
       },
       "confidence": 0.93,
       "id": "F3-SLAB-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11082,6 +11462,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11114,6 +11495,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-02",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11146,6 +11528,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-03",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11178,6 +11561,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-04",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11210,6 +11594,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-05",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11242,6 +11627,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-06",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11274,6 +11660,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-07",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11306,6 +11693,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-08",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11338,6 +11726,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-09",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11370,6 +11759,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-10",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11402,6 +11792,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-11",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11434,6 +11825,7 @@
       },
       "confidence": 0.93,
       "id": "F4-SLAB-12",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11466,6 +11858,7 @@
       },
       "confidence": 0.93,
       "id": "RF-SLAB-01",
+      "recognition_method": "anchor",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -11494,6 +11887,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F1-PIPE-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11522,6 +11916,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F1-PIPE-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11550,6 +11945,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F1-PIPE-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11578,6 +11974,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F1-PIPE-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11606,6 +12003,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F1-PIPE-05",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11635,6 +12033,7 @@
       },
       "confidence": 0.92,
       "id": "F1-EQ-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -11663,6 +12062,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F1-PIPE-06",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11691,6 +12091,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F1-PIPE-07",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11719,6 +12120,7 @@
       },
       "confidence": 0.9,
       "id": "F1-VALVE-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -11748,6 +12150,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F1-PIPE-08",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11776,6 +12179,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F1-PIPE-09",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11804,6 +12208,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F1-PIPE-10",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11833,6 +12238,7 @@
       "category": "空调风管",
       "material": "galvanized_steel",
       "id": "F1-DUCT-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11862,6 +12268,7 @@
       "category": "空调风管",
       "material": "galvanized_steel",
       "id": "F1-DUCT-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11891,6 +12298,7 @@
       },
       "confidence": 0.92,
       "id": "F1-EQ-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -11920,6 +12328,7 @@
       "category": "防排烟风管",
       "material": "galvanized_steel",
       "id": "F1-DUCT-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -11949,6 +12358,7 @@
       },
       "confidence": 0.92,
       "id": "F1-EQ-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -11978,6 +12388,7 @@
       "category": "通风风管",
       "material": "galvanized_steel",
       "id": "F1-DUCT-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12007,6 +12418,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F1-TRAY-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12036,6 +12448,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F1-TRAY-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12065,6 +12478,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F1-COND-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12094,6 +12508,7 @@
       },
       "confidence": 0.92,
       "id": "F1-EQ-04",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -12123,6 +12538,7 @@
       },
       "confidence": 0.92,
       "id": "F1-EQ-05",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -12152,6 +12568,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F1-TRAY-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12181,6 +12598,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F1-COND-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12210,6 +12628,7 @@
       },
       "confidence": 0.92,
       "id": "F1-EQ-06",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -12239,6 +12658,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F1-TRAY-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12268,6 +12688,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F1-COND-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12297,6 +12718,7 @@
       },
       "confidence": 0.92,
       "id": "F1-EQ-07",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -12325,6 +12747,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F2-PIPE-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12353,6 +12776,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F2-PIPE-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12381,6 +12805,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F2-PIPE-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12409,6 +12834,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F2-PIPE-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12437,6 +12863,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F2-PIPE-05",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12465,6 +12892,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F2-PIPE-06",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12493,6 +12921,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F2-PIPE-07",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12521,6 +12950,7 @@
       },
       "confidence": 0.9,
       "id": "F2-VALVE-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {},
       "tags": []
@@ -12550,6 +12980,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F2-PIPE-08",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12578,6 +13009,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F2-PIPE-09",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12606,6 +13038,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F2-PIPE-10",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12635,6 +13068,7 @@
       "category": "空调风管",
       "material": "galvanized_steel",
       "id": "F2-DUCT-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12664,6 +13098,7 @@
       "category": "空调风管",
       "material": "galvanized_steel",
       "id": "F2-DUCT-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12693,6 +13128,7 @@
       },
       "confidence": 0.92,
       "id": "F2-EQ-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -12722,6 +13158,7 @@
       "category": "防排烟风管",
       "material": "galvanized_steel",
       "id": "F2-DUCT-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12751,6 +13188,7 @@
       },
       "confidence": 0.92,
       "id": "F2-EQ-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -12780,6 +13218,7 @@
       "category": "通风风管",
       "material": "galvanized_steel",
       "id": "F2-DUCT-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12809,6 +13248,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F2-TRAY-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12838,6 +13278,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F2-TRAY-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12867,6 +13308,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F2-COND-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12896,6 +13338,7 @@
       },
       "confidence": 0.92,
       "id": "F2-EQ-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -12925,6 +13368,7 @@
       },
       "confidence": 0.92,
       "id": "F2-EQ-04",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -12954,6 +13398,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F2-TRAY-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -12983,6 +13428,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F2-COND-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13012,6 +13458,7 @@
       },
       "confidence": 0.92,
       "id": "F2-EQ-05",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -13041,6 +13488,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F2-TRAY-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13070,6 +13518,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F2-COND-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13099,6 +13548,7 @@
       },
       "confidence": 0.92,
       "id": "F2-EQ-06",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -13127,6 +13577,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F3-PIPE-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13155,6 +13606,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F3-PIPE-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13183,6 +13635,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F3-PIPE-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13211,6 +13664,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F3-PIPE-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13239,6 +13693,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F3-PIPE-05",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13267,6 +13722,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F3-PIPE-06",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13295,6 +13751,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F3-PIPE-07",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13323,6 +13780,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F3-PIPE-08",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13351,6 +13809,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F3-PIPE-09",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13379,6 +13838,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F3-PIPE-10",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13408,6 +13868,7 @@
       "category": "空调风管",
       "material": "galvanized_steel",
       "id": "F3-DUCT-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13437,6 +13898,7 @@
       "category": "空调风管",
       "material": "galvanized_steel",
       "id": "F3-DUCT-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13466,6 +13928,7 @@
       },
       "confidence": 0.92,
       "id": "F3-EQ-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -13495,6 +13958,7 @@
       "category": "防排烟风管",
       "material": "galvanized_steel",
       "id": "F3-DUCT-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13524,6 +13988,7 @@
       },
       "confidence": 0.92,
       "id": "F3-EQ-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -13553,6 +14018,7 @@
       "category": "通风风管",
       "material": "galvanized_steel",
       "id": "F3-DUCT-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13582,6 +14048,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F3-TRAY-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13611,6 +14078,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F3-TRAY-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13640,6 +14108,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F3-COND-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13669,6 +14138,7 @@
       },
       "confidence": 0.92,
       "id": "F3-EQ-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -13698,6 +14168,7 @@
       },
       "confidence": 0.92,
       "id": "F3-EQ-04",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -13727,6 +14198,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F3-TRAY-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13756,6 +14228,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F3-COND-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13785,6 +14258,7 @@
       },
       "confidence": 0.92,
       "id": "F3-EQ-05",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -13814,6 +14288,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F3-TRAY-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13843,6 +14318,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F3-COND-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13872,6 +14348,7 @@
       },
       "confidence": 0.92,
       "id": "F3-EQ-06",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -13900,6 +14377,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F4-PIPE-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13928,6 +14406,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F4-PIPE-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13956,6 +14435,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F4-PIPE-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -13984,6 +14464,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F4-PIPE-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14012,6 +14493,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F4-PIPE-05",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14040,6 +14522,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F4-PIPE-06",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14068,6 +14551,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F4-PIPE-07",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14096,6 +14580,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F4-PIPE-08",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14124,6 +14609,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F4-PIPE-09",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14152,6 +14638,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F4-PIPE-10",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14181,6 +14668,7 @@
       "category": "空调风管",
       "material": "galvanized_steel",
       "id": "F4-DUCT-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14210,6 +14698,7 @@
       "category": "空调风管",
       "material": "galvanized_steel",
       "id": "F4-DUCT-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14239,6 +14728,7 @@
       },
       "confidence": 0.92,
       "id": "F4-EQ-01",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -14268,6 +14758,7 @@
       "category": "防排烟风管",
       "material": "galvanized_steel",
       "id": "F4-DUCT-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14297,6 +14788,7 @@
       },
       "confidence": 0.92,
       "id": "F4-EQ-02",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -14326,6 +14818,7 @@
       "category": "通风风管",
       "material": "galvanized_steel",
       "id": "F4-DUCT-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14355,6 +14848,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F4-TRAY-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14384,6 +14878,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F4-TRAY-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14413,6 +14908,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F4-COND-01",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14442,6 +14938,7 @@
       },
       "confidence": 0.92,
       "id": "F4-EQ-03",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -14471,6 +14968,7 @@
       },
       "confidence": 0.92,
       "id": "F4-EQ-04",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -14500,6 +14998,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F4-TRAY-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14529,6 +15028,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F4-COND-02",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14558,6 +15058,7 @@
       },
       "confidence": 0.92,
       "id": "F4-EQ-05",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -14587,6 +15088,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F4-TRAY-04",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14616,6 +15118,7 @@
       "category": "电气配管",
       "material": "plastic",
       "id": "F4-COND-03",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14645,6 +15148,7 @@
       },
       "confidence": 0.92,
       "id": "F4-EQ-06",
+      "recognition_method": "anchor",
       "material": "steel",
       "rebar": {}
     },
@@ -14673,6 +15177,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F1-PIPE-11",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14701,6 +15206,7 @@
       "category": "给水管道",
       "material": "steel",
       "id": "F1-PIPE-12",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14729,6 +15235,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F1-PIPE-13",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14757,6 +15264,7 @@
       "category": "排水管道",
       "material": "steel",
       "id": "F1-PIPE-14",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14785,6 +15293,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F1-PIPE-15",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14813,6 +15322,7 @@
       "category": "消防管道",
       "material": "steel",
       "id": "F1-PIPE-16",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14841,6 +15351,7 @@
       "category": "空调水管道",
       "material": "steel",
       "id": "F1-PIPE-17",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     },
@@ -14870,6 +15381,7 @@
       "category": "电缆桥架",
       "material": "steel",
       "id": "F1-TRAY-05",
+      "recognition_method": "anchor",
       "rebar": {},
       "tags": []
     }

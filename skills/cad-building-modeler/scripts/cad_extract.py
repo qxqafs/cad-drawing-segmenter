@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.2.0）
+cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.3.0）
 
 输入：cad_segmenter.py 的输出目录（result.json + segments/*.dxf）
 能力：按标准标注语法识别 柱/基础/基础梁/梁/板/墙/门窗/楼梯 + 给排水/消防/暖通/电气 管道风管桥架配管设备，
@@ -19,6 +19,7 @@ import json
 import math
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -35,14 +36,30 @@ from quantities import parse_stirrup  # noqa: E402
 RE_COL = re.compile(r"^([A-Za-z]+\d+)(?:\([^)]*\))?\s+(\d+)×(\d+)\s+(.+?)\s*@([A-Za-z]\d+)$")
 RE_PILE = re.compile(r"^([A-Za-z]+\d+)\s+D(\d+)\s+L(\d+)\s+@([A-Za-z]\d+)$")
 RE_FOOT = re.compile(r"^([A-Za-z]+\d+)\s+(\d+)×(\d+)×(\d+)(?:\s+(.+?))?\s+@([A-Za-z]\d+)$")
-RE_BEAM = re.compile(r"^([A-Za-z]+\d+)(?:\((\d+)\))?\s+(\d+)×(\d+)\s+(.+?)\s+@([A-Za-z]\d+)-([A-Za-z]\d+)$")
+RE_BEAM = re.compile(r"^([A-Za-z]+\d+)(?:\(([^)]+)\))?\s+(\d+)×(\d+)\s+(.+?)\s+@([A-Za-z]\d+)-([A-Za-z]\d+)$")
 RE_SLAB = re.compile(r"^([A-Za-z]+\d+)\s+h=(\d+)\s+(.+)\s+@([A-Za-z]\d+)-([A-Za-z]\d+)$")
 RE_WALL = re.compile(r"^([A-Za-z]+\d+)\s+(\d+)\s+(\d+(?:\.\d+)?)\s*(.*?)@([A-Za-z]\d+)-([A-Za-z]\d+)$")
 RE_OPEN = re.compile(r"^([A-Za-z]+\d+)\s+(\d+)×(\d+)\s+@([A-Za-z]\d+)(?:-([A-Za-z]\d+))?$")
 RE_STAIR = re.compile(r"^([A-Za-z]+\d+)\s+(\d+)×(\d+)\s+(\d+)\s+@([A-Za-z]\d+)$")
-RE_MEP_LINEAR = re.compile(r"^(\S+)\s+(.+?)\s+([A-Za-z]\d+)\(([-\d.]+)\)-([A-Za-z]\d+)\(([-\d.]+)\)$")
+RE_MEP_LINEAR = re.compile(r"^(\S+)\s+(.+?)\s+([A-Za-z]\d+)\(([-\d.]+)\)\s*-\s*([A-Za-z]\d+)\(([-\d.]+)\)$")
 RE_EQUIP = re.compile(r"^(\S+)\s+(\S+)\s+(\d+)×(\d+)×(\d+)\s+@([A-Za-z]\d+)(?:\s+z=([-\d.]+))?$")
 RE_VALVE = re.compile(r"^(\S+)\s+DN(\d+)\s+@([A-Za-z]\d+)(?:\s+z=([-\d.]+))?$")
+# v2.3 兼容真实图纸：允许悬挑跨号 KL1(2A)、无 @轴号（按坐标就近推断）、多行集中标注
+RE_BEAM_ANY = re.compile(r"^([A-Za-z]+\d+)(?:\(([^)]+)\))?\s+(\d+)×(\d+)(?:\s+(.*))?$")
+RE_BEAM_HEAD = re.compile(r"^([A-Za-z]+\d+)\(([^)]+)\)\s+(\d+)×(\d+)$")
+RE_COL_NOANCHOR = re.compile(r"^([A-Za-z]+\d+)(?:\([^)]*\))?\s+(\d+)×(\d+)\s+(.+)$")
+RE_PILE_NOANCHOR = re.compile(r"^([A-Za-z]+\d+)\s+D(\d+)\s+L(\d+)(?:\s+(.*))?$")
+RE_FOOT_NOANCHOR = re.compile(r"^([A-Za-z]+\d+)\s+(\d+)×(\d+)×(\d+)(?:\s+(.+))?$")
+RE_SLAB_NOANCHOR = re.compile(r"^([A-Za-z]+\d+)\s+h=(\d+)(?:\s+(.*))?$")
+RE_WALL_NOANCHOR = re.compile(r"^([A-Za-z]+\d+)\s+(\d+)\s+(\d+(?:\.\d+)?)\s*(.*)$")
+RE_OPEN_NOANCHOR = re.compile(r"^([A-Za-z]+\d+)\s+(\d+)×(\d+)(?:\s+(.*))?$")
+RE_EQUIP_NOANCHOR = re.compile(r"^(\S+)\s+(\S+)\s+(\d+)×(\d+)×(\d+)(?:\s+z=([-\d.]+))?$")
+RE_VALVE_NOANCHOR = re.compile(r"^(\S+)\s+DN(\d+)(?:\s+z=([-\d.]+))?$")
+RE_MEP_NOSPAN = re.compile(r"^(\S+)\s+(.+)$")
+RE_STAIR_NOANCHOR = re.compile(r"^([A-Za-z]+\d+)\s+(\d+)×(\d+)\s+(\d+)(?:\s+.*)?$")
+RE_FLOOR_ROW = re.compile(
+    r"^(BASE|B0|基础层|F?(\d{1,2})F?|RF|屋面层|屋面|屋顶层)\s+(-?(?:\d+(?:\.\d+)?))\s+(\d+(?:\.\d+)?)$", re.I)
+REBAR_TOK = re.compile(r"(?:[A-D]?\d+[A-D]\d+|\d*[A-D]\d+@\d+)", re.I)
 
 CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
 CN_FLOOR_NAME = {1: "一层", 2: "二层", 3: "三层", 4: "四层", 5: "五层", 6: "六层",
@@ -64,6 +81,177 @@ def _text_pos(e) -> Tuple[float, float]:
         pass
     ins = e.dxf.insert
     return float(ins[0]), float(ins[1])
+
+
+def normalize_cad_text(raw: Any) -> str:
+    """归一化 CAD 标注：全角→半角、钢筋符号/%% 码、乘号 x/X/*、@ 与 = 空格、h=/DN/PC 等。
+    例：ＫＬ１（２Ａ） ３００＊７００  %%1328@100/200(2)  →  KL1(2A) 300×700  C8@100/200(2)
+    """
+    s = unicodedata.normalize("NFKC", str(raw or ""))
+    for a, b in (("%%130", "A"), ("%%131", "B"), ("%%132", "C"), ("%%133", "D"),
+                 ("%%c", "C"), ("%%C", "C")):
+        s = s.replace(a, b)
+    for ch in ("Φ", "φ", "Ф", "Ø", "ø", "⌀", "∅"):
+        s = s.replace(ch, "C")
+    s = s.replace("✕", "×").replace("╳", "×").replace("＊", "×")
+    s = re.sub(r"(?<=\d)\s*[xX*]\s*(?=\d)", "×", s)
+    s = re.sub(r"\s*×\s*", "×", s)
+    # @ 后接轴号（字母+数字）时保留前导空格（GTJ 标注约定 "文字 @A1-B2"）；箍筋 C8@100 保持紧凑
+    s = re.sub(r"\s*@\s*(?=[A-Za-z]+\d+(?:-|\)|\s|$))", " @", s)
+    s = re.sub(r"\s*@\s*(?![A-Za-z]+\d+(?:-|\)|\s|$))", "@", s)
+    s = re.sub(r"\s*=\s*", "=", s)
+    s = re.sub(r"\bDN\s+(?=\d)", "DN", s, flags=re.I)
+    s = re.sub(r"\bPC\s+(?=\d)", "PC", s, flags=re.I)
+    s = re.sub(r"\bh\s*=\s*", "h=", s)
+    s = re.sub(r"\b([DL])\s+(?=\d)", r"\1", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def _layer_role(layer: str) -> Optional[str]:
+    """把图层名归一为构件角色：兼容标准 GTJ/GQI 图层，也兼容真实图纸常见中文图层名。"""
+    L = str(layer or "")
+    U = L.upper()
+    if U.startswith("GQI") or "GQI-" in U:
+        if "设备" in L:
+            return "equipment"
+        if "阀门" in L:
+            return "valve"
+        return "mep"
+    if not L:
+        return None
+    if "原位" in L:
+        return "beam_original"
+    if "基础梁" in L:
+        return "foundation_beam"
+    if any(k in L for k in ("基础", "承台", "桩")):
+        return "footing"
+    if "楼梯" in L:
+        return "stair"
+    if "轴" in L:
+        return "grid"
+    if "门窗" in L:
+        if "门" in L and "窗" not in L:
+            return "door"
+        if "窗" in L and "门" not in L:
+            return "window"
+        return "opening"
+    if "门" in L:
+        return "door"
+    if "窗" in L:
+        return "window"
+    if "梁" in L:
+        return "beam"
+    if "板" in L:
+        return "slab"
+    if "墙" in L:
+        return "wall"
+    if "柱" in L:
+        return "column"
+    if any(k in L for k in ("给水", "排水", "消防", "空调水", "空调风", "防排烟", "通风",
+                             "强电", "弱电", "火灾报警", "配管", "桥架", "风管")):
+        return "mep"
+    return None
+
+
+def _collect_text_items(doc: Any) -> List[Dict[str, Any]]:
+    """单遍读取 TEXT/MTEXT，返回归一化后的文本项（含原始坐标）。"""
+    items: List[Dict[str, Any]] = []
+    for ent in doc.modelspace().query("TEXT MTEXT"):
+        raw = _text_value(ent)
+        if not raw:
+            continue
+        layer = str(ent.dxf.get("layer", ""))
+        x, y = _text_pos(ent)
+        items.append({"idx": len(items), "layer": layer, "raw": raw,
+                      "txt": normalize_cad_text(raw), "x": x, "y": y,
+                      "role": _layer_role(layer)})
+    return items
+
+
+def _grid_from_items(items: List[Dict[str, Any]]) -> Tuple[Dict[str, Tuple[float, float]], Optional[Tuple[float, float]]]:
+    raw: Dict[str, Tuple[float, float]] = {}
+    for it in items:
+        L = it["layer"]
+        if "轴网" not in L and "轴线" not in L:
+            continue
+        m = re.match(r"^([A-Za-z]+)(\d+)$", it["txt"])
+        if m:
+            raw[f"{m.group(1).upper()}{m.group(2)}"] = (it["x"], it["y"])
+    if len(raw) < 2:
+        return {}, None
+    ox = min(p[0] for p in raw.values()); oy = min(p[1] for p in raw.values())
+    return ({k: (round((p[0] - ox) / 1000.0, 3), round((p[1] - oy) / 1000.0, 3))
+             for k, p in raw.items()}, (ox, oy))
+
+
+def _floor_key_from_token(tok: str, elev: Optional[float] = None) -> Optional[str]:
+    t = normalize_cad_text(tok).upper()
+    if "基础" in t or t in {"BASE", "B0"}:
+        return "BASE"
+    if "屋面" in t or "屋顶" in t or t == "RF":
+        return "RF"
+    m = re.match(r"^F?(-?\d{1,2})F?$", t)
+    if m:
+        n = int(m.group(1))
+        if n == 0:
+            return "BASE" if (elev is not None and elev < 0) else None
+        if 1 <= n <= 30:
+            return str(n)
+    return None
+
+
+def parse_floor_table(sheet_docs: List[Tuple[Dict[str, Any], Any]], items_cache: Optional[Dict[int, List[Dict[str, Any]]]] = None) -> List[Dict[str, Any]]:
+    """从结构层高表/楼层表识别层号、标高、层高（B 站 BIMMAKE「识别楼层表」同类做法）。
+    支持整行文本（`2F 4.200 3.600`）和表格多单元行（同 y、x 递增的三个文字）。"""
+    out: List[Dict[str, Any]] = []
+    seen = set()
+    for sh, doc in sheet_docs:
+        cls = sh.get("classification") or {}
+        title = str(cls.get("title") or "")
+        items = (items_cache or {}).get(id(doc)) or _collect_text_items(doc)
+        joined = " ".join(it["txt"] for it in items[:200])
+        if not (any(k in (title + " " + joined) for k in ("楼层表", "层高表", "结构层高", "楼层标高"))
+                or any("楼层" in it["layer"] or "层高" in it["layer"] for it in items)):
+            continue
+        # 1) 整行文本
+        for it in items:
+            m = RE_FLOOR_ROW.match(it["txt"])
+            if not m:
+                continue
+            key = _floor_key_from_token(m.group(1), float(m.group(3)))
+            if not key:
+                continue
+            elev = round(float(m.group(3)), 3); h = round(float(m.group(4)), 3)
+            if h <= 0.5 or h > 30:
+                continue
+            if key not in seen:
+                seen.add(key); out.append({"key": key, "elevation": elev, "height": h})
+        if out:
+            continue
+        # 2) 表格多单元：按 y 行聚类，取「层号 + 标高 + 层高」三格
+        rows: List[Dict[str, Any]] = []
+        for it in sorted(items, key=lambda z: (-z["y"], z["x"])):
+            row = next((r for r in rows if abs(r["y"] - it["y"]) <= 250.0), None)
+            if row is None:
+                row = {"y": it["y"], "cells": []}; rows.append(row)
+            row["cells"].append(it)
+        for row in rows:
+            cells = sorted(row["cells"], key=lambda z: z["x"])
+            for i in range(len(cells) - 2):
+                a, b, c = cells[i]["txt"], cells[i + 1]["txt"], cells[i + 2]["txt"]
+                if not (re.match(r"^-?(?:\d+(?:\.\d+)?)$", b) and re.match(r"^\d+(?:\.\d+)?$", c)):
+                    continue
+                key = _floor_key_from_token(a, float(b))
+                if not key:
+                    continue
+                elev = round(float(b), 3); h = round(float(c), 3)
+                if h <= 0.5 or h > 30:
+                    continue
+                if key not in seen:
+                    seen.add(key); out.append({"key": key, "elevation": elev, "height": h})
+                break
+    return out
 
 
 def floor_key_from_text(text: str) -> Optional[str]:
@@ -88,8 +276,8 @@ def floor_key_from_text(text: str) -> Optional[str]:
     return None
 
 
-def build_storey_defs(sheet_docs: List[Tuple[Dict[str, Any], Any]]) -> Tuple[List[Dict[str, Any]], Dict[str, Tuple[str, str, float, float]], bool]:
-    """由分割图纸的 floor/title 与墙标注高度动态推断楼层表。"""
+def build_storey_defs(sheet_docs: List[Tuple[Dict[str, Any], Any]], items_cache: Optional[Dict[int, List[Dict[str, Any]]]] = None) -> Tuple[List[Dict[str, Any]], Dict[str, Tuple[str, str, float, float]], bool]:
+    """由分割图纸的 floor/title、墙标注高度动态推断楼层表；若图纸含楼层表/层高表则以其为准。"""
     keys: List[str] = []
     wall_heights: Dict[str, List[float]] = {}
     for sh, doc in sheet_docs:
@@ -97,10 +285,10 @@ def build_storey_defs(sheet_docs: List[Tuple[Dict[str, Any], Any]]) -> Tuple[Lis
         title = cls.get("title", "")
         key = floor_key_from_text(cls.get("floor", "")) or floor_key_from_text(title) or "1"
         keys.append(key)
-        for ent in doc.modelspace().query("TEXT MTEXT"):
-            if str(ent.dxf.get("layer", "")) != "GTJ-墙":
+        for it in ((items_cache or {}).get(id(doc)) or _collect_text_items(doc)):
+            if it["role"] != "wall":
                 continue
-            m = RE_WALL.match(_text_value(ent))
+            m = RE_WALL.match(it["txt"]) or RE_WALL_NOANCHOR.match(it["txt"])
             if m:
                 try:
                     hv = float(m.group(3))
@@ -137,8 +325,30 @@ def build_storey_defs(sheet_docs: List[Tuple[Dict[str, Any], Any]]) -> Tuple[Lis
         h = round(_modal_h("RF", 3.0), 3)
         storeys.append({"id": "RF", "name": "屋面层", "elevation": round(elev, 3), "height": h})
         defs["RF"] = ("RF", "屋面层", round(elev, 3), h)
-    return storeys, defs, has_roof
 
+    # v2.3：优先采用图纸中的楼层表/层高表（层号、标高、层高），覆盖墙高推断值
+    table = parse_floor_table(sheet_docs, items_cache)
+    if table:
+        by_id: Dict[str, Dict[str, Any]] = {s["id"]: dict(s) for s in storeys}
+        for row in table:
+            k = row["key"]
+            if k == "BASE":
+                sid, name = "BASE", "基础层"
+            elif k == "RF":
+                sid, name = "RF", "屋面层"
+            else:
+                n = int(k); sid, name = f"F{n}", CN_FLOOR_NAME.get(n, f"{n}层")
+            entry: Dict[str, Any] = {"id": sid, "name": name,
+                                     "elevation": round(row["elevation"], 3), "height": round(row["height"], 3)}
+            if sid == "BASE":
+                entry["convention"] = "基础底面标高"
+            by_id[sid] = entry
+        order = {"BASE": -1, "RF": 9999}
+        ordered = sorted(by_id.values(), key=lambda x: (order.get(x["id"], int(x["id"][1:]) if x["id"].startswith("F") and x["id"][1:].isdigit() else 500)))
+        storeys = ordered
+        defs = {x["id"]: (x["id"], x["name"], round(x["elevation"], 3), round(x["height"], 3)) for x in ordered}
+        has_roof = "RF" in defs
+    return storeys, defs, has_roof
 
 def _infer_storey_key(title: str, floor: str = "") -> str:
     return floor_key_from_text(floor) or floor_key_from_text(title) or "1"
@@ -228,6 +438,109 @@ def _point_to_seg_dist(px, py, x1, y1, x2, y2) -> float:
     return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
 
 
+def _nearest_grid_point(pos, grid: Dict[str, Tuple[float, float]], tol: float = 1.6) -> Optional[str]:
+    if pos is None or not grid:
+        return None
+    best = min(grid.items(), key=lambda kv: math.hypot(pos[0] - kv[1][0], pos[1] - kv[1][1]))
+    d = math.hypot(pos[0] - best[1][0], pos[1] - best[1][1])
+    return best[0] if d <= tol else None
+
+
+def _grid_segments(grid: Dict[str, Tuple[float, float]]) -> List[Tuple[str, str, float, float, float, float]]:
+    axes = _grid_axes(grid)
+    xs = sorted(axes["x"].items(), key=lambda kv: kv[1])
+    ys = sorted(axes["y"].items(), key=lambda kv: kv[1])
+    segs = []
+    for i in range(len(xs) - 1):
+        for yl, _ in ys:
+            a, b = xs[i][0] + yl, xs[i + 1][0] + yl
+            if a in grid and b in grid:
+                segs.append((a, b, grid[a][0], grid[a][1], grid[b][0], grid[b][1]))
+    for j in range(len(ys) - 1):
+        for xl, _ in xs:
+            a, b = xl + ys[j][0], xl + ys[j + 1][0]
+            if a in grid and b in grid:
+                segs.append((a, b, grid[a][0], grid[a][1], grid[b][0], grid[b][1]))
+    return segs
+
+
+def _nearest_grid_segment(pos, grid: Dict[str, Tuple[float, float]], tol: float = 1.2) -> Optional[Tuple[str, str]]:
+    if pos is None or not grid:
+        return None
+    best = None
+    for a, b, x1, y1, x2, y2 in _grid_segments(grid):
+        d = _point_to_seg_dist(pos[0], pos[1], x1, y1, x2, y2)
+        if best is None or d < best[0]:
+            best = (d, a, b)
+    if best and best[0] <= tol:
+        return best[1], best[2]
+    return None
+
+
+def _locate_bay(pos, grid: Dict[str, Tuple[float, float]], tol: float = 0.35) -> Optional[Tuple[str, str]]:
+    if pos is None or not grid:
+        return None
+    axes = _grid_axes(grid)
+    xs = sorted(axes["x"].items(), key=lambda kv: kv[1])
+    ys = sorted(axes["y"].items(), key=lambda kv: kv[1])
+    coord_key = {(round(v[0], 3), round(v[1], 3)): k for k, v in grid.items()}
+    best = None
+    for i in range(len(xs) - 1):
+        x0, x1 = xs[i][1], xs[i + 1][1]
+        for j in range(len(ys) - 1):
+            y0, y1 = ys[j][1], ys[j + 1][1]
+            inside = (x0 - tol <= pos[0] <= x1 + tol) and (y0 - tol <= pos[1] <= y1 + tol)
+            cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+            d = math.hypot(pos[0] - cx, pos[1] - cy)
+            if inside:
+                cand = (0.0, d, xs[i][0] + ys[j][0], xs[i + 1][0] + ys[j + 1][0])
+            else:
+                cand = (1.0, d, xs[i][0] + ys[j][0], xs[i + 1][0] + ys[j + 1][0])
+            if (cand[0] == 0.0 or d <= 2.0) and (best is None or (cand[0], cand[1]) < (best[0], best[1])):
+                best = cand
+    if best and best[2] in grid and best[3] in grid:
+        return best[2], best[3]
+    return None
+
+
+def _project_to_seg(px, py, x1, y1, x2, y2) -> Tuple[float, float, float]:
+    dx, dy = x2 - x1, y2 - y1
+    L2 = dx * dx + dy * dy
+    if L2 < 1e-12:
+        return x1, y1, math.hypot(px - x1, py - y1)
+    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / L2))
+    qx, qy = x1 + t * dx, y1 + t * dy
+    return qx, qy, math.hypot(px - qx, py - qy)
+
+
+def _is_rebar_line(t: str) -> bool:
+    if not t or "×" in t or "=" in t or "@" in t and re.search(r"@[A-Za-z]\d+", t):
+        return False
+    return bool(re.fullmatch(r"[0-9A-Za-z+()/,.;@\s]+", t) and REBAR_TOK.search(t))
+
+
+def _parse_span(span_tok: Optional[str]) -> Tuple[Optional[int], int]:
+    if not span_tok:
+        return None, 0
+    m = re.match(r"^(\d+)([AB]?)$", str(span_tok).upper())
+    if not m:
+        return None, 0
+    return int(m.group(1)), (1 if m.group(2) == "A" else 2 if m.group(2) == "B" else 0)
+
+
+def _parse_beam_fields(txt: str) -> Optional[Dict[str, Any]]:
+    """解析梁标注：支持有 @A1-B2、无轴号、跨度带悬挑 KL1(2A)、多行合并后的文本。"""
+    m = RE_BEAM.match(txt)
+    if m:
+        return {"name": m.group(1), "span": m.group(2), "w": int(m.group(3)), "h": int(m.group(4)),
+                "rest": m.group(5), "ga": m.group(6).upper(), "gb": m.group(7).upper()}
+    m = RE_BEAM_ANY.match(txt)
+    if m:
+        return {"name": m.group(1), "span": m.group(2), "w": int(m.group(3)), "h": int(m.group(4)),
+                "rest": (m.group(5) or "").strip(), "ga": None, "gb": None}
+    return None
+
+
 def _mep_system(layer: str, name: str) -> str:
     if "给水" in layer: return "给水"
     if "排水" in layer: return "排水"
@@ -256,18 +569,34 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
         fp = seg / (sh.get("export_file") or "")
         if fp.exists():
             sheet_docs.append((sh, ezdxf.readfile(str(fp))))
+
+    # v2.3：单遍采集并归一化全部文字（全角/钢筋符号/乘号/空格），供网格、楼层表与构件识别复用
+    items_cache: Dict[int, List[Dict[str, Any]]] = {}
+    normalized_changed = 0
+    role_counts: Dict[str, int] = {}
+    for _sh, doc in sheet_docs:
+        its = _collect_text_items(doc)
+        items_cache[id(doc)] = its
+        for it in its:
+            if it["txt"] != it["raw"]:
+                normalized_changed += 1
+            if it["role"]:
+                role_counts[it["role"]] = role_counts.get(it["role"], 0) + 1
+
     # 1) 全局网格：取第一张含 >=2 个轴网交点的图纸
     grid: Dict[str, Tuple[float, float]] = {}
     for sh, doc in sheet_docs:
-        g = _parse_grid_from_sheet(doc.modelspace())
+        g, _origin = _grid_from_items(items_cache[id(doc)])
         if len(g) >= 2:
             grid = g
             break
     if not grid:
         raise ValueError("未能在分割图纸中找到轴网交点标注（图层含“轴网/轴线”的 A1/B2 形式文字）")
     axes = _grid_axes(grid)
-    # 2) 动态楼层表：从各张图的 floor/title 与墙高标注推导楼层数、层高、标高
-    storeys, storey_defs, has_roof = build_storey_defs(sheet_docs)
+
+    # 2) 动态楼层表：标题/墙高推断；若图纸含楼层表/层高表则以其为准
+    storeys, storey_defs, has_roof = build_storey_defs(sheet_docs, items_cache)
+    floor_table = parse_floor_table(sheet_docs, items_cache)
     max_floor = max([int(k[1:]) for k in storey_defs if k.startswith("F") and k[1:].isdigit()] or [1])
 
     elements: List[Dict[str, Any]] = []
@@ -275,12 +604,25 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
     unmatched: List[Dict[str, str]] = []
     parsed = 0
     seen = set()
+    rec: Dict[str, Any] = {
+        "normalized_texts": normalized_changed,
+        "layer_roles": dict(sorted(role_counts.items())),
+        "methods": {},
+        "confidence_buckets": {"high>=0.9": 0, "medium0.8-0.9": 0, "low<0.8": 0},
+        "multiline_clusters": 0,
+        "inferred_positions": 0,
+        "original_annotations": 0,
+        "floor_table_rows": len(floor_table),
+        "low_confidence_count": 0,
+        "low_confidence_sample": [],
+    }
+    low_conf: List[Dict[str, Any]] = []
 
-    def add(el: Dict[str, Any]) -> None:
+    def add(el: Dict[str, Any], method: str = "anchor") -> Optional[Dict[str, Any]]:
         nonlocal parsed
         key = (el["storey"], el["kind"], el.get("name"), json.dumps(el["geometry"], sort_keys=True, ensure_ascii=False))
         if key in seen:
-            return
+            return None
         seen.add(key)
         prefix = {"column": "COL", "footing": "FDN", "pile": "PILE", "pile_cap": "CAP", "beam": "BEAM",
                   "slab": "SLAB", "wall": "WALL", "door": "DOOR", "window": "WIN", "stair": "STAIR",
@@ -289,116 +631,305 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
         k = f"{el['storey']}-{prefix}"
         counters[k] = counters.get(k, 0) + 1
         el["id"] = f"{k}-{counters[k]:02d}"
+        el["recognition_method"] = method
+        conf = float(el.get("confidence", 0.9))
+        if conf >= 0.9:
+            rec["confidence_buckets"]["high>=0.9"] += 1
+        elif conf >= 0.8:
+            rec["confidence_buckets"]["medium0.8-0.9"] += 1
+        else:
+            rec["confidence_buckets"]["low<0.8"] += 1
+        if conf < 0.85:
+            low_conf.append({"id": el["id"], "category": el["category"], "storey": el["storey"],
+                             "name": el.get("name"), "confidence": conf, "method": method,
+                             "sheet": el.get("source", {}).get("drawing_no")})
+        rec["methods"][method] = rec["methods"].get(method, 0) + 1
+        if method not in ("anchor", "direct"):
+            rec["inferred_positions"] += 1
         elements.append(el)
         parsed += 1
+        return el
 
     for sh, doc in sheet_docs:
         cls = sh.get("classification") or {}
         title = cls.get("title", "")
         no = cls.get("drawing_no") or sh.get("sheet_no", "")
-        msp = doc.modelspace()
-        sheet_grid = _parse_grid_from_sheet(msp) or grid
+        items = items_cache[id(doc)]
+        sheet_grid, grid_origin = _grid_from_items(items)
+        if len(sheet_grid) < 2:
+            sheet_grid, grid_origin = grid, None
         skey = _infer_storey_key(title, cls.get("floor", ""))
         sid_candidate = skey if skey in {"BASE", "RF"} else f"F{int(skey)}"
         storey = sid_candidate if sid_candidate in storey_defs else "F1"
         _, sname, elev, height = _storey_info(storey, storey_defs)
         top_z = elev + height
-        # 该层墙缓存，供门窗找宿主
         walls_here = [e for e in elements if e["kind"] == "wall" and e["storey"] == storey]
+        sheet_beams: List[Dict[str, Any]] = []
+        consumed: set = set()
+        sheet_originals: List[Dict[str, Any]] = []
 
-        for ent in msp.query("TEXT MTEXT"):
-            layer = str(ent.dxf.get("layer", ""))
-            txt = _text_value(ent)
-            if not txt:
+        def pos_of(it: Dict[str, Any]) -> Optional[Tuple[float, float]]:
+            if grid_origin is None:
+                return None
+            return ((it["x"] - grid_origin[0]) / 1000.0, (it["y"] - grid_origin[1]) / 1000.0)
+
+        def mk_src(layer: str) -> Dict[str, Any]:
+            return {"sheet": sh.get("sheet_id"), "title": title, "drawing_no": no, "layer": layer}
+
+        def emit_beam(f: Dict[str, Any], layer: str, method: str, conf: float,
+                      extra_source: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+            name, w, h, rest = f["name"], f["w"], f["h"], (f.get("rest") or "")
+            ga, gb = f.get("ga"), f.get("gb")
+            if not ga or not gb or ga not in sheet_grid or gb not in sheet_grid:
+                return None
+            x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
+            rb = _parse_rebar_tokens(rest.upper())
+            up = name.upper()
+            is_fdn = ("基础梁" in layer) or layer == "foundation_beam" or "基础梁" in title
+            if is_fdn or up.startswith(("JCL", "JC")):
+                cat = "基础梁"
+            elif up.startswith("WKL"):
+                cat = "屋面框架梁"
+            elif up.startswith("KL"):
+                cat = "框架梁"
+            elif up.startswith("LL"):
+                cat = "连梁"
+            elif up.startswith("QL"):
+                cat = "圈梁"
+            elif up.startswith("GL"):
+                cat = "过梁"
+            else:
+                cat = "非框架梁"
+            z1 = (elev + height) if (cat == "基础梁" and storey == "BASE") else (elev if cat == "基础梁" else top_z)
+            src = mk_src(layer)
+            if extra_source:
+                src.update(extra_source)
+            el: Dict[str, Any] = {
+                "kind": "beam", "category": cat, "discipline": "structure", "storey": storey, "name": name,
+                "geometry": {"x1": x1, "y1": y1, "z1": z1, "x2": x2, "y2": y2, "z2": z1,
+                             "width": w / 1000.0, "height": h / 1000.0},
+                "rebar": {"top": rb.get("top", ""), "bottom": rb.get("bottom", ""),
+                          "stirrup": rb.get("stirrup", ""), "side": rb.get("side", "")},
+                "concrete_grade": "C30", "source": src, "confidence": conf,
+            }
+            span_count, cantilever = _parse_span(f.get("span"))
+            if span_count is not None:
+                el["span_count"] = span_count
+                el["cantilever"] = cantilever
+            added = add(el, method)
+            if added is not None:
+                sheet_beams.append(added)
+            return added
+
+        # ---------- 1) 多行平法集中标注聚类（B 站 GTJ 梁“提取集中标注/原位标注”做法） ----------
+        headers = [it for it in items
+                   if it["role"] in ("beam", "foundation_beam") and RE_BEAM_HEAD.match(it["txt"])]
+        for hdr in headers:
+            if hdr["idx"] in consumed:
                 continue
-            source = {"sheet": sh.get("sheet_id"), "title": title, "drawing_no": no, "layer": layer}
+            hp = pos_of(hdr)
+            if hp is None:
+                continue
+            cands = []
+            for it in items:
+                if it["idx"] in consumed or it["idx"] == hdr["idx"]:
+                    continue
+                if it["role"] not in ("beam", "foundation_beam") or not _is_rebar_line(it["txt"]):
+                    continue
+                p2 = pos_of(it)
+                if p2 is None:
+                    continue
+                d = math.hypot(p2[0] - hp[0], p2[1] - hp[1])
+                if d <= 1.5:
+                    cands.append((d, it))
+            if not cands:
+                continue
+            cands.sort(key=lambda z: z[0])
+            parts = [it for _, it in cands[:4]]
+            combined = hdr["txt"] + " " + " ".join(p["txt"] for p in parts)
+            f = _parse_beam_fields(combined)
+            if not f:
+                continue
+            if not f.get("ga"):
+                seg = _nearest_grid_segment(hp, sheet_grid, 1.2)
+                if not seg:
+                    for c in [hdr] + parts:
+                        consumed.add(c["idx"])
+                    unmatched.append({"sheet": no, "layer": hdr["layer"], "text": combined,
+                                      "reason": "多行集中标注未找到邻近轴线/梁段"})
+                    continue
+                f["ga"], f["gb"] = seg
+            consumed.update([hdr["idx"]] + [p["idx"] for p in parts])
+            rec["multiline_clusters"] += 1
+            emit_beam(f, hdr["layer"], "multiline_concentrated", 0.9,
+                      {"annotation_mode": "multi_line_concentrated", "matched_lines": len(parts) + 1})
+
+        # ---------- 2) 逐条标注解析（优先 @轴号，缺失时按坐标就近推断） ----------
+        for it in items:
+            if it["idx"] in consumed:
+                continue
+            layer = it["layer"]
+            role = it["role"]
+            txt = it["txt"]
+            if not txt or role in (None, "grid"):
+                continue
+            if role == "beam_original":
+                sheet_originals.append(it)
+                continue
+            src = mk_src(layer)
+            pos = pos_of(it)
             try:
-                if layer == "GTJ-柱":
+                if role == "column":
                     m = RE_COL.match(txt)
-                    if not m:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, w, d, rest, gname = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4), m.group(5).upper()
-                    if gname not in sheet_grid:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    x, y = sheet_grid[gname]
-                    rb = _parse_rebar_tokens(rest)
+                    method, conf = "anchor", 0.95
+                    if m:
+                        name, w, d, rest, gname = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4), m.group(5).upper()
+                        if gname not in sheet_grid:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        x, y = sheet_grid[gname]
+                    else:
+                        m2 = RE_COL_NOANCHOR.match(txt)
+                        if not m2:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        name, w, d, rest = m2.group(1), int(m2.group(2)), int(m2.group(3)), m2.group(4)
+                        gp = _nearest_grid_point(pos, sheet_grid)
+                        if not gp:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到邻近轴网交点"}); continue
+                        x, y = sheet_grid[gp]; method, conf = "inferred_grid_point", 0.82
+                    rb = _parse_rebar_tokens(rest.upper())
                     up = name.upper()
-                    cat = "构造柱" if up.startswith("GZ") else ("暗柱" if up.startswith("AZ") else "框架柱")
+                    if up.startswith("GZ"):
+                        cat = "构造柱"
+                    elif up.startswith(("AZ", "AZZ", "GHJ", "YBZ", "GBZ")):
+                        cat = "暗柱"
+                    elif up.startswith("DZ"):
+                        cat = "端柱"
+                    else:
+                        cat = "框架柱"
                     add({"kind": "column", "category": cat, "discipline": "structure", "storey": storey, "name": name,
                          "geometry": {"x": x, "y": y, "z": elev, "width": w / 1000.0, "depth": d / 1000.0, "height": height},
                          "rebar": {"main": rb.get("main", ""), "stirrup": rb.get("stirrup", "")},
-                         "concrete_grade": "C30", "source": source, "confidence": 0.95})
-                elif layer == "GTJ-基础":
+                         "concrete_grade": "C30", "source": src, "confidence": conf}, method)
+
+                elif role == "footing":
+                    handled = False
                     mp = RE_PILE.match(txt)
-                    if mp:
+                    method, conf = "anchor", 0.95
+                    if not mp:
+                        mp2 = RE_PILE_NOANCHOR.match(txt)
+                        if mp2:
+                            gp = _nearest_grid_point(pos, sheet_grid)
+                            if gp:
+                                name, dia, L = mp2.group(1), int(mp2.group(2)), int(mp2.group(3))
+                                x, y = sheet_grid[gp]; method, conf = "inferred_grid_point", 0.82
+                                add({"kind": "pile", "category": "桩", "discipline": "structure", "storey": storey, "name": name,
+                                     "geometry": {"x": x, "y": y, "z": round(elev - L / 1000.0, 3), "width": dia / 1000.0,
+                                                  "depth": dia / 1000.0, "height": L / 1000.0, "diameter": dia / 1000.0},
+                                     "concrete_grade": "C35", "source": src, "confidence": conf}, method)
+                                handled = True
+                    elif mp:
                         name, dia, L, gname = mp.group(1), int(mp.group(2)), int(mp.group(3)), mp.group(4).upper()
                         if gname in sheet_grid:
                             x, y = sheet_grid[gname]
                             add({"kind": "pile", "category": "桩", "discipline": "structure", "storey": storey, "name": name,
-                                 "geometry": {"x": x, "y": y, "z": round(elev - L / 1000.0, 3), "width": dia / 1000.0, "depth": dia / 1000.0,
-                                              "height": L / 1000.0, "diameter": dia / 1000.0},
-                                 "concrete_grade": "C35", "source": source, "confidence": 0.95})
+                                 "geometry": {"x": x, "y": y, "z": round(elev - L / 1000.0, 3), "width": dia / 1000.0,
+                                              "depth": dia / 1000.0, "height": L / 1000.0, "diameter": dia / 1000.0},
+                                 "concrete_grade": "C35", "source": src, "confidence": conf}, method)
+                        else:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt})
+                        handled = True
+                    if handled:
                         continue
                     m = RE_FOOT.match(txt)
-                    if not m:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, w, d, h, rest, gname = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4)), (m.group(5) or ""), m.group(6).upper()
-                    if gname not in sheet_grid:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    x, y = sheet_grid[gname]
+                    method, conf = "anchor", 0.94
+                    if m:
+                        name, w, d, h, rest, gname = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4)), (m.group(5) or ""), m.group(6).upper()
+                        if gname not in sheet_grid:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        x, y = sheet_grid[gname]
+                    else:
+                        m2 = RE_FOOT_NOANCHOR.match(txt)
+                        if not m2:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        name, w, d, h, rest = m2.group(1), int(m2.group(2)), int(m2.group(3)), int(m2.group(4)), (m2.group(5) or "")
+                        gp = _nearest_grid_point(pos, sheet_grid)
+                        if not gp:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到邻近轴网交点"}); continue
+                        x, y = sheet_grid[gp]; method, conf = "inferred_grid_point", 0.82
                     up = name.upper()
-                    if up.startswith("CT"): cat = "承台"
-                    elif up.startswith(("TJ", "TJB")): cat = "条形基础"
-                    elif up.startswith(("FB", "FBP")): cat = "筏板基础"
-                    else: cat = "独立基础"
+                    if up.startswith("CT"):
+                        cat = "承台"
+                    elif up.startswith(("TJ", "TJB")):
+                        cat = "条形基础"
+                    elif up.startswith(("FB", "FBP")):
+                        cat = "筏板基础"
+                    else:
+                        cat = "独立基础"
                     kind = "pile_cap" if cat == "承台" else "footing"
-                    rebar = {"bottom": rest.strip()} if rest.strip() else {}
+                    rebar = {"bottom": rest.strip().upper()} if rest.strip() else {}
                     fz = elev if storey == "BASE" else round(elev - h / 1000.0, 3)
                     add({"kind": kind, "category": cat, "discipline": "structure", "storey": storey, "name": name,
                          "geometry": {"x": x, "y": y, "z": fz, "width": w / 1000.0, "depth": d / 1000.0, "height": h / 1000.0},
-                         "rebar": rebar, "concrete_grade": "C30", "source": source, "confidence": 0.94})
-                elif layer in ("GTJ-梁", "GTJ-基础梁"):
-                    m = RE_BEAM.match(txt)
-                    if not m:
+                         "rebar": rebar, "concrete_grade": "C30", "source": src, "confidence": conf}, method)
+
+                elif role in ("beam", "foundation_beam"):
+                    f = _parse_beam_fields(txt)
+                    if not f:
                         unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, _, w, h, rest, ga, gb = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5), m.group(6).upper(), m.group(7).upper()
-                    if ga not in sheet_grid or gb not in sheet_grid:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
-                    rb = _parse_rebar_tokens(rest)
-                    up = name.upper()
-                    if layer == "GTJ-基础梁" or up.startswith(("JCL", "JC")): cat = "基础梁"
-                    elif up.startswith("WKL"): cat = "屋面框架梁"
-                    elif up.startswith("KL"): cat = "框架梁"
-                    elif up.startswith("LL"): cat = "连梁"
-                    elif up.startswith("QL"): cat = "圈梁"
-                    elif up.startswith("GL"): cat = "过梁"
-                    else: cat = "非框架梁"
-                    z1 = (elev + height) if (cat == "基础梁" and storey == "BASE") else (elev if cat == "基础梁" else top_z)
-                    add({"kind": "beam", "category": cat, "discipline": "structure", "storey": storey, "name": name,
-                         "geometry": {"x1": x1, "y1": y1, "z1": z1, "x2": x2, "y2": y2, "z2": z1, "width": w / 1000.0, "height": h / 1000.0},
-                         "rebar": {"top": rb.get("top", ""), "bottom": rb.get("bottom", ""), "stirrup": rb.get("stirrup", ""), "side": rb.get("side", "")},
-                         "concrete_grade": "C30", "source": source, "confidence": 0.93})
-                elif layer == "GTJ-板":
+                    method, conf = "anchor", 0.93
+                    if not (f.get("ga") and f.get("gb") and f["ga"] in sheet_grid and f["gb"] in sheet_grid):
+                        if f.get("ga") or f.get("gb"):
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        seg = _nearest_grid_segment(pos, sheet_grid, 1.2)
+                        if not seg:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到邻近轴线梁段"}); continue
+                        f["ga"], f["gb"] = seg
+                        method = "inferred_span"
+                        conf = 0.84 if (f.get("rest") or "").strip() else 0.74
+                    lrole = "foundation_beam" if role == "foundation_beam" else "beam"
+                    added = emit_beam(f, lrole if role == "foundation_beam" else layer, method, conf)
+                    if added is None:
+                        unmatched.append({"sheet": no, "layer": layer, "text": txt})
+
+                elif role == "slab":
                     m = RE_SLAB.match(txt)
-                    if not m:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, h, rest, ga, gb = m.group(1), int(m.group(2)), m.group(3), m.group(4).upper(), m.group(5).upper()
-                    if ga not in sheet_grid or gb not in sheet_grid:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                    method, conf = "anchor", 0.93
+                    if m:
+                        name, h, rest, ga, gb = m.group(1), int(m.group(2)), m.group(3), m.group(4).upper(), m.group(5).upper()
+                        if ga not in sheet_grid or gb not in sheet_grid:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                    else:
+                        m2 = RE_SLAB_NOANCHOR.match(txt)
+                        if not m2:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        name, h, rest = m2.group(1), int(m2.group(2)), (m2.group(3) or "")
+                        bay = _locate_bay(pos, sheet_grid)
+                        if not bay:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到所在柱网格区"}); continue
+                        ga, gb = bay; method, conf = "inferred_bay", 0.82
                     x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
                     x0, y0 = min(x1, x2), min(y1, y2); w, d = abs(x2 - x1), abs(y2 - y1)
                     cat = "悬挑板" if name.upper().startswith("XB") else "现浇板"
                     add({"kind": "slab", "category": cat, "discipline": "structure", "storey": storey, "name": name,
                          "geometry": {"x": x0, "y": y0, "z": top_z, "width": w, "depth": d, "thickness": h / 1000.0},
-                         "rebar": _slab_rebar(rest), "concrete_grade": "C30", "source": source, "confidence": 0.93})
-                elif layer == "GTJ-墙":
+                         "rebar": _slab_rebar(rest.upper()), "concrete_grade": "C30", "source": src, "confidence": conf}, method)
+
+                elif role == "wall":
                     m = RE_WALL.match(txt)
-                    if not m:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, t, H, rest, ga, gb = m.group(1), int(m.group(2)), float(m.group(3)), m.group(4) or "", m.group(5).upper(), m.group(6).upper()
-                    if ga not in sheet_grid or gb not in sheet_grid:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                    method, conf = "anchor", 0.9
+                    if m:
+                        name, t, H, rest, ga, gb = m.group(1), int(m.group(2)), float(m.group(3)), m.group(4) or "", m.group(5).upper(), m.group(6).upper()
+                        if ga not in sheet_grid or gb not in sheet_grid:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                    else:
+                        m2 = RE_WALL_NOANCHOR.match(txt)
+                        if not m2:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        name, t, H, rest = m2.group(1), int(m2.group(2)), float(m2.group(3)), m2.group(4) or ""
+                        seg = _nearest_grid_segment(pos, sheet_grid, 1.2)
+                        if not seg:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到邻近轴线墙段"}); continue
+                        ga, gb = seg; method, conf = "inferred_span", 0.8
                     x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
                     up = name.upper()
                     cat = "剪力墙" if up.startswith(("Q", "JLQ", "QZ")) and not up.startswith(("QL", "QZ")) else ("剪力墙" if up.startswith(("JLQ", "QZ")) or re.match(r"^Q\d", up) else "砌体墙")
@@ -409,72 +940,125 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                     el = {"kind": "wall", "category": cat, "discipline": "structure" if cat == "剪力墙" else "architecture",
                           "storey": storey, "name": name,
                           "geometry": {"x1": x1, "y1": y1, "x2": x2, "y2": y2, "z1": elev, "z2": elev, "thickness": t / 1000.0, "height": H, "bottom_z": elev},
-                          "rebar": rb, "concrete_grade": "C30" if cat == "剪力墙" else "", "source": source, "confidence": 0.9}
+                          "rebar": rb, "concrete_grade": "C30" if cat == "剪力墙" else "", "source": src, "confidence": conf}
                     if cat == "砌体墙":
                         el["material"] = "masonry"
-                    add(el)
+                    add(el, method)
                     walls_here = [e for e in elements if e["kind"] == "wall" and e["storey"] == storey]
-                elif layer in ("GTJ-门", "GTJ-窗"):
+
+                elif role in ("door", "window", "opening"):
                     m = RE_OPEN.match(txt)
-                    if not m:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, w, h, ga, gb = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4).upper(), (m.group(5) or "").upper()
-                    if ga not in sheet_grid or (gb and gb not in sheet_grid):
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    if gb:
-                        ax, ay = sheet_grid[ga]; bx, by = sheet_grid[gb]
-                        cx, cy = (ax + bx) / 2.0, (ay + by) / 2.0
-                        angle = math.degrees(math.atan2(by - ay, bx - ax))
-                    else:
-                        cx, cy = sheet_grid[ga]; angle = 0.0
-                    # 找宿主墙：先端点匹配，再最近墙
+                    method, conf = "anchor", 0.9
                     host = None
-                    for wall in walls_here:
-                        wg = wall["geometry"]
+                    if m:
+                        name, w, h, ga, gb = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4).upper(), (m.group(5) or "").upper()
+                        if ga not in sheet_grid or (gb and gb not in sheet_grid):
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
                         if gb:
-                            e1 = (round(wg["x1"], 2), round(wg["y1"], 2)); e2 = (round(wg["x2"], 2), round(wg["y2"], 2))
-                            if {e1, e2} == {(round(sheet_grid[ga][0], 2), round(sheet_grid[ga][1], 2)), (round(sheet_grid[gb][0], 2), round(sheet_grid[gb][1], 2))}:
-                                host = wall; break
+                            ax, ay = sheet_grid[ga]; bx, by = sheet_grid[gb]
+                            cx, cy = (ax + bx) / 2.0, (ay + by) / 2.0
+                            angle = math.degrees(math.atan2(by - ay, bx - ax))
                         else:
-                            if _point_to_seg_dist(cx, cy, wg["x1"], wg["y1"], wg["x2"], wg["y2"]) < 0.25:
+                            cx, cy = sheet_grid[ga]; angle = 0.0
+                        for wall in walls_here:
+                            wg = wall["geometry"]
+                            if gb:
+                                e1 = (round(wg["x1"], 2), round(wg["y1"], 2)); e2 = (round(wg["x2"], 2), round(wg["y2"], 2))
+                                if {e1, e2} == {(round(sheet_grid[ga][0], 2), round(sheet_grid[ga][1], 2)), (round(sheet_grid[gb][0], 2), round(sheet_grid[gb][1], 2))}:
+                                    host = wall; break
+                            elif _point_to_seg_dist(cx, cy, wg["x1"], wg["y1"], wg["x2"], wg["y2"]) < 0.25:
                                 host = wall; break
-                    if host is None:
+                        if host is None:
+                            best = None
+                            for wall in walls_here:
+                                wg = wall["geometry"]
+                                dist = _point_to_seg_dist(cx, cy, wg["x1"], wg["y1"], wg["x2"], wg["y2"])
+                                if best is None or dist < best[0]:
+                                    best = (dist, wall)
+                            if best and best[0] <= 2.0:
+                                host = best[1]
+                    else:
+                        m2 = RE_OPEN_NOANCHOR.match(txt)
+                        if not m2 or pos is None:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        name, w, h = m2.group(1), int(m2.group(2)), int(m2.group(3))
                         best = None
                         for wall in walls_here:
                             wg = wall["geometry"]
-                            dist = _point_to_seg_dist(cx, cy, wg["x1"], wg["y1"], wg["x2"], wg["y2"])
+                            qx, qy, dist = _project_to_seg(pos[0], pos[1], wg["x1"], wg["y1"], wg["x2"], wg["y2"])
                             if best is None or dist < best[0]:
-                                best = (dist, wall)
-                        if best and best[0] <= 2.0:
-                            host = best[1]
+                                best = (dist, wall, qx, qy)
+                        if best and best[0] <= 0.8:
+                            _, host, cx, cy = best
+                            angle = math.degrees(math.atan2(host["geometry"]["y2"] - host["geometry"]["y1"], host["geometry"]["x2"] - host["geometry"]["x1"]))
+                            method, conf = "inferred_wall", 0.78
+                        else:
+                            seg = _nearest_grid_segment(pos, sheet_grid, 1.2)
+                            if not seg:
+                                unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到宿主墙或邻近轴线"}); continue
+                            ga, gb = seg; ax, ay = sheet_grid[ga]; bx, by = sheet_grid[gb]
+                            cx, cy = (ax + bx) / 2.0, (ay + by) / 2.0
+                            angle = math.degrees(math.atan2(by - ay, bx - ax))
+                            method, conf = "inferred_span", 0.66
                     if host:
                         wg = host["geometry"]
                         angle = math.degrees(math.atan2(wg["y2"] - wg["y1"], wg["x2"] - wg["x1"]))
-                    kind = "door" if layer == "GTJ-门" else "window"
+                    if role == "door":
+                        kind = "door"
+                    elif role == "window":
+                        kind = "window"
+                    else:
+                        nm_up = name.upper()
+                        if nm_up.startswith(("M", "FM", "TLM")):
+                            kind = "door"
+                        elif nm_up.startswith(("C", "FC", "LC", "GC")):
+                            kind = "window"
+                        else:
+                            kind = "door" if "门" in layer else "window"
                     z = elev + (0.9 if kind == "window" else 0.0)
                     add({"kind": kind, "category": "门" if kind == "door" else "窗", "discipline": "architecture", "storey": storey, "name": name,
                          "geometry": {"x": cx, "y": cy, "z": z, "width": w / 1000.0, "height": h / 1000.0, "angle_deg": angle,
                                       "host_id": host["id"] if host else None},
-                         "source": source, "confidence": 0.9 if host else 0.7})
-                elif layer == "GTJ-楼梯":
+                         "source": src, "confidence": (conf if host else min(conf, 0.7))}, method)
+
+                elif role == "stair":
                     m = RE_STAIR.match(txt)
-                    if not m:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, w, d, t, gname = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4)), m.group(5).upper()
-                    if gname not in sheet_grid:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    x, y = sheet_grid[gname]
+                    method, conf = "anchor", 0.9
+                    if m:
+                        name, w, d, t, gname = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4)), m.group(5).upper()
+                        if gname not in sheet_grid:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        x, y = sheet_grid[gname]
+                    else:
+                        m2 = RE_STAIR_NOANCHOR.match(txt)
+                        if not m2:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        name, w, d, t = m2.group(1), int(m2.group(2)), int(m2.group(3)), int(m2.group(4))
+                        gp = _nearest_grid_point(pos, sheet_grid)
+                        if not gp:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        x, y = sheet_grid[gp]; method, conf = "inferred_grid_point", 0.8
                     add({"kind": "stair", "category": "楼梯", "discipline": "structure", "storey": storey, "name": name,
                          "geometry": {"x": x, "y": y, "z": elev, "width": w / 1000.0, "depth": d / 1000.0, "thickness": t / 1000.0},
-                         "rebar": {"bottom_x": "C10@150", "bottom_y": "C10@150"}, "concrete_grade": "C30", "source": source, "confidence": 0.9})
-                elif layer == "GQI-设备":
+                         "rebar": {"bottom_x": "C10@150", "bottom_y": "C10@150"}, "concrete_grade": "C30", "source": src, "confidence": conf}, method)
+
+                elif role == "equipment":
                     m = RE_EQUIP.match(txt)
-                    if not m:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, label, w, d, h, gname, ztxt = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), int(m.group(5)), m.group(6).upper(), m.group(7)
-                    if gname not in sheet_grid:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    x, y = sheet_grid[gname]
+                    method, conf = "anchor", 0.92
+                    if m:
+                        name, label, w, d, h, gname, ztxt = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), int(m.group(5)), m.group(6).upper(), m.group(7)
+                        if gname not in sheet_grid:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        x, y = sheet_grid[gname]
+                    else:
+                        m2 = RE_EQUIP_NOANCHOR.match(txt)
+                        if not m2:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        name, label, w, d, h, ztxt = m2.group(1), m2.group(2), int(m2.group(3)), int(m2.group(4)), int(m2.group(5)), m2.group(6)
+                        gp = _nearest_grid_point(pos, sheet_grid)
+                        if not gp:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到邻近轴网交点"}); continue
+                        x, y = sheet_grid[gp]; method, conf = "inferred_grid_point", 0.8
                     z = float(ztxt) if ztxt is not None else elev
                     if "配电箱" in label: cat = "配电箱"
                     elif "弱电" in label or name.upper().startswith("RD"): cat = "弱电设备"
@@ -488,69 +1072,119 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                     add({"kind": "equipment", "category": cat, "discipline": "mep", "system": sysmap[cat], "storey": storey, "name": name,
                          "tags": [label],
                          "geometry": {"x": x, "y": y, "z": z, "width": w / 1000.0, "depth": d / 1000.0, "height": h / 1000.0},
-                         "source": source, "confidence": 0.92})
-                elif layer == "GQI-阀门":
+                         "source": src, "confidence": conf}, method)
+
+                elif role == "valve":
                     m = RE_VALVE.match(txt)
-                    if not m:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, dn, gname, ztxt = m.group(1), int(m.group(2)), m.group(3).upper(), m.group(4)
-                    if gname not in sheet_grid:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    x, y = sheet_grid[gname]
+                    method, conf = "anchor", 0.9
+                    if m:
+                        name, dn, gname, ztxt = m.group(1), int(m.group(2)), m.group(3).upper(), m.group(4)
+                        if gname not in sheet_grid:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        x, y = sheet_grid[gname]
+                    else:
+                        m2 = RE_VALVE_NOANCHOR.match(txt)
+                        if not m2:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        name, dn, ztxt = m2.group(1), int(m2.group(2)), m2.group(3)
+                        gp = _nearest_grid_point(pos, sheet_grid)
+                        if not gp:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        x, y = sheet_grid[gp]; method, conf = "inferred_grid_point", 0.8
                     add({"kind": "valve", "category": "阀门", "discipline": "mep", "system": "给水", "storey": storey, "name": name,
                          "geometry": {"x": x, "y": y, "z": float(ztxt) if ztxt else elev + 1.0, "width": 0.3, "depth": 0.3, "height": 0.5, "diameter_mm": dn},
-                         "source": source, "confidence": 0.9})
-                elif layer.startswith("GQI-"):
+                         "source": src, "confidence": conf}, method)
+
+                elif role == "mep":
                     m = RE_MEP_LINEAR.match(txt)
-                    if not m:
+                    method, conf = "anchor", 0.92
+                    if m:
+                        name, spec, ga, za, gb, zb = m.group(1), m.group(2).strip(), m.group(3).upper(), float(m.group(4)), m.group(5).upper(), float(m.group(6))
+                        if ga not in sheet_grid or gb not in sheet_grid:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
+                    else:
                         if any(k in txt for k in ("示意", "仅示意", "系统图")):
                             continue
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    name, spec, ga, za, gb, zb = m.group(1), m.group(2).strip(), m.group(3).upper(), float(m.group(4)), m.group(5).upper(), float(m.group(6))
-                    if ga not in sheet_grid or gb not in sheet_grid:
-                        unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
-                    x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
+                        m0 = RE_MEP_NOSPAN.match(txt)
+                        if not m0:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        name, spec = m0.group(1), m0.group(2).strip()
+                        valid_spec = spec.upper().startswith(("DN", "PC")) or "×" in spec
+                        if not valid_spec:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
+                        seg = _nearest_grid_segment(pos, sheet_grid, 1.2)
+                        if not seg:
+                            unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到邻近轴线管段"}); continue
+                        ga, gb = seg; x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
+                        za = zb = round(elev + 1.0, 3); method, conf = "inferred_span", 0.76
                     sysname = _mep_system(layer, name)
                     base = {"discipline": "mep", "system": sysname, "storey": storey, "name": name,
                             "geometry": {"x1": x1, "y1": y1, "z1": za, "x2": x2, "y2": y2, "z2": zb},
-                            "source": source, "confidence": 0.92}
+                            "source": src, "confidence": conf}
                     if spec.upper().startswith("DN"):
                         dn = re.match(r"DN\s*(\d+)", spec, re.I)
                         d_mm = int(dn.group(1)) if dn else 100
                         cat = {"给水": "给水管道", "排水": "排水管道", "消防": "消防管道", "空调水": "空调水管道"}.get(sysname, "给水管道")
                         base.update({"kind": "pipe", "category": cat, "material": "steel"})
                         base["geometry"]["diameter_mm"] = d_mm
-                        add(base)
+                        add(base, method)
                     elif spec.upper().startswith("PC"):
                         pc = re.match(r"PC\s*(\d+)", spec, re.I)
                         d_mm = int(pc.group(1)) if pc else 20
                         base.update({"kind": "conduit", "category": "电气配管", "material": "plastic"})
                         base["geometry"]["diameter_mm"] = d_mm
                         base["geometry"]["wires"] = 3
-                        add(base)
+                        add(base, method)
                     elif "×" in spec:
                         m2 = re.match(r"(\d+)×(\d+)", spec)
                         if not m2:
                             unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
                         w_mm, h_mm = int(m2.group(1)), int(m2.group(2))
-                        if "空调风" in layer or "防排烟" in layer or "通风" in layer:
+                        if "空调风" in layer or "防排烟" in layer or "通风" in layer or sysname in ("空调风", "防排烟", "通风"):
                             cat = {"空调风": "空调风管", "防排烟": "防排烟风管", "通风": "通风风管"}.get(sysname, "空调风管")
                             base.update({"kind": "duct", "category": cat, "material": "galvanized_steel"})
                             base["geometry"].update({"width_mm": w_mm, "height_mm": h_mm})
-                            add(base)
+                            add(base, method)
                         else:
                             base.update({"kind": "cable_tray", "category": "电缆桥架", "material": "steel"})
                             base["geometry"].update({"width_mm": w_mm, "height_mm": h_mm})
-                            add(base)
+                            add(base, method)
                     else:
                         unmatched.append({"sheet": no, "layer": layer, "text": txt})
             except Exception as ex:  # 单个标注解析失败不拖垮整张图
                 unmatched.append({"sheet": no, "layer": layer, "text": txt, "error": str(ex)})
 
+        # ---------- 3) 梁原位标注：关联到最近梁，单独保存不覆盖集中标注 ----------
+        for it in sheet_originals:
+            if not sheet_beams:
+                continue
+            if not (REBAR_TOK.search(it["txt"]) or "@" in it["txt"]):
+                continue
+            p2 = pos_of(it)
+            if p2 is None:
+                continue
+            best = None
+            for b in sheet_beams:
+                g = b["geometry"]
+                d = _point_to_seg_dist(p2[0], p2[1], g["x1"], g["y1"], g["x2"], g["y2"])
+                if best is None or d < best[0]:
+                    best = (d, b)
+            if best and best[0] <= 1.5:
+                rb = best[1].setdefault("rebar", {})
+                orig = rb.setdefault("original", [])
+                if it["txt"] not in orig:
+                    orig.append(it["txt"])
+                    rec["original_annotations"] += 1
+                    rec["methods"]["beam_original"] = rec["methods"].get("beam_original", 0) + 1
+
     # 未找到洞口的门窗去掉 None host_id（避免宿主校验失败）
     for e in elements:
         if e["geometry"].get("host_id") is None:
             e["geometry"].pop("host_id", None)
+
+    rec["low_confidence_count"] = len(low_conf)
+    rec["low_confidence_sample"] = sorted(low_conf, key=lambda x: x["confidence"])[:30]
 
     if max_floor == 2 and not has_roof:
         project = "两层框架建筑（CAD 自动提取）"
@@ -566,7 +1200,8 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
             "generated_at": "2026-12-21",
             "source_segment_dir": str(seg_dir),
             "extraction": {"sheets": len(sheets), "elements": len(elements), "parsed_labels": parsed,
-                           "unmatched_count": len(unmatched), "unmatched": unmatched[:60]},
+                           "unmatched_count": len(unmatched), "unmatched": unmatched[:60],
+                           "recognition": rec},
         },
         "settings": dict(DEFAULT_SETTINGS),
         "storeys": storeys,
@@ -574,7 +1209,6 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
         "elements": elements,
     }
     return spec
-
 
 def main(argv: List[str] = None) -> int:
     ap = argparse.ArgumentParser(description="从 cad_segmenter 输出目录提取建筑模型参数")

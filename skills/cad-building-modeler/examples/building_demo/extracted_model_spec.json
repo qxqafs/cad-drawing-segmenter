@@ -1,16 +1,48 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "project": "两层框架建筑（CAD 自动提取）",
     "generated_at": "2026-12-21",
-    "source_segment_dir": "skills/cad-building-modeler/examples/building_demo",
+    "source_segment_dir": "/tmp/regen_ex/demo_seg",
     "extraction": {
       "sheets": 23,
       "elements": 150,
       "parsed_labels": 150,
       "unmatched_count": 0,
-      "unmatched": []
+      "unmatched": [],
+      "recognition": {
+        "normalized_texts": 98,
+        "layer_roles": {
+          "beam": 34,
+          "column": 24,
+          "door": 4,
+          "equipment": 5,
+          "footing": 12,
+          "foundation_beam": 5,
+          "grid": 282,
+          "mep": 36,
+          "slab": 12,
+          "stair": 2,
+          "valve": 1,
+          "wall": 10,
+          "window": 6
+        },
+        "methods": {
+          "anchor": 150
+        },
+        "confidence_buckets": {
+          "high>=0.9": 150,
+          "medium0.8-0.9": 0,
+          "low<0.8": 0
+        },
+        "multiline_clusters": 0,
+        "inferred_positions": 0,
+        "original_annotations": 0,
+        "floor_table_rows": 0,
+        "low_confidence_count": 0,
+        "low_confidence_sample": []
+      }
     }
   },
   "settings": {
@@ -91,7 +123,8 @@
         "layer": "GTJ-墙"
       },
       "confidence": 0.9,
-      "id": "F1-WALL-01"
+      "id": "F1-WALL-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "wall",
@@ -120,7 +153,8 @@
       },
       "confidence": 0.9,
       "material": "masonry",
-      "id": "F1-WALL-02"
+      "id": "F1-WALL-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "wall",
@@ -149,7 +183,8 @@
       },
       "confidence": 0.9,
       "material": "masonry",
-      "id": "F1-WALL-03"
+      "id": "F1-WALL-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "wall",
@@ -178,7 +213,8 @@
       },
       "confidence": 0.9,
       "material": "masonry",
-      "id": "F1-WALL-04"
+      "id": "F1-WALL-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "wall",
@@ -207,7 +243,8 @@
       },
       "confidence": 0.9,
       "material": "masonry",
-      "id": "F1-WALL-05"
+      "id": "F1-WALL-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "door",
@@ -231,7 +268,8 @@
         "layer": "GTJ-门"
       },
       "confidence": 0.9,
-      "id": "F1-DOOR-01"
+      "id": "F1-DOOR-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "door",
@@ -255,7 +293,8 @@
         "layer": "GTJ-门"
       },
       "confidence": 0.9,
-      "id": "F1-DOOR-02"
+      "id": "F1-DOOR-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "window",
@@ -279,7 +318,8 @@
         "layer": "GTJ-窗"
       },
       "confidence": 0.9,
-      "id": "F1-WIN-01"
+      "id": "F1-WIN-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "window",
@@ -303,7 +343,8 @@
         "layer": "GTJ-窗"
       },
       "confidence": 0.9,
-      "id": "F1-WIN-02"
+      "id": "F1-WIN-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "window",
@@ -327,7 +368,8 @@
         "layer": "GTJ-窗"
       },
       "confidence": 0.9,
-      "id": "F1-WIN-03"
+      "id": "F1-WIN-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "stair",
@@ -355,7 +397,8 @@
         "layer": "GTJ-楼梯"
       },
       "confidence": 0.9,
-      "id": "F1-STAIR-01"
+      "id": "F1-STAIR-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "wall",
@@ -386,7 +429,8 @@
         "layer": "GTJ-墙"
       },
       "confidence": 0.9,
-      "id": "F2-WALL-01"
+      "id": "F2-WALL-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "wall",
@@ -415,7 +459,8 @@
       },
       "confidence": 0.9,
       "material": "masonry",
-      "id": "F2-WALL-02"
+      "id": "F2-WALL-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "wall",
@@ -444,7 +489,8 @@
       },
       "confidence": 0.9,
       "material": "masonry",
-      "id": "F2-WALL-03"
+      "id": "F2-WALL-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "wall",
@@ -473,7 +519,8 @@
       },
       "confidence": 0.9,
       "material": "masonry",
-      "id": "F2-WALL-04"
+      "id": "F2-WALL-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "wall",
@@ -502,7 +549,8 @@
       },
       "confidence": 0.9,
       "material": "masonry",
-      "id": "F2-WALL-05"
+      "id": "F2-WALL-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "door",
@@ -526,7 +574,8 @@
         "layer": "GTJ-门"
       },
       "confidence": 0.9,
-      "id": "F2-DOOR-01"
+      "id": "F2-DOOR-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "door",
@@ -550,7 +599,8 @@
         "layer": "GTJ-门"
       },
       "confidence": 0.9,
-      "id": "F2-DOOR-02"
+      "id": "F2-DOOR-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "window",
@@ -574,7 +624,8 @@
         "layer": "GTJ-窗"
       },
       "confidence": 0.9,
-      "id": "F2-WIN-01"
+      "id": "F2-WIN-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "window",
@@ -598,7 +649,8 @@
         "layer": "GTJ-窗"
       },
       "confidence": 0.9,
-      "id": "F2-WIN-02"
+      "id": "F2-WIN-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "window",
@@ -622,7 +674,8 @@
         "layer": "GTJ-窗"
       },
       "confidence": 0.9,
-      "id": "F2-WIN-03"
+      "id": "F2-WIN-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "stair",
@@ -650,7 +703,8 @@
         "layer": "GTJ-楼梯"
       },
       "confidence": 0.9,
-      "id": "F2-STAIR-01"
+      "id": "F2-STAIR-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -677,7 +731,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-01"
+      "id": "BASE-FDN-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -704,7 +759,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-02"
+      "id": "BASE-FDN-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -731,7 +787,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-03"
+      "id": "BASE-FDN-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -758,7 +815,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-04"
+      "id": "BASE-FDN-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -785,7 +843,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-05"
+      "id": "BASE-FDN-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -812,7 +871,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-06"
+      "id": "BASE-FDN-06",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -839,7 +899,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-07"
+      "id": "BASE-FDN-07",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -866,7 +927,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-08"
+      "id": "BASE-FDN-08",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -893,7 +955,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-09"
+      "id": "BASE-FDN-09",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -920,7 +983,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-10"
+      "id": "BASE-FDN-10",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -947,7 +1011,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-11"
+      "id": "BASE-FDN-11",
+      "recognition_method": "anchor"
     },
     {
       "kind": "footing",
@@ -974,7 +1039,8 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "BASE-FDN-12"
+      "id": "BASE-FDN-12",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1003,10 +1069,11 @@
         "sheet": 3,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
-      "id": "BASE-BEAM-01"
+      "id": "BASE-BEAM-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1035,10 +1102,11 @@
         "sheet": 3,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
-      "id": "BASE-BEAM-02"
+      "id": "BASE-BEAM-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1067,10 +1135,11 @@
         "sheet": 3,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
-      "id": "BASE-BEAM-03"
+      "id": "BASE-BEAM-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1099,10 +1168,11 @@
         "sheet": 3,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
-      "id": "BASE-BEAM-04"
+      "id": "BASE-BEAM-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1131,10 +1201,11 @@
         "sheet": 3,
         "title": "基础平面布置图",
         "drawing_no": "结施-01",
-        "layer": "GTJ-基础梁"
+        "layer": "foundation_beam"
       },
       "confidence": 0.93,
-      "id": "BASE-BEAM-05"
+      "id": "BASE-BEAM-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1162,7 +1233,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-01"
+      "id": "F1-COL-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1190,7 +1262,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-02"
+      "id": "F1-COL-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1218,7 +1291,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-03"
+      "id": "F1-COL-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1246,7 +1320,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-04"
+      "id": "F1-COL-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1274,7 +1349,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-05"
+      "id": "F1-COL-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1302,7 +1378,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-06"
+      "id": "F1-COL-06",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1330,7 +1407,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-07"
+      "id": "F1-COL-07",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1358,7 +1436,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-08"
+      "id": "F1-COL-08",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1386,7 +1465,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-09"
+      "id": "F1-COL-09",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1414,7 +1494,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-10"
+      "id": "F1-COL-10",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1442,7 +1523,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-11"
+      "id": "F1-COL-11",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1470,7 +1552,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F1-COL-12"
+      "id": "F1-COL-12",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1498,7 +1581,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-01"
+      "id": "F2-COL-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1526,7 +1610,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-02"
+      "id": "F2-COL-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1554,7 +1639,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-03"
+      "id": "F2-COL-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1582,7 +1668,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-04"
+      "id": "F2-COL-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1610,7 +1697,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-05"
+      "id": "F2-COL-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1638,7 +1726,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-06"
+      "id": "F2-COL-06",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1666,7 +1755,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-07"
+      "id": "F2-COL-07",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1694,7 +1784,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-08"
+      "id": "F2-COL-08",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1722,7 +1813,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-09"
+      "id": "F2-COL-09",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1750,7 +1842,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-10"
+      "id": "F2-COL-10",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1778,7 +1871,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-11"
+      "id": "F2-COL-11",
+      "recognition_method": "anchor"
     },
     {
       "kind": "column",
@@ -1806,7 +1900,8 @@
         "layer": "GTJ-柱"
       },
       "confidence": 0.95,
-      "id": "F2-COL-12"
+      "id": "F2-COL-12",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1838,7 +1933,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-01"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1870,7 +1968,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-02"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1902,7 +2003,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-03"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1934,7 +2038,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-04"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1966,7 +2073,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-05"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -1998,7 +2108,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-06"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-06",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2030,7 +2143,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-07"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-07",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2062,7 +2178,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-08"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-08",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2094,7 +2213,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-09"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-09",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2126,7 +2248,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-10"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-10",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2158,7 +2283,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-11"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-11",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2190,7 +2318,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-12"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-12",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2222,7 +2353,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-13"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-13",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2254,7 +2388,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-14"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-14",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2286,7 +2423,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-15"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-15",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2318,7 +2458,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-16"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-16",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2350,7 +2493,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-17"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F1-BEAM-17",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2382,7 +2528,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-01"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2414,7 +2563,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-02"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2446,7 +2598,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-03"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2478,7 +2633,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-04"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2510,7 +2668,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-05"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2542,7 +2703,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-06"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-06",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2574,7 +2738,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-07"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-07",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2606,7 +2773,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-08"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-08",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2638,7 +2808,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-09"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-09",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2670,7 +2843,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-10"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-10",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2702,7 +2878,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-11"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-11",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2734,7 +2913,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-12"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-12",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2766,7 +2948,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-13"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-13",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2798,7 +2983,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-14"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-14",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2830,7 +3018,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-15"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-15",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2862,7 +3053,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-16"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-16",
+      "recognition_method": "anchor"
     },
     {
       "kind": "beam",
@@ -2894,7 +3088,10 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F2-BEAM-17"
+      "span_count": 1,
+      "cantilever": 0,
+      "id": "F2-BEAM-17",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -2924,7 +3121,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F1-SLAB-01"
+      "id": "F1-SLAB-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -2954,7 +3152,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F1-SLAB-02"
+      "id": "F1-SLAB-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -2984,7 +3183,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F1-SLAB-03"
+      "id": "F1-SLAB-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -3014,7 +3214,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F1-SLAB-04"
+      "id": "F1-SLAB-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -3044,7 +3245,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F1-SLAB-05"
+      "id": "F1-SLAB-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -3074,7 +3276,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F1-SLAB-06"
+      "id": "F1-SLAB-06",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -3104,7 +3307,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F2-SLAB-01"
+      "id": "F2-SLAB-01",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -3134,7 +3338,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F2-SLAB-02"
+      "id": "F2-SLAB-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -3164,7 +3369,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F2-SLAB-03"
+      "id": "F2-SLAB-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -3194,7 +3400,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F2-SLAB-04"
+      "id": "F2-SLAB-04",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -3224,7 +3431,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F2-SLAB-05"
+      "id": "F2-SLAB-05",
+      "recognition_method": "anchor"
     },
     {
       "kind": "slab",
@@ -3254,7 +3462,8 @@
         "layer": "GTJ-板"
       },
       "confidence": 0.93,
-      "id": "F2-SLAB-06"
+      "id": "F2-SLAB-06",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3280,7 +3489,8 @@
       "kind": "pipe",
       "category": "给水管道",
       "material": "steel",
-      "id": "F1-PIPE-01"
+      "id": "F1-PIPE-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3306,7 +3516,8 @@
       "kind": "pipe",
       "category": "给水管道",
       "material": "steel",
-      "id": "F1-PIPE-02"
+      "id": "F1-PIPE-02",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3332,7 +3543,8 @@
       "kind": "pipe",
       "category": "排水管道",
       "material": "steel",
-      "id": "F1-PIPE-03"
+      "id": "F1-PIPE-03",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3358,7 +3570,8 @@
       "kind": "pipe",
       "category": "给水管道",
       "material": "steel",
-      "id": "F1-PIPE-04"
+      "id": "F1-PIPE-04",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3384,7 +3597,8 @@
       "kind": "pipe",
       "category": "给水管道",
       "material": "steel",
-      "id": "F1-PIPE-05"
+      "id": "F1-PIPE-05",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3410,7 +3624,8 @@
       "kind": "pipe",
       "category": "排水管道",
       "material": "steel",
-      "id": "F1-PIPE-06"
+      "id": "F1-PIPE-06",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3436,7 +3651,8 @@
       "kind": "pipe",
       "category": "排水管道",
       "material": "steel",
-      "id": "F1-PIPE-07"
+      "id": "F1-PIPE-07",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3462,7 +3678,8 @@
       "kind": "pipe",
       "category": "消防管道",
       "material": "steel",
-      "id": "F1-PIPE-08"
+      "id": "F1-PIPE-08",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3488,7 +3705,8 @@
       "kind": "pipe",
       "category": "消防管道",
       "material": "steel",
-      "id": "F1-PIPE-09"
+      "id": "F1-PIPE-09",
+      "recognition_method": "anchor"
     },
     {
       "kind": "valve",
@@ -3513,7 +3731,8 @@
         "layer": "GQI-阀门"
       },
       "confidence": 0.9,
-      "id": "F1-VALVE-01"
+      "id": "F1-VALVE-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3539,7 +3758,8 @@
       "kind": "pipe",
       "category": "给水管道",
       "material": "steel",
-      "id": "F2-PIPE-01"
+      "id": "F2-PIPE-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3565,7 +3785,8 @@
       "kind": "pipe",
       "category": "给水管道",
       "material": "steel",
-      "id": "F2-PIPE-02"
+      "id": "F2-PIPE-02",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3591,7 +3812,8 @@
       "kind": "pipe",
       "category": "排水管道",
       "material": "steel",
-      "id": "F2-PIPE-03"
+      "id": "F2-PIPE-03",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3617,7 +3839,8 @@
       "kind": "pipe",
       "category": "排水管道",
       "material": "steel",
-      "id": "F2-PIPE-04"
+      "id": "F2-PIPE-04",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3643,7 +3866,8 @@
       "kind": "pipe",
       "category": "消防管道",
       "material": "steel",
-      "id": "F2-PIPE-05"
+      "id": "F2-PIPE-05",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3669,7 +3893,8 @@
       "kind": "pipe",
       "category": "消防管道",
       "material": "steel",
-      "id": "F2-PIPE-06"
+      "id": "F2-PIPE-06",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3695,7 +3920,8 @@
       "kind": "pipe",
       "category": "给水管道",
       "material": "steel",
-      "id": "F2-PIPE-07"
+      "id": "F2-PIPE-07",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3721,7 +3947,8 @@
       "kind": "pipe",
       "category": "消防管道",
       "material": "steel",
-      "id": "F1-PIPE-10"
+      "id": "F1-PIPE-10",
+      "recognition_method": "anchor"
     },
     {
       "kind": "equipment",
@@ -3748,7 +3975,8 @@
         "layer": "GQI-设备"
       },
       "confidence": 0.92,
-      "id": "F1-EQ-01"
+      "id": "F1-EQ-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3775,7 +4003,8 @@
       "kind": "conduit",
       "category": "电气配管",
       "material": "plastic",
-      "id": "F1-COND-01"
+      "id": "F1-COND-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3802,7 +4031,8 @@
       "kind": "cable_tray",
       "category": "电缆桥架",
       "material": "steel",
-      "id": "F1-TRAY-01"
+      "id": "F1-TRAY-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3829,7 +4059,8 @@
       "kind": "cable_tray",
       "category": "电缆桥架",
       "material": "steel",
-      "id": "F1-TRAY-02"
+      "id": "F1-TRAY-02",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3856,7 +4087,8 @@
       "kind": "conduit",
       "category": "电气配管",
       "material": "plastic",
-      "id": "F1-COND-02"
+      "id": "F1-COND-02",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3883,7 +4115,8 @@
       "kind": "cable_tray",
       "category": "电缆桥架",
       "material": "steel",
-      "id": "F2-TRAY-01"
+      "id": "F2-TRAY-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3910,7 +4143,8 @@
       "kind": "cable_tray",
       "category": "电缆桥架",
       "material": "steel",
-      "id": "F2-TRAY-02"
+      "id": "F2-TRAY-02",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3937,7 +4171,8 @@
       "kind": "conduit",
       "category": "电气配管",
       "material": "plastic",
-      "id": "F2-COND-01"
+      "id": "F2-COND-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -3964,7 +4199,8 @@
       "kind": "cable_tray",
       "category": "电缆桥架",
       "material": "steel",
-      "id": "F1-TRAY-03"
+      "id": "F1-TRAY-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "equipment",
@@ -3991,7 +4227,8 @@
         "layer": "GQI-设备"
       },
       "confidence": 0.92,
-      "id": "F1-EQ-02"
+      "id": "F1-EQ-02",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4017,7 +4254,8 @@
       "kind": "pipe",
       "category": "空调水管道",
       "material": "steel",
-      "id": "F1-PIPE-11"
+      "id": "F1-PIPE-11",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4043,7 +4281,8 @@
       "kind": "pipe",
       "category": "空调水管道",
       "material": "steel",
-      "id": "F1-PIPE-12"
+      "id": "F1-PIPE-12",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4069,7 +4308,8 @@
       "kind": "pipe",
       "category": "空调水管道",
       "material": "steel",
-      "id": "F1-PIPE-13"
+      "id": "F1-PIPE-13",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4095,7 +4335,8 @@
       "kind": "pipe",
       "category": "空调水管道",
       "material": "steel",
-      "id": "F1-PIPE-14"
+      "id": "F1-PIPE-14",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4121,7 +4362,8 @@
       "kind": "pipe",
       "category": "空调水管道",
       "material": "steel",
-      "id": "F1-PIPE-15"
+      "id": "F1-PIPE-15",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4147,7 +4389,8 @@
       "kind": "pipe",
       "category": "空调水管道",
       "material": "steel",
-      "id": "F2-PIPE-08"
+      "id": "F2-PIPE-08",
+      "recognition_method": "anchor"
     },
     {
       "kind": "equipment",
@@ -4174,7 +4417,8 @@
         "layer": "GQI-设备"
       },
       "confidence": 0.92,
-      "id": "F1-EQ-03"
+      "id": "F1-EQ-03",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4201,7 +4445,8 @@
       "kind": "duct",
       "category": "空调风管",
       "material": "galvanized_steel",
-      "id": "F1-DUCT-01"
+      "id": "F1-DUCT-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4228,7 +4473,8 @@
       "kind": "duct",
       "category": "空调风管",
       "material": "galvanized_steel",
-      "id": "F1-DUCT-02"
+      "id": "F1-DUCT-02",
+      "recognition_method": "anchor"
     },
     {
       "kind": "equipment",
@@ -4255,7 +4501,8 @@
         "layer": "GQI-设备"
       },
       "confidence": 0.92,
-      "id": "F2-EQ-01"
+      "id": "F2-EQ-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4282,7 +4529,8 @@
       "kind": "duct",
       "category": "空调风管",
       "material": "galvanized_steel",
-      "id": "F2-DUCT-01"
+      "id": "F2-DUCT-01",
+      "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
@@ -4309,7 +4557,8 @@
       "kind": "duct",
       "category": "防排烟风管",
       "material": "galvanized_steel",
-      "id": "F1-DUCT-03"
+      "id": "F1-DUCT-03",
+      "recognition_method": "anchor"
     },
     {
       "kind": "equipment",
@@ -4336,7 +4585,8 @@
         "layer": "GQI-设备"
       },
       "confidence": 0.92,
-      "id": "F1-EQ-04"
+      "id": "F1-EQ-04",
+      "recognition_method": "anchor"
     }
   ]
 }

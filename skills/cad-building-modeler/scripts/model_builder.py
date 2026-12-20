@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.2.0
+model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.3.0
 
 用法：
   python3 model_builder.py --spec model.json --out ./out
@@ -220,8 +220,9 @@ def _revit_report_section(rm: Dict[str, Any]) -> str:
         "",
         "## 十一、Revit → 广联达 GTJ / GQI 桥接",
         "",
-        "- 打开用 IFC：`revit_handoff/revit_import.ifc`（IFC4；schema/EXPRESS 预检 " +
-        ("通过" if not chk.get("validation_errors") else f"有 {len(chk.get('validation_errors', []))} 条错误") + "）",
+        "- 打开用 IFC：`revit_handoff/revit_import.ifc`（IFC4；" +
+        ("EXPRESS 规则预检" if chk.get("express_rules_checked") else "基础 schema 预检（未跑 EXPRESS，--strict-ifc 可启用）") +
+        "：" + ("通过" if not chk.get("validation_errors") else f"有 {len(chk.get('validation_errors', []))} 条错误") + "）",
         "- Revit 操作：`文件 → 打开 → IFC → revit_import.ifc` → 另存为 `.rvt`（不要用「链接 IFC」）",
         "- GTJ：Revit `广联达BIM算量` 选项卡 → 工程设置 → 构件转化 → 导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC",
         "- GQI：Revit `Revit to GFC for GQI` → 导出安装计量文件(.gfc) → GQI `导入Revit三维实体` / `导入GFC`",
@@ -250,7 +251,7 @@ def _glodon_audit_section(ga: Dict[str, Any]) -> str:
 
 
 def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: bool = True,
-                          ifc: bool = True, dxf: bool = True) -> Dict[str, Any]:
+                          ifc: bool = True, dxf: bool = True, strict_ifc: bool = False) -> Dict[str, Any]:
     model = validate_model(spec)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -268,7 +269,7 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
         export_3d_dxf(model, str(dxf_3d))
         glodon_cad_info = export_glodon_package(model, str(out / "glodon_cad"))
     revit_dir = out / "revit_handoff"
-    revit_manifest = build_revit_handoff(model, qall, str(out), str(ifc_path) if ifc else None)
+    revit_manifest = build_revit_handoff(model, qall, str(out), str(ifc_path) if ifc else None, strict_ifc=strict_ifc)
     glodon_dir = out / "glodon"
     manifest = write_glodon_bridge(model, qall, str(glodon_dir), str(dxf_glodon))
     manifest.setdefault("files", {}).update({
@@ -310,13 +311,14 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
 
 
 def main(argv: List[str] = None) -> int:
-    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.2.0）")
+    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.3.0）")
     ap.add_argument("--spec", help="模型参数 JSON（model.json / model_spec.json）")
     ap.add_argument("--segment-dir", help="cad_segmenter 输出目录（含 result.json 与 segments/*.dxf），自动提取构件后建模")
     ap.add_argument("--out", "-o", default="./building_model_out", help="输出目录")
     ap.add_argument("--no-preview", action="store_true", help="不生成 preview.png")
     ap.add_argument("--no-ifc", action="store_true", help="不生成 IFC")
     ap.add_argument("--no-dxf", action="store_true", help="不生成 DXF")
+    ap.add_argument("--strict-ifc", action="store_true", help="运行完整 IFC EXPRESS 校验（默认快速模式；结果按 IFC 哈希缓存）")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
     if not args.spec and not args.segment_dir:
@@ -328,7 +330,7 @@ def main(argv: List[str] = None) -> int:
         (out / "extracted_model_spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
     else:
         spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
-    res = build_model_from_spec(spec, args.out, make_preview=not args.no_preview, ifc=not args.no_ifc, dxf=not args.no_dxf)
+    res = build_model_from_spec(spec, args.out, make_preview=not args.no_preview, ifc=not args.no_ifc, dxf=not args.no_dxf, strict_ifc=args.strict_ifc)
     t = res["quantities"]["summary"]["totals"]
     if not args.quiet:
         print(f"模型已生成：{res['out_dir']}")

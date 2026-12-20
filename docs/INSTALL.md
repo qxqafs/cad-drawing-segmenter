@@ -43,7 +43,7 @@ npx skills add qxqafs/cad-drawing-segmenter --list
 
 # 2) 交互式安装（按提示选择客户端和全局/项目范围）
 npx skills add qxqafs/cad-drawing-segmenter --skill cad-drawing-segmenter
-npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler   # v2.2 建筑建模 + Revit 桥接 + 广联达逐层 GTJ/GQI 图纸包
+npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler   # v2.3 建筑建模 + Revit 桥接 + 广联达逐层 GTJ/GQI 图纸包
 
 # 3) 非交互式：指定多个客户端 + 全局 + 自动确认
 npx skills add qxqafs/cad-drawing-segmenter \
@@ -73,7 +73,7 @@ npx skills list
 /plugin install cad-drawing-segmenter@cad-drawing-segmenter
 ```
 
-- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 与 `cad-building-modeler` 两个技能（插件版本 2.2.0）。
+- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 与 `cad-building-modeler` 两个技能（插件版本 2.3.0）。
 - 本地开发：`claude --plugin-dir /path/to/cad-drawing-segmenter`
 - 校验清单：`claude plugin validate /path/to/cad-drawing-segmenter`
 
@@ -113,7 +113,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -All -ProjectDir 
 
 ### 手动：把 `skills/cad-drawing-segmenter/` 与 `skills/cad-building-modeler/` 复制到对应目录
 
-> v2.0 起安装脚本会自动安装两个技能；v2.1 新增 `revit_handoff/` 输出；v2.2 新增逐层 `glodon_cad/` 图纸包与 `glodon/glodon_recognition_check.md` 静态自检（无需额外安装依赖，仍只需 Python 3.9+ 与 `ezdxf`；`ifcopenshell`/`openpyxl` 可选，用于更严格的 IFC 预检与 Excel 输出）。若手动复制，请把两个目录都放到对应客户端的 skills 目录。
+> v2.0 起安装脚本会自动安装两个技能；v2.1 新增 `revit_handoff/` 输出；v2.2 新增逐层 `glodon_cad/` 图纸包与 `glodon/glodon_recognition_check.md` 静态自检；v2.3 新增多行梁集中标注/无轴号坐标推断/原位标注/楼层表/端柱暗柱别名与 IFC 快速校验+缓存（默认快速模式，`--strict-ifc` 跑 EXPRESS）（无需额外安装依赖，仍只需 Python 3.9+ 与 `ezdxf`；`ifcopenshell`/`openpyxl` 可选，用于更严格的 IFC 预检与 Excel 输出）。若手动复制，请把两个目录都放到对应客户端的 skills 目录。
 
 | 客户端 | 项目级 | 用户全局 |
 |---|---|---|
@@ -160,7 +160,7 @@ Copy-Item -Recurse -Force ".\skills\cad-building-modeler" "$env:USERPROFILE\.cla
    python3 scripts/build_skill_zip.py
    # → dist/cad-drawing-segmenter.zip（分图技能单包）
    # → dist/cad-building-modeler.zip（建模技能单包）
-   # → dist/cad-drawing-segmenter-plugin-v2.2.0.zip（完整插件包：.claude-plugin + 两技能 + mcp + docs + tests）
+   # → dist/cad-drawing-segmenter-plugin-v2.3.0.zip（完整插件包：.claude-plugin + 两技能 + mcp + docs + tests）
    ```
 2. Claude 网页版/桌面端：Settings → Capabilities（或 Features）→ Skills → Upload skill → 选择 zip。
 3. 需要开启 Code execution（代码执行）与 Files 能力，Skill 里的 Python 脚本才能在沙箱里运行。
@@ -218,14 +218,20 @@ MCP 工具：`segment_cad_drawing`、`list_cad_sheets`、`classify_drawing_text`
 ```bash
 python3 ~/.claude/skills/cad-drawing-segmenter/scripts/make_demo_dxf.py --out /tmp/demo.dxf
 python3 ~/.claude/skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/demo.dxf --out /tmp/demo_out
-# v2.2 建模演示（23 张图纸；生成 revit_handoff/、glodon_cad/、glodon/glodon_recognition_check.md）
+# v2.3 建模演示（23 张图纸；生成 revit_handoff/、glodon_cad/、glodon/glodon_recognition_check.md）
 python3 ~/.claude/skills/cad-building-modeler/scripts/make_demo_building_dxf.py --out /tmp/demo_building.dxf
 python3 ~/.claude/skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/demo_building.dxf --out /tmp/building_seg_out --quiet
 python3 ~/.claude/skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/building_seg_out --out /tmp/building_out
-# v2.2 复杂验证（63 张四层综合楼；约 20 秒）
+# v2.3 复杂验证（63 张四层综合楼；约 12 秒）
 python3 ~/.claude/skills/cad-building-modeler/scripts/make_complex_building_dxf.py --out /tmp/complex_building.dxf
 python3 ~/.claude/skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/complex_building.dxf --out /tmp/complex_seg_out --quiet
 python3 ~/.claude/skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/complex_seg_out --out /tmp/complex_out
+# v2.3 真实施工图风格（脏数据，11 张）验证
+python3 ~/.claude/skills/cad-building-modeler/scripts/make_realworld_building_dxf.py --out /tmp/realworld_building.dxf
+python3 ~/.claude/skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/realworld_building.dxf --out /tmp/realworld_seg --quiet
+python3 ~/.claude/skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/realworld_seg --out /tmp/realworld_out
+# 需要 IFC 完整 EXPRESS 规则校验时（较慢，结果按 IFC 哈希缓存）：
+python3 ~/.claude/skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/realworld_seg --out /tmp/realworld_out --strict-ifc
 ```
 
 应输出 7 张图纸：
@@ -258,6 +264,8 @@ python3 ~/.claude/skills/cad-building-modeler/scripts/model_builder.py --segment
 | Claude 插件市场安装失败 | 确认仓库是公开的、`.claude-plugin/marketplace.json` 存在；改用手动方式 C |
 | 分类结果不准 | 看 `result.json` 的 `reasoning` 与 `conflicts`；人工确认后写 `overrides.json` 加 `--overrides` 重跑 |
 | 图纸全部标 `needs_review` | 可能是扫描件/无文字层（PDF）、或图签是图片；需人工/视觉模型复核 |
+| 模型报告写“基础 schema 预检（未跑 EXPRESS）” | v2.3 默认快速模式约省 5~6 秒；需要严格 EXPRESS 校验时给 `model_builder.py` / `export_revit_bridge.py` 加 `--strict-ifc`，结果按 IFC SHA-256 缓存 |
+| 真实施工图提取有漏项/位置低置信度 | 看 `extracted_model_spec.json` 的 `meta.extraction.recognition.low_confidence_sample` 与 `unmatched`；当前规则基于标注文字+轴网坐标，不读梁墙边线，需人工复核或用 AI 提取提示词补全 |
 
 ---
 

@@ -26,7 +26,14 @@ v1.1 起还能回答“图纸之间对不对得上”：
 
 **v2.1.0 新增 Revit 桥接（本机有 Revit 时走这条）**：`building_model.ifc` 升级为 Revit 友好 IFC4——中文 STEP 转义、按「广联达类别 + 图面编号」生成 `IfcXxxType`（如 `框架柱 KZ1`、`框架梁 KL1`、`给水管道 JL-1`）、`IfcMaterial`、墙体 `IfcOpeningElement` 真实开洞、`IfcDistributionSystem` 机电系统、标准 MEP IFC 类；并在 `revit_handoff/` 生成 `revit_import.ifc`、逐构件映射表、IFC 预检报告与逐步指南。流程为：**Revit `文件 → 打开 → IFC` → 另存 `.rvt` → `广联达BIM算量` 导出 GFC → GTJ `导入 GFC`；`Revit to GFC for GQI` 导出 GFC → GQI `导入Revit三维实体`**。
 
-**v2.2.0 用 63 张复杂综合楼图纸重新验证，并加固 GTJ/GQI 识别**：新增四层框架-剪力墙综合楼（5×4 轴网，建筑 5 + 结构 16 + 安装 42 = **63 张**），动态识别 `基础层/1层/2层/3层/4层/屋面层` 共 6 层，提取 **480 个构件、未匹配 0**，覆盖 39 种类别；`glodon_cad/` 改为**逐层 GTJ（6 个）+ 逐层逐专业 GQI（20 个）**，梁改为平法集中标注、板/门窗/桩/设备标签标准化，新增 `glodon_audit.py` 输出 `glodon/glodon_recognition_check.md` 逐文件静态自检（134 根梁标注全覆盖、119 个 GQI 标签 0 缺失、DXF audit 0 错误）。示例见 `skills/cad-building-modeler/examples/complex_building_demo/`。测试：建模 8 项 + 复杂 5 项 + 原分割 29 项 = **42 项通过**。未在 Windows Revit/GTJ/GQI 客户端实测，导入仍以实际客户端为准。
+**v2.2.0 用 63 张复杂综合楼图纸重新验证，并加固 GTJ/GQI 识别**：新增四层框架-剪力墙综合楼（5×4 轴网，建筑 5 + 结构 16 + 安装 42 = **63 张**），动态识别 `基础层/1层/2层/3层/4层/屋面层` 共 6 层，提取 **480 个构件、未匹配 0**，覆盖 38 种类别；`glodon_cad/` 改为**逐层 GTJ（6 个）+ 逐层逐专业 GQI（20 个）**，梁改为平法集中标注、板/门窗/桩/设备标签标准化，新增 `glodon_audit.py` 输出 `glodon/glodon_recognition_check.md` 逐文件静态自检（134 根梁标注全覆盖、119 个 GQI 标签 0 缺失、DXF audit 0 错误）。示例见 `skills/cad-building-modeler/examples/complex_building_demo/`。测试：建模 8 项 + 复杂 5 项 + 原分割 29 项 = **42 项通过**。未在 Windows Revit/GTJ/GQI 客户端实测，导入仍以实际客户端为准。
+
+
+**v2.3.0 按 B 站 CAD 识别/建模公开做法优化识别准确率与建模效率**：
+- **识别准确率**（`cad_extract.py`）：① 文本归一化（全角→半角、`*`/`x`→`×`、`%%132`→`C`、空白/紧凑写法）；② 真实中文图层别名推断（原位标注、基础梁、柱/梁/板/墙/门窗、给排水/电气/暖通/消防等）；③ **多行梁平法集中标注聚类**（`KL1(2A) 300×700` + 箍筋/纵筋/侧面筋续行）与**梁原位标注**单独挂接；④ **无 `@轴号` 标注按坐标推断**（柱/基础/桩→最近轴网交点，梁/墙/管线→最近轴线段，板→柱网区格，门窗→最近宿主墙）；⑤ **楼层表解析**覆盖墙高推断（`BASE/1F/2F/RF` 标高、层高）；⑥ 暗柱代号 `GHJ/YBZ/GBZ/AZ`、端柱 `DZ`、构造柱 `GZ` 分类；⑦ 每构件记录 `recognition_method/confidence` 与低置信度清单。
+- **建模效率**（`model_builder.py` / `export_revit_bridge.py`）：IFC 校验默认改为快速 schema/基础规则（`express_rules=False`），`--strict-ifc` 才跑完整 EXPRESS；校验结果按 IFC 内容 SHA-256 缓存。63 张复杂模型 `model_builder` 从 v2.2 的约 **11.68 s** 降到约 **5.87 s**（约 −50%）；整个 生成→分割→提取→建模 流程约 **11.6 s**。
+- **新增 11 张“真实施工图风格（脏数据）”验证图**：`make_realworld_building_dxf.py` 合成非标准图层、多行梁标注、无轴号标注、全角/`%%132`、端柱/暗柱、原位标注、楼层表、给排水无轴号管段；提取 **26 个构件、未匹配 0、19 类**，新增 `tests/test_realworld_recognition.py` 8 项断言。测试合计：建模 8 + 复杂 5 + 真实施工图 8 + 原分割 29 = **50 项通过**。
+- 新增 `scripts/benchmark_v23.py` 可复现基准；示例输出见 `examples/realworld_building_demo/`。B 站/公开参考：BIMMAKE CAD 识别（`av523708486`）、柱大样识别（`BV1se411d7CP`）、柱墙梁板建模顺序（`BV1fy4y1d7nh`）、梁标注提取（`av50040414`）、同名梁/跨号（`BV15N411T7Qq`）、ArchFlow CAD→语义模型（`BV1RDNV6VEyG`）、图框/轴网/图名自动分割（`BV1ue4BeEEnm`、`opus/999145015254974496`）、GTJ 板识别帮助与 CAD 翻模顺序（`aecore.glodon.com`、`m.fwxgx.com/articles/5501`）。仍未在 Windows Revit/GTJ/GQI 客户端实测。
 
 **v1.2 起针对复杂整套图纸加固**：多楼栋同图号隔离（按图名/图内 `1#楼`、`2#楼` 区分）、跨层同名剖面按同层优先不串层、乱序拆行梁标注按空间最近归属（不再依赖 DXF 文字创建顺序）、侧面筋 G/N 类型必须一致才判一致、结论 `pass` 要求四项核心（截面/箍筋/上筋/下筋）全部双方有值且一致；并内置 46 张、两栋楼的复杂压力测试图纸（`make_stress_dxf.py`）。
 
@@ -35,7 +42,7 @@ v1.1 起还能回答“图纸之间对不对得上”：
 
 ---
 
-## 零、v2.0 ~ v2.2 建筑建模与 Revit / 广联达桥接（`cad-building-modeler`）
+## 零、v2.0 ~ v2.3 建筑建模与 Revit / 广联达桥接（`cad-building-modeler`）
 
 新技能位于 [`skills/cad-building-modeler/`](skills/cad-building-modeler/)，与本插件同仓库、同安装方式（`npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler`）。
 
@@ -54,18 +61,18 @@ python3 skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/
 - 工程量：混凝土 **122.484 m³**、砌体 **47.658 m³**、模板 **1310.98 m²**、钢筋 **15303.774 kg**（15.30 t）、安装长度 **572.20 m**；
 - `building_model.ifc`：IFC4 校验 **0 错误**，含 24 柱、39 梁、12 板、10 墙、12 基础、2 楼梯、4 门、6 窗、**458 个 IfcReinforcingBar 物理钢筋实体**，每个构件带 `Pset_Glodon` 与 `IfcElementQuantity`；v2.1 另含 10 个 `IfcOpeningElement` 墙体洞口、9 个 `IfcDistributionSystem`、5 种 `IfcMaterial`、23 个 `IfcPipeSegment`、4 个 `IfcDuctSegment`、8 个 `IfcCableCarrierSegment`、`IfcValve`/`IfcElectricDistributionBoard` 及 `IfcXxxType` 类型对象；`revit_handoff/` 6 个文件预检 `ready_for_revit=true`、命名检查 150/150 通过；
 - `glodon_cad_import.dxf` / `model_3d.dxf` ezdxf 审计 0 错误；`glodon/glodon_workbook.xlsx` 含 4 张表（GTJ 109 行、GQI 41 行、钢筋 245 行、全部 150 行）；
-- 测试：`python3 tests/test_model_builder.py` **8 项通过**；`python3 tests/test_segmenter.py` **29 项通过**（合计 37 项）。
+- 测试：`python3 tests/test_model_builder.py` **8 项通过**；`python3 tests/test_segmenter.py` **29 项通过**；加复杂 5 项与真实风格 8 项共 **50 项通过**（v2.3.0）。
 
 ### 输出怎么进广联达
 
 | 路径 | 文件 | 导入方法 |
 |---|---|---|
-| A 直接识别（最快，v2.2 推荐） | `glodon_cad/GTJ-<楼层>.dxf`、`glodon_cad/GQI-<楼层>-<专业>.dxf` | GTJ 在对应楼层「添加图纸」导入单层 `GTJ-*.dxf` → 识别轴网/柱/墙/门窗/梁/板/基础；GQI 在对应楼层/专业导入单层单专业 `GQI-*.dxf` → 给排水/暖通/电气/消防/消防电；全楼层汇总仍在 `glodon_cad_import.dxf` |
+| A 直接识别（最快，v2.3 推荐） | `glodon_cad/GTJ-<楼层>.dxf`、`glodon_cad/GQI-<楼层>-<专业>.dxf` | GTJ 在对应楼层「添加图纸」导入单层 `GTJ-*.dxf` → 识别轴网/柱/墙/门窗/梁/板/基础；GQI 在对应楼层/专业导入单层单专业 `GQI-*.dxf` → 给排水/暖通/电气/消防/消防电；全楼层汇总仍在 `glodon_cad_import.dxf` |
 | B Revit → GTJ（完整三维） | `revit_handoff/revit_import.ifc` | Revit `文件 → 打开 → IFC 选项` 检查类映射 → `文件 → 打开 → IFC` 打开 → 另存 `.rvt` → `广联达BIM算量` 选项卡：工程设置→楼层转化→构件转化→导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC |
 | C Revit → GQI（安装三维） | `revit_handoff/revit_import.ifc` | Revit 安装 `Revit to GFC for GQI` → 导出安装计量文件 `.gfc` → GQI `导入Revit三维实体` / `导入GFC` |
 | D 安装联动 | GTJ `.gshmd` | GTJ「左上角 T → 导出 gshmd」→ GQI「导入土建模型」；GQI 安装也可用路径 A 的 `GQI-*` 图层 |
 
-### 复杂图纸验证（v2.2.0，63 张图纸）
+### 复杂图纸验证（v2.3.0，63 张图纸）
 
 ```bash
 python3 skills/cad-building-modeler/scripts/make_complex_building_dxf.py --out /tmp/complex_building.dxf
@@ -80,17 +87,45 @@ python3 tests/test_complex_building.py   # 5 项端到端断言
 |---|---|
 | 图纸 | 63 张：建筑 5、结构 16、安装 42（4 层×9 专业 + 6 张系统图） |
 | 楼层 | `BASE -1.8/1.8`、`F1 0.0/4.2`、`F2 4.2/3.6`、`F3 7.8/3.6`、`F4 11.4/3.6`、`RF 15.0/3.0` |
-| 构件提取 | 480 个、解析标注 480、未匹配 0，覆盖 39 种类别（基础 6 类、柱 3 类、梁 7 类、板 2 类、墙 2 类、门/窗/楼梯、16 类安装构件） |
+| 构件提取 | 480 个、解析标注 480、未匹配 0，覆盖 38 种类别（基础 6 类、柱 3 类、梁 7 类、板 2 类、墙 2 类、门/窗/楼梯、16 类安装构件） |
 | 工程量 | 混凝土 407.53 m³、模板 3650.91 m²、钢筋 53383.9 kg、安装长度 2192.20 m |
 | GTJ 文件 | 6 个单层：`GTJ-BASE/F1/F2/F3/F4/RF.dxf`；134 根梁/基础梁多行平法集中标注全覆盖（首行缺失 0） |
 | GQI 文件 | 20 个单层单专业（F1~F4 × 给排水/暖通/电气/消防/消防电），119 个构件标签 0 缺失 |
 | 静态自检 | `glodon/glodon_recognition_check.md`：GTJ/GQI DXF audit 均 0 错误，图层/标注/标签逐项对齐 |
 | IFC | 34,650 实体，schema + EXPRESS 0 错误；`IfcBeam 134`、`IfcColumn 84`、`IfcSlab 49`、`IfcWall 35`、`IfcFooting 17`、`IfcPile 2`、`IfcDoor 13`、`IfcWindow 22`、`IfcStair 5`、`IfcPipeSegment 47`、`IfcDuctSegment 16`、`IfcCableCarrierSegment 29`、`IfcFan 4`、`IfcElectricDistributionBoard 16`、`IfcValve 2`、`IfcOpeningElement 35`、`IfcDistributionSystem 11` |
 
+### 真实施工图风格（脏数据）验证（v2.3.0，11 张图纸）
+
+```bash
+python3 skills/cad-building-modeler/scripts/make_realworld_building_dxf.py --out /tmp/realworld_building.dxf
+python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/realworld_building.dxf --out /tmp/realworld_seg --quiet
+python3 skills/cad-building-modeler/scripts/cad_extract.py --segment-dir /tmp/realworld_seg --out /tmp/realworld_spec.json
+python3 skills/cad-building-modeler/scripts/model_builder.py --spec /tmp/realworld_spec.json --out /tmp/realworld_out
+python3 tests/test_realworld_recognition.py   # 8 项断言
+python3 scripts/benchmark_v23.py               # 可复现耗时/识别统计基准
+```
+
+| 验证点 | 结果 |
+|---|---|
+| 图纸分类 | 11 张（结构总说明含楼层表、建筑/结构平面、柱/梁/板平法、基础、给排水平面），全部正确分类、无需复核 |
+| 楼层表 | 解析 4 行：`BASE -1.800/1.800`、`1F 0.000/4.500`、`2F 4.500/3.600`、`RF 8.100/3.000`，覆盖墙高推断 |
+| 构件提取 | 26 个、未匹配 0、19 类；多行集中标注聚类 2 组（KL1、JCL1）、原位标注 2 条、轴网/轴线/板区格/宿主墙推断 24 处 |
+| 关键断言 | `KL1(2A)` 解析跨数 2/悬挑 1 且 `<原位 4C25>`；`GHJ1/YBZ2`→暗柱、`DZ1`→端柱、`GZ1`→构造柱；全角 `ＫＺ２ ６００＊６００`→600×600；`MQ1/C1518` 门窗按最近墙推断宿主；`JL-1 DN50`、`WL-1 DN100` 按最近轴线生成管段；悬挑板/承台/桩/基础梁齐全 |
+| 建模/桥接 | 26 构件生成 IFC4、逐层 GTJ（4 个）+ GQI（1 个）；`glodon_audit` 通过；`revit_handoff` `ready_for_revit=true`；IFC 快速模式 0 错误（`--strict-ifc` 可跑 EXPRESS，按 IFC SHA-256 缓存） |
+
+**v2.3.0 基准实测（Linux 云主机，`python3 scripts/benchmark_v23.py`，2026-12-21，默认快速 IFC 校验）**
+
+| 图纸集 | 张数 | 构件 | 未匹配 | 类别 | 分割 s | 提取 s | 建模 s | 合计 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 真实施工图风格（脏数据） | 11 | 26 | 0 | 19 | 1.379 | 1.206 | 2.653 | 6.758 |
+| 复杂综合楼 | 63 | 480 | 0 | 38 | 2.692 | 1.712 | 5.873 | 11.571 |
+
+> 对比 v2.2 基线（同机、同 63 张：分割 3.10 s、提取 1.71 s、建模 11.68 s，合计 16.49 s）：v2.3 建模阶段约 **−49.7%**、整流程约 **−29.8%**；主要来自 IFC 默认快速校验 + 哈希缓存（旧版每次 `express_rules=True` 约 6.8 s）。需要完整 EXPRESS 时加 `--strict-ifc`（结果缓存复用）。
+
 > 说明：`glodon_recognition_check` 是**静态 DXF 格式自检**（结构合法性、图层约定、标注语法、逐构件标签），不是 Windows GTJ/GQI 客户端实测；当前环境无广联达客户端，实际识别率需在 GTJ/GQI 中按 `glodon/glodon_import_guide.md` 复核。
 
 > 详细菜单、图层表、Excel 列、对账清单见输出目录 `revit_handoff/revit_glodon_import_guide.md`、`glodon/glodon_import_guide.md` 与 [`skills/cad-building-modeler/references/glodon-import.md`](skills/cad-building-modeler/references/glodon-import.md)。  
-> **边界**：自动提取 `cad_extract.py` 识别的是演示同款标准标注语法（如 `KZ1 500×500 4C25 C8@100/200(2) @A1`）；真实设计院图纸请用 [`adapters/prompt/model-extraction-prompt.md`](skills/cad-building-modeler/adapters/prompt/model-extraction-prompt.md) 让 AI 输出同结构 `model.json`。本插件未在 Windows Revit/广联达客户端实测，不生成 `.GTJ/.GQI/.gfc2/.gshmd`；`revit_handoff/` 为 IFC 预检与公开文档整理的 Revit→GFC 步骤，导入后需按指南人工复核；IFC 为参数化直棱柱/圆柱模型，配筋为估算核对口径（公式全部写在 `quantities.json`），最终以 GTJ/GQI 内置规则和江西省2024清单/2017定额为准。参考视频：[BV1FJs46rEHd](https://www.bilibili.com/video/BV1FJs46rEHd/)、[GFC 标准公开页](https://gfc.glodon.com/GFC2/)。
+> **边界**：自动提取 `cad_extract.py` 除演示标准标注（如 `KZ1 500×500 4C25 C8@100/200(2) @A1`）外，v2.3 已支持常见施工图风格：多行梁集中标注、无 `@轴号` 坐标推断、原位标注、全角/乘号/`%%132`、真实中文图层别名、楼层表、暗柱/端柱别名等（见 11 张真实风格验证图）；但它仍是**基于文字/轴网坐标的规则引擎**，不读取梁墙几何边线，遇到异形平面、无轴网、编号重复或未注明楼层的图纸会落入低置信度/未匹配，需用 [`adapters/prompt/model-extraction-prompt.md`](skills/cad-building-modeler/adapters/prompt/model-extraction-prompt.md) 让 AI 复核并补全 `model.json`。本插件未在 Windows Revit/广联达客户端实测，不生成 `.GTJ/.GQI/.gfc2/.gshmd`；`revit_handoff/` 为 IFC 预检与公开文档整理的 Revit→GFC 步骤，导入后需按指南人工复核；IFC 为参数化直棱柱/圆柱模型，配筋为估算核对口径（公式全部写在 `quantities.json`），最终以 GTJ/GQI 内置规则和江西省2024清单/2017定额为准。参考视频：[BV1FJs46rEHd](https://www.bilibili.com/video/BV1FJs46rEHd/)、[GFC 标准公开页](https://gfc.glodon.com/GFC2/)。
 
 ---
 
@@ -389,6 +424,10 @@ python3 tests/test_segmenter.py
 # overrides、跨图关联（系统图↔平面图/大样图↔平面图/剖切索引↔剖面图）、剖面↔配筋一致性（一致+不一致）、
 # --no-relations、MCP 握手与 link_cad_sheets 工具调用、46 张两栋楼复杂压力测试（楼栋隔离/同层优先/乱序空间归属/
 # G/N 类型/部分核对不得报一致）、30 张安装专业三图对应（系统图↔大样图↔平面图 21 条完整链）
+python3 tests/test_model_builder.py      # 8 项：23 张演示→建模→IFC/Revit/GTJ/GQI 包
+python3 tests/test_complex_building.py   # 5 项：63 张复杂综合楼→480 构件→GTJ/GQI 自检
+python3 tests/test_realworld_recognition.py  # 8 项：11 张真实施工图风格脏数据→26 构件
+# 合计 50 项通过（Linux 云主机，2026-12-21）
 ```
 
 ---
@@ -428,6 +467,17 @@ python3 tests/test_segmenter.py
 - B 站：ezdxf 工具介绍 — <https://www.bilibili.com/opus/1281209764027564041>
 - 广联达 BIMMAKE CAD识别帮助 — <http://bimhelp.glodon.com/@bimmake/CADshibie-1.html>
 - 广联达睿图 IQCAD 图纸解析引擎 — <https://aecore.glodon.com/docs/iqcad/product_1_info.html>
+- B 站：广联达 BIMMAKE CAD 识别/楼层表/分割图纸 — <https://www.bilibili.com/video/av523708486/>
+- B 站：识别柱大样的条件与操作技巧 — <https://www.bilibili.com/video/BV1se411d7CP/>、<https://www.bilibili.com/video/av235093427/>
+- B 站：GTJ 建模顺序（先柱、主梁后次梁、集中/原位标注） — <https://www.bilibili.com/video/BV1fy4y1d7nh/>
+- B 站：梁识别提取边线/集中标注/原位标注 — <https://m.bilibili.com/video/av50040414.html>
+- B 站：同名梁/高低跨/起始跨与原位标注注意点 — <https://www.bilibili.com/video/BV15N411T7Qq/>
+- B 站：ArchFlow 开源 CAD→建筑语义模型工作流 — <https://www.bilibili.com/video/BV1RDNV6VEyG/>
+- B 站：图框/轴网/图名自动分割与 DWG 导出 — <https://www.bilibili.com/video/BV1ue4BeEEnm/>、<https://www.bilibili.com/opus/999145015254974496>
+- B 站：GTJ 柱大样与暗柱/端柱识别 — <https://m.bilibili.com/opus/936004726788456483>
+- B 站：平法标注与悬挑跨号 — <https://m.bilibili.com/opus/641494146449670200>
+- 广联达 GTJ2025 板识别帮助 — <https://aecore.glodon.com/doc/GTJ2025/0950b3c00572441f901995db0588e5dc>
+- 广联达 CAD 翻模顺序（添加/比例/分割/定位/识别） — <https://m.fwxgx.com/articles/5501>
 
 本插件为独立实现，与上述任何机构/产品无隶属关系。
 

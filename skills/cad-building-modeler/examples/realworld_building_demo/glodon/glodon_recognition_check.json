@@ -1,0 +1,106 @@
+{
+  "version": "2.3.0",
+  "ok": true,
+  "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐）；不等于 Windows GTJ/GQI 客户端实测",
+  "client_tested": false,
+  "failures": [],
+  "warnings": [],
+  "stats": {
+    "gate_plan_dxf_files": 4,
+    "gate_dxf_audit_errors": 0,
+    "gate_beam_concentrated_labels": 6,
+    "gate_beam_missing": 0,
+    "gqi_plan_dxf_files": 1,
+    "gqi_dxf_audit_errors": 0,
+    "gqi_elements_checked": 2,
+    "gqi_missing_labels": 0,
+    "layer_counts": {
+      "GTJ-BASE.dxf": {
+        "elements": 4,
+        "beams": 1,
+        "beam_conc_lines": 1,
+        "stirrup_lines": 1,
+        "layers": [
+          "GTJ-基础",
+          "GTJ-基础梁",
+          "GTJ-轴网"
+        ]
+      },
+      "GTJ-F1.dxf": {
+        "elements": 15,
+        "beams": 3,
+        "beam_conc_lines": 3,
+        "stirrup_lines": 3,
+        "layers": [
+          "GTJ-墙标注",
+          "GTJ-墙边线",
+          "GTJ-板标注",
+          "GTJ-板边线",
+          "GTJ-柱标注",
+          "GTJ-柱边线",
+          "GTJ-梁标注",
+          "GTJ-梁边线",
+          "GTJ-窗",
+          "GTJ-轴网",
+          "GTJ-门"
+        ]
+      },
+      "GQI-F1-给排水.dxf": {
+        "elements": 2,
+        "layers": [
+          "GQI-排水",
+          "GQI-给水"
+        ]
+      },
+      "GTJ-F2.dxf": {
+        "elements": 3,
+        "beams": 1,
+        "beam_conc_lines": 1,
+        "stirrup_lines": 1,
+        "layers": [
+          "GTJ-柱标注",
+          "GTJ-柱边线",
+          "GTJ-梁标注",
+          "GTJ-梁边线",
+          "GTJ-轴网"
+        ]
+      },
+      "GTJ-RF.dxf": {
+        "elements": 2,
+        "beams": 1,
+        "beam_conc_lines": 1,
+        "stirrup_lines": 1,
+        "layers": [
+          "GTJ-板标注",
+          "GTJ-板边线",
+          "GTJ-梁标注",
+          "GTJ-梁边线",
+          "GTJ-轴网"
+        ]
+      }
+    },
+    "professional_files": {
+      "给排水": 1,
+      "暖通": 0,
+      "电气": 0,
+      "消防": 0,
+      "消防电": 0
+    },
+    "gtj_storey_files": [
+      "GTJ-BASE.dxf",
+      "GTJ-F1.dxf",
+      "GTJ-F2.dxf",
+      "GTJ-RF.dxf"
+    ],
+    "gqi_storey_professional_files": {
+      "BASE": {},
+      "F1": {
+        "给排水": "GQI-F1-给排水.dxf"
+      },
+      "F2": {},
+      "RF": {}
+    }
+  },
+  "recommended_gtj_order": "轴网 → 柱（边线+标注）→ 墙 → 门窗洞 → 梁（边线+提取集中标注）→ 板 → 基础",
+  "recommended_gqi_order": "按专业拆分文件：给排水/消防水 → 水专业管线识别；暖通 → 风管系统编号识别/水专业管线识别；电气 → 电气管线识别/识别桥架；消防电 → 报警管线提量"
+}
