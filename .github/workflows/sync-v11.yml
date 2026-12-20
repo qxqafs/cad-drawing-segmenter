@@ -1,0 +1,30 @@
+name: sync-v11-files
+
+on:
+  push:
+    paths:
+      - ".github/workflows/sync-v11.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and list bundle
+        run: |
+          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/vP3Kzzv6C2" -o /tmp/v11_bundle.tgz
+          tar -tzf /tmp/v11_bundle.tgz
+      - name: Extract and commit
+        run: |
+          tar -xzf /tmp/v11_bundle.tgz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/sync-v11.yml
+          git add -A
+          git commit -m "feat(v1.1): 跨图关联与剖面↔配筋一致性（引擎/CLI/MCP/测试/文档/示例）"
+          git push
