@@ -987,6 +987,7 @@ def classify_and_maybe_export(doc: Any, input_path: Path, out_dir: Path, args: a
             "links": relations["links"],
             "missing": relations["missing"],
             "consistency": relations["consistency"],
+            "install": relations.get("install", {"summary": {}, "chains": []}),
         }
 
     # 写文件

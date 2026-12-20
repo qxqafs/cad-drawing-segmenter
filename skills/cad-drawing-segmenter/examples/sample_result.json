@@ -1,10 +1,10 @@
 {
   "meta": {
     "tool": "cad-drawing-segmenter",
-    "version": "1.0.0",
-    "generated_at": "2026-12-21 01:55:21",
-    "file_name": "demo_project.dxf",
-    "input_path": "/tmp/cadsample/demo_project.dxf",
+    "version": "1.3.0",
+    "generated_at": "2026-12-21 02:46:24",
+    "file_name": "basic_demo.dxf",
+    "input_path": "/tmp/basic_demo.dxf",
     "dxf_version": "AC1024",
     "insunits": 4,
     "sheet_count": 7,
@@ -33,7 +33,7 @@
         "建筑-墙体"
       ],
       "blocks": [],
-      "export_file": "segments/01_建筑_1层_建筑平面图.dxf",
+      "export_file": "",
       "classification": {
         "discipline": "建筑",
         "title": "一层平面图",
@@ -128,7 +128,7 @@
         "梁平法标注"
       ],
       "blocks": [],
-      "export_file": "segments/02_结构_1层_梁配筋图（梁平法施工图）.dxf",
+      "export_file": "",
       "classification": {
         "discipline": "结构",
         "title": "一层梁配筋图",
@@ -221,7 +221,7 @@
         "板钢筋"
       ],
       "blocks": [],
-      "export_file": "segments/03_结构_2层_板配筋图（板平法施工图）.dxf",
+      "export_file": "",
       "classification": {
         "discipline": "结构",
         "title": "二层板配筋图",
@@ -314,7 +314,7 @@
         "柱配筋"
       ],
       "blocks": [],
-      "export_file": "segments/04_结构_2层_柱平法施工图（柱配筋图）.dxf",
+      "export_file": "",
       "classification": {
         "discipline": "结构",
         "title": "二层柱平法施工图",
@@ -407,7 +407,7 @@
         "结构说明"
       ],
       "blocks": [],
-      "export_file": "segments/05_结构_通用（不区分楼层）_结构设计总说明.dxf",
+      "export_file": "",
       "classification": {
         "discipline": "结构",
         "title": "结构设计总说明",
@@ -500,7 +500,7 @@
       "blocks": [
         "A1图框"
       ],
-      "export_file": "segments/06_结构_屋面层_梁板配筋图（梁板平法施工图）.dxf",
+      "export_file": "",
       "classification": {
         "discipline": "结构",
         "title": "屋面梁板配筋图",
@@ -589,7 +589,7 @@
         "墙柱配筋"
       ],
       "blocks": [],
-      "export_file": "segments/07_结构_地下1层_墙柱平法施工图（墙柱配筋图）.dxf",
+      "export_file": "",
       "classification": {
         "discipline": "结构",
         "title": "地下一层墙柱平法施工图",
@@ -660,5 +660,52 @@
         ]
       }
     }
-  ]
+  ],
+  "relations": {
+    "summary": {
+      "links": {},
+      "link_total": 0,
+      "weak_links": 0,
+      "missing": 0,
+      "missing_warn": 0,
+      "consistency": {
+        "pass": 0,
+        "mismatch": 0,
+        "unverified": 0,
+        "total": 0
+      },
+      "install": {
+        "system_sheets": 0,
+        "detail_sheets": 0,
+        "plan_sheets": 0,
+        "links": {
+          "system_plan": 0,
+          "install_detail_plan": 0,
+          "system_detail": 0
+        },
+        "chains": 0,
+        "complete": 0,
+        "partial": 0
+      }
+    },
+    "links": [],
+    "missing": [],
+    "consistency": [],
+    "install": {
+      "summary": {
+        "system_sheets": 0,
+        "detail_sheets": 0,
+        "plan_sheets": 0,
+        "links": {
+          "system_plan": 0,
+          "install_detail_plan": 0,
+          "system_detail": 0
+        },
+        "chains": 0,
+        "complete": 0,
+        "partial": 0
+      },
+      "chains": []
+    }
+  }
 }

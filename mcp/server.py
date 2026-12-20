@@ -11,7 +11,7 @@ Cherry Studio / 豆包工作 等）都可以通过 stdio 方式接入本服务�
   2. list_cad_sheets(input_path)                            只分类不导出，返回每张图的判定与思考链
   3. classify_drawing_text(text)                            按同一套规则给一段图签文字分类
   4. list_cad_layers(input_path)                            列出 DXF 图层及实体数量
-  5. link_cad_sheets(input_path)                            跨图关联（系统图/大样图/平面图/剖面图）与剖面↔配筋一致性核对
+  5. link_cad_sheets(input_path)                            跨图关联（系统图/大样图/平面图/剖面图、安装三图对应链）与剖面↔配筋一致性核对
 
 配置示例见同目录 mcp.example.json。
 依赖：pip install -r <repo>/requirements.txt（ezdxf）
@@ -87,7 +87,7 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "link_cad_sheets",
-        "description": "跨图关联与一致性核对：识别系统图↔平面图（共同立管/回路编号）、大样图↔平面图（图号引用/大样索引/关键词）、"
+        "description": "跨图关联与一致性核对：识别系统图↔平面图（共同立管/回路编号）、大样图↔平面图（图号引用/大样索引/关键词、安装大样图↔平面图）、系统图↔安装大样图与安装专业三图对应链（install.chains）、"
                        "剖切索引↔剖面图（1-1、2-2…），并按共同梁编号核对土建剖面图与配筋图的截面尺寸、箍筋、上部/下部纵筋是否对应，"
                        "返回 links（关联）、missing（缺口提示）、consistency（逐项核对结果）与 summary。",
         "inputSchema": {

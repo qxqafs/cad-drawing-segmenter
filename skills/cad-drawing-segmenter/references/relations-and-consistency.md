@@ -9,7 +9,23 @@
 
 所有结论都带 `evidence`（判定依据）与 `confidence`（置信度），低置信度的关联标 `weak`，核对不了的项标 `unverified`，**绝不硬判为“一致”**。
 
-### 0. v1.2 复杂图纸加固（多楼栋 / 多楼层 / 乱序标注）
+### 0. v1.3 安装专业三图对应（系统图 ↔ 安装大样图 ↔ 平面图）
+
+适用专业：**给排水、电气、暖通**（安装三专业）。核心是把“系统图—大样图—平面图”两两之间的关系补齐，并汇总为三图对应链。
+
+1. **子系统词典 `install_subsystems`**（只取图名+图种，不取正文）：
+   - 给排水：`给水`（给水/冷水/热水/直饮水/中水；`给排水`同时含给水+排水；`生活水泵房`→给水）、`排水`（排水/污水/废水/雨水/冷凝水；`排水泵房`）、`消防`（消防/消火栓/喷淋/自动喷水/气体灭火；**`消防给水`只算消防，不再重复算生活给水**）。
+   - 电气：`强电`（强电/配电/变配电/照明/动力/应急照明/充电桩/发电机）、`弱电`（弱电/智能化/综合布线/网络/电话/电视/安防/监控/门禁/广播/信息/数据）、`火灾报警`（火灾报警/消防报警/火灾自动报警/消防控制/消防联动）、`防雷接地`。
+   - 暖通：`空调水`（空调水/冷冻水/冷却水/冷热源/换热）、`空调风`（空调风/风管/风机盘管/风口/新风/空调末端）、`防排烟`、`通风`、`采暖`；泛称“空调系统/空调机房”同时归空调水+空调风；`风机房`不预置子系统，靠共同编号（PY/PF）关联。
+2. **三类新关联**：
+   - `install_detail_plan`（安装大样图 ↔ 平面图）：同专业同楼栋同楼层（或大样未注明楼层）；共同编号/关键词/同层同子系统三种依据，置信度 0.68~0.95。**泛立管号不跨层**：大样未注明楼层时，只有 `JL/WL/PL/FL/YL/XL/RL/TL/NL/SL/XP/ZP/XH/PY/PF/SF/BF/RF` 这类立管编号不足以连到各层平面，必须命中关键词或共享设备/回路编号（`AL/AP/RD/TP/HL/KT/SB/XB…`，`is_equipment_code` 判断）。无可用平面图 → `missing.install_plan_missing`（warn）。
+   - `system_detail`（系统图 ↔ 安装大样图）：同专业同楼栋、楼层兼容；共同编号（强）或同子系统（中，需人工核对）；系统图未注明子系统且无共同编号时只给 `weak`；子系统互斥不连（排水系统图 ≠ 生活水泵房大样图、强电系统图 ≠ 弱电间大样图、防排烟系统图 ≠ 空调机房大样图）。每张系统图最多保留 12 条。
+   - `install.chains`（三图对应链）：同一平面图上同时有 `system_plan` 和 `install_detail_plan`，并且系统图↔大样图能直接相连（`system_detail`），三条边都 `linked` → `complete`，缺边 → `partial`；若系统图与大样图属于互斥子系统（且无直连），即使共用一张“给排水/电气”综合平面图也不硬凑链。
+3. **安装房间关键词**：`生活水泵房、生活泵房、消防泵房、喷淋泵房、水泵房、泵房、水箱间、报警阀间、管道井、管井、水井、电井、电气竖井、配电间、配电室、变配电室、发电机房、弱电间、进线室/进线间、消控室、消防控制室、风机房、空调机房、新风机房、冷冻机房、制冷机房、锅炉房、换热站、冷却塔、设备机房、卫生间、厨房、配电箱、控制箱、桥架、风管、水管` 等。**只保留最具体关键词**：`1#楼一层风机房大样图` 只取“风机房”，不再取泛词“机房”（否则会误连到文字含“空调机房”的空调水管/风管平面图）。
+4. **专业/图种修正**：电气专业词典补充 `消防控制室/消防控制/火灾自动报警/消防联动`，避免“消防控制室大样图”被归到给排水。
+5. **演示与实测**：`make_demo_install_dxf.py` 30 张（给排水 10、电气 12、暖通 8），系统图 9、安装大样图 10、平面图 11；实测 `system_plan` 15、`install_detail_plan` 15、`system_detail` 13、图号引用 3，共 46 条（弱关联 0、缺口 0）；三图对应链 21 条全部 `complete`。
+
+### 0.1 v1.2 复杂图纸加固（多楼栋 / 多楼层 / 乱序标注）
 
 1. **楼栋隔离**：从图名/正文抽取 `1#楼`、`2#楼`（或 `A座`、`B栋`）作为 `building`。图号引用、大样索引、大样关键词、系统图↔平面图、剖切索引↔剖面图全部要求 `_building_compatible`（双方都有楼号且不同则不建立关联）；同图号在两栋楼各有一张时，各找各楼。
 2. **同层优先（剖切索引）**：平面图标 `1-1` 时，若本楼存在明确同层的 `1-1剖面图`，只连本层，不再把其他楼层的同名剖面拉进来；本层没有、其他楼层有时，不串层，写入 `section_missing` 并在 evidence 写明“本层（3层）没有对应剖面图，仅其他楼层（1层、2层）存在同名剖面”。仅当剖面图楼层层为“未识别/通用”时才按兼容关联。
@@ -30,7 +46,9 @@
 
 | type | 中文 | 起点 → 终点 | 判定依据 | 置信度 |
 |---|---|---|---|---:|
-| `system_plan` | 系统图 ↔ 平面图 | 系统图 → 平面图 | 同专业（给排水/电气/暖通）+ **共同编号**（立管/回路/配电箱，如 `WL-1`、`PL-1`、`XL-1`、`AL1`、`AP1`、`ALE1`）；楼层兼容（系统图通常为“通用”） | 有共同编号 0.80~0.95；仅同专业+楼层兼容为 `weak` 0.55~0.63 |
+| `system_plan` | 系统图 ↔ 平面图 | 系统图 → 平面图 | 同专业（给排水/电气/暖通）+ **共同编号**（立管/回路/配电箱，如 `JL-1`、`WL-1`、`PL-1`、`XL-1`、`AL1`、`AP1`、`ALE1`、`HL1`、`KT1`、`PY1`）；楼层兼容（系统图通常为“通用”） | 有共同编号 0.80~0.95；无共同编号但同专业+楼层兼容+子系统不互斥 → 只取 1 条 `weak` 0.55~0.63 |
+| `system_detail` | 系统图 ↔ 安装大样图（v1.3） | 系统图 → 安装大样图 | 同专业同楼栋同楼层兼容；共同编号（强）或同子系统（中）；系统图未注明子系统且无共同编号 → `weak`；子系统互斥不连 | 0.82~0.94（共同编号）/ 0.72~0.78（同子系统）/ 0.55~0.60（weak） |
+| `install_detail_plan` | 安装大样图 ↔ 平面图（v1.3） | 安装大样图 → 同专业安装平面图 | 同专业同楼栋；共同编号 / 关键词 / 同层同子系统；未注明楼层的大样不得仅凭立管编号跨层，需命中关键词或共享设备/回路编号；同专业最多 8 条（未注明楼层）或 4 条（已注明楼层） | 0.68~0.95 |
 | `drawing_ref` | 图号引用 | 引用图 → 被引用图 | 文字 `详见/参见/另见/见/参照/按 + 图号`，如 `详见建施-20`、`见结施-05`；按归一化图号匹配（`结施-05`=`结施5`=`结施05`） | 0.90~0.93 |
 | `detail_index` | 大样/详图索引 | 引用图 → 大样图 | `大样A`、`详图A`、`节点①`、`A大样`、`详见大样A` 等索引与大样图图名中的索引一致 | 0.82~0.87 |
 | `detail_keyword` | 大样关键词 ↔ 平面图 | 大样图 → 平面图 | 大样图图名关键词（楼梯、卫生间、厨房、墙身、门窗、屋面、阳台、雨篷、散水、坡道、电梯、管道井、女儿墙…）出现在目标图文字/图名中；只指向平面类图（排除配筋图/平法/施工图/说明/门窗表）；同层优先；未注明楼层的大样连接同楼各层平面（≤6 条）；已存在图号引用的图对不重复记 | 0.70~0.85 |
@@ -40,13 +58,44 @@
 
 - 在**给排水/电气/暖通**图纸文字中匹配 `([A-Za-z]{2,4})[-_]?(\d{1,3})`，归一化为 `前缀+去前导零序号`（`WL-1` → `WL1`）。
 - 黑名单（不作为编号证据）：`DN/DE/SC/RC/PVC/PPR/PE/PEX/UPVC/HDPE/HRB/HPB/CRB/LED/YJV/BV/KVV/RVV/WDZ/NH/ZR/GRC/ALC/JX/MCC/PLC/UPS` 等管径、材质、线缆、混凝土文字。
-- 系统图与平面图共同编号 ≥1 个 → `linked`；一个都没有但同专业且楼层兼容 → 只给 1 条 `weak`（evidence 明确写“未发现共同的立管/回路/设备编号，需人工核对”）。
+- 系统图与平面图共同编号 ≥1 个 → `linked`（evidence 追加所属子系统）；一个都没有但同专业、楼层兼容且**子系统不互斥** → 只给 1 条 `weak`（evidence 明确写“未发现共同的立管/回路/设备编号，需人工核对”）。子系统互斥（如强电系统图 vs 弱电平面图）时不做弱关联。
 - 给排水/电气/暖通平面图存在、整套图纸却没有任何同专业系统图 → `missing` 中记 `system_missing`（severity=info）。
 
 ### 1.2 大样索引
 
 - 识别 `详见/参见/见 + 大样/详图/节点 + 索引`、`大样/详图/节点 + 索引`、`索引 + 大样/详图/节点`；索引支持字母 `A-Z`、数字 `1-99`、带圈数字 `①-⑳`（①→1）。
 - 大样图自身索引从其图名/前 30 条文字提取，如 `A大样图`、`节点①详图`、`卫生间大样图`（后者没有字母数字索引，走关键词关联）。
+
+### 1.2.1 安装大样图 ↔ 平面图（install_detail_plan，v1.3）
+
+- 识别安装大样：`is_install_detail_sheet` = 图种为大样/详图且（专业为给排水/电气/暖通，或图名含泵房、水箱间、管道井、配电间、变配电、弱电间、消防控制室、风机房、空调机房、冷冻机房、换热站、报警阀间等安装房间词）。
+- 候选平面：同专业、同楼栋、`_floor_compatible`（大样未注明楼层时允许同楼各层）。
+- 通过条件（按优先级）：
+  1. 共同编号（如卫生间给排水大样图 `JL1/WL1/FL1` ↔ 一层/二层给排水平面图；配电间大样图 `AL1/AP1` ↔ 一层照明/动力平面图）；
+  2. 大样关键词命中平面图文字/图名（生活水泵房、消防泵房、配电间、弱电间、消防控制室、空调机房、风机房、管道井…）；
+  3. 同层 + 同子系统（无共同编号/关键词时的保守兜底）。
+- **反跨层规则**：大样图未注明楼层（`未识别/通用/unknown/空`）时，如果既没有命中关键词、也没有共享设备/回路编号（`is_equipment_code`，如 AL/AP/RD/TP/HL/KT/SB/XB），仅靠立管编号（JL/WL/FL/YL/XL/PY/PF…）不建立链接——立管在各层平面都有，否则生活水泵房大样图会被拉到二层平面。
+- 候选排序：置信度高→低，同分按 sheet_id；未注明楼层的大样最多 8 条、明确楼层最多 4 条；每条 evidence 写明“大样图未注明楼层…需人工确认适用楼层”或“楼层一致”。
+- 没有任何候选 → `missing.install_plan_missing`（warn）。
+- 关键词去泛化：`detail_keywords` 只保留最长/最具体词，`风机房` 不会退化出 `机房`。
+
+### 1.2.2 系统图 ↔ 安装大样图（system_detail，v1.3）
+
+- 仅对给排水/电气/暖通系统图执行；候选大样为同专业、同楼栋、楼层兼容的 `install_details`。
+- 通过条件：
+  1. 共同编号（如给水系统图 `JL1/SB1` ↔ 生活水泵房大样图；强电系统图 `AL1/AP1` ↔ 配电箱/配电间大样图；防排烟系统图 `PY1/PF1` ↔ 风机房大样图）→ `linked`；
+  2. 同子系统（如给水系统图 ↔ 卫生间给排水大样图，无共同编号时）→ `linked`，evidence 声明“未发现共同编号，需人工核对”；
+  3. 系统图为泛称（无子系统标签）且无共同编号 → `weak`；
+  4. 子系统互斥 → 不建立关联（即使同一楼栋）。
+- 每张系统图按置信度排序最多保留 12 条；系统图楼层通常为“通用”，与 1 层/2 层大样均兼容。
+- evidence 同时记录子系统、系统图楼层（跨层）与大样图楼层；大样图未注明楼层时追加“需人工确认适用楼层”。
+
+### 1.2.3 安装三图对应链（install.chains，v1.3）
+
+- 组成：对每条 `system_plan`（sys→plan）和每条 `install_detail_plan`（detail→plan），以同一张平面图为锚点形成候选三元组（sys, detail, plan）；要求三者同专业、同楼栋；若 sys 与 detail 子系统互斥且没有 `system_detail` 直连则丢弃，不硬凑。
+- 状态：三条边（`system_plan`、`install_detail_plan`、`system_detail`）均 `status=linked` → `complete`；否则 `partial`。
+- 字段：`chain_id`（IC01…）、`discipline`、`subsystem`（三者共有的子系统，回退 sys∩detail）、`building`、`system_sheet`、`detail_sheet`、`plan_sheet` 与各自标题、`links{system_plan, install_detail_plan, system_detail}`、`status`、`confidence`（三条边最小值）、`basis[]`（逐边 keys 说明）。
+- 汇总 `summary.install`：`system_sheets`（安装三专业系统图数）、`detail_sheets`、`plan_sheets`、`links{system_plan, install_detail_plan, system_detail}`、`chains`、`complete`、`partial`。
 
 ### 1.3 剖切索引
 
@@ -111,7 +160,7 @@
 
 ```jsonc
 {
-  "meta": { "tool": "cad-drawing-segmenter/relations", "version": "1.2.0", "generated_at": "…", "sheet_count": 10 },
+  "meta": { "tool": "cad-drawing-segmenter/relations", "version": "1.3.0", "generated_at": "…", "sheet_count": 30 },
   "links": [
     {
       "link_id": "L04",
@@ -145,17 +194,37 @@
       "evidence": ["剖面图与配筋图共同出现梁编号 KL1（剖切索引 1-1 对应）"]
     }
   ],
+  "install": {
+    "summary": { "system_sheets": 9, "detail_sheets": 10, "plan_sheets": 11,
+                 "links": { "system_plan": 15, "install_detail_plan": 15, "system_detail": 13 },
+                 "chains": 21, "complete": 21, "partial": 0 },
+    "chains": [
+      {
+        "chain_id": "IC01", "discipline": "给排水", "subsystem": "给水", "building": "1#楼",
+        "system_sheet": 1, "system_title": "给水系统图",
+        "detail_sheet": 7, "detail_title": "1#楼卫生间给排水大样图",
+        "plan_sheet": 4, "plan_title": "一层给排水平面图",
+        "status": "complete",                    // complete|partial
+        "confidence": 0.9,
+        "links": { "system_plan": "L19", "install_detail_plan": "L04", "system_detail": "L35" },
+        "basis": ["系统图↔平面图：JL1、JL2", "大样图↔平面图：FL1、JL1、JL2、WL1、WL2", "系统图↔大样图：JL1、JL2"]
+      }
+    ]
+  },
   "summary": {
-    "links": { "system_plan": 2, "section_cut": 4, "drawing_ref": 1, "detail_keyword": 2 },
-    "link_total": 9, "weak_links": 0, "missing": 0, "missing_warn": 0,
-    "consistency": { "pass": 2, "mismatch": 1, "unverified": 0, "total": 3 }
+    "links": { "system_plan": 15, "install_detail_plan": 15, "system_detail": 13, "drawing_ref": 3 },
+    "link_total": 46, "weak_links": 0, "missing": 0, "missing_warn": 0,
+    "consistency": { "pass": 0, "mismatch": 0, "unverified": 0, "total": 0 },
+    "install": { "system_sheets": 9, "detail_sheets": 10, "plan_sheets": 11,
+                 "links": { "system_plan": 15, "install_detail_plan": 15, "system_detail": 13 },
+                 "chains": 21, "complete": 21, "partial": 0 }
   }
 }
 ```
 
-`result.json` 里同时内嵌 `relations`（summary + links + missing + consistency），`report.md` 自动追加「五、跨图关联关系」「六、剖面图 ↔ 配筋图 一致性核对」两节。
+`result.json` 里同时内嵌 `relations`（summary + links + missing + consistency + install），`report.md` 自动追加「五、跨图关联关系」（含“安装专业三图对应”表）与「六、剖面图 ↔ 配筋图 一致性核对」两节。
 
-`missing.type` 取值：`drawing_ref_missing`｜`section_missing`｜`section_origin_missing`｜`section_index_missing`｜`system_plan_missing`｜`system_missing`｜`rebar_plan_missing`；`severity`：`warn`（需处理/核对）或 `info`（提示）。
+`missing.type` 取值：`drawing_ref_missing`｜`section_missing`｜`section_origin_missing`｜`section_index_missing`｜`system_plan_missing`｜`system_missing`｜`install_plan_missing`｜`rebar_plan_missing`；`severity`：`warn`（需处理/核对）或 `info`（提示）。
 
 ---
 
@@ -169,3 +238,5 @@
 - 多楼栋同图号依赖图名/正文出现 `1#楼`、`2#楼`、`A座` 等楼号文字；整套图完全没有楼号时无法区分楼栋。
 - 同一张图上同一个梁编号多处标注（多个剖面/多跨原位标注）目前按基名合并；如需逐处区分请分图或人工复核。
 - 大样关键词匹配的是图名/正文文字，不判断空间位置；未注明楼层的大样可能同时关联同楼多张平面图（evidence 已注明需人工确认适用楼层）。
+- 安装三图对应（v1.3）只基于文字/编号与内置子系统词典：不追踪管线几何走向，不校验设备选型、管径/水力计算；编号命名不规范或同一编号在多系统复用（如 KT1 同时出现在空调水与空调风图）时可能出现跨子系统关联或 partial 链，需人工核对 evidence。
+- 安装大样图的通用详图（未注明楼层）会按关键词/设备编号关联多张平面图；若项目采用标准层图集索引（如“详见 15J…”），需保证图集文字/图名在图纸中可被提取到。

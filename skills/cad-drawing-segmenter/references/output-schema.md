@@ -4,7 +4,7 @@
 
 ```
 <out>/
-├── result.json            # 完整结果（与 <stem>.result.json 相同；v1.1 起内嵌 relations（v1.2 同））
+├── result.json            # 完整结果（与 <stem>.result.json 相同；v1.1 起内嵌 relations（v1.2、v1.3 同））
 ├── relations.json         # 跨图关联 + 剖面↔配筋一致性核对（与 <stem>.relations.json 相同）
 ├── catalog.csv            # 图纸目录（UTF-8-BOM，Excel 可直接打开）
 ├── report.md              # 中文报告（与 <stem>.report.md 相同）
@@ -20,20 +20,23 @@
 
 批量模式（`--input` 为目录）时，每个文件输出到 `<out>/<文件名>/`，并生成 `<out>/batch_summary.json`。
 
-## 1.1 relations.json（v1.1 起，v1.2 加固）
+## 1.1 relations.json（v1.1 起，v1.2 加固，v1.3 增加 install）
 
 详见 `references/relations-and-consistency.md`。顶层字段：
 
 | 字段 | 说明 |
 |---|---|
-| `links[]` | 跨图关联：`link_id`、`type`（`system_plan` / `drawing_ref` / `detail_index` / `detail_keyword` / `section_cut`）、`from_sheet`、`to_sheet`、`from_title`、`to_title`、`status`（`linked` / `weak`）、`confidence`、`keys`（共同编号/图号/索引/关键词）、`evidence[]` |
-| `missing[]` | 缺口提示：`type`（`section_missing` / `section_origin_missing` / `section_index_missing` / `system_plan_missing` / `system_missing` / `rebar_plan_missing` / `drawing_ref_missing`）、`severity`（`warn` / `info`）、`sheet_id`、`expected`、`evidence` |
+| `links[]` | 跨图关联：`link_id`、`type`（`system_plan` / `system_detail` / `install_detail_plan` / `drawing_ref` / `detail_index` / `detail_keyword` / `section_cut`）、`from_sheet`、`to_sheet`、`from_title`、`to_title`、`status`（`linked` / `weak`）、`confidence`、`keys`（共同编号/图号/索引/关键词）、`evidence[]` |
+| `missing[]` | 缺口提示：`type`（`section_missing` / `section_origin_missing` / `section_index_missing` / `system_plan_missing` / `system_missing` / `install_plan_missing` / `rebar_plan_missing` / `drawing_ref_missing`）、`severity`（`warn` / `info`）、`sheet_id`、`expected`、`evidence` |
 | `consistency[]` | 剖面图 ↔ 配筋图核对：`check_id`、`rule`、`section_sheet`、`section_title`、`plan_sheet`、`plan_title`、`beam`（梁基名如 `KL1`）、`basis`（`剖切索引 1-1 对应` / `同层推断`）、`status`（`pass` / `mismatch` / `unverified`）、`items[]`（`item`、`section`、`plan`、`ok`：true/false/null，可带 `note`）、`evidence[]` |
-| `summary` | `links`（按类型计数）、`link_total`、`weak_links`、`missing`、`missing_warn`、`consistency.{pass,mismatch,unverified,total}` |
+| `install` | v1.3 安装专业三图对应：`install.summary`（`system_sheets`、`detail_sheets`、`plan_sheets`、`links{system_plan,install_detail_plan,system_detail}`、`chains`、`complete`、`partial`）；`install.chains[]`（`chain_id`、`discipline`、`subsystem`、`building`、`system_sheet/title`、`detail_sheet/title`、`plan_sheet/title`、`status`：`complete`/`partial`、`confidence`、`links{system_plan,install_detail_plan,system_detail}`、`basis[]`） |
+| `summary` | `links`（按类型计数）、`link_total`、`weak_links`、`missing`、`missing_warn`、`consistency.{pass,mismatch,unverified,total}`、`install`（与 `install.summary` 相同） |
+
+> v1.3 口径：新增 `system_detail`（系统图↔安装大样图）、`install_detail_plan`（安装大样图↔安装平面图）、`install.chains`（系统图↔大样图↔平面图三图对应链）；安装专业限给排水/电气/暖通；未注明楼层的大样不得仅凭立管编号跨层关联；子系统互斥不硬凑链。
 
 > v1.2 口径：`section_cut` 按楼栋隔离且同层优先；`drawing_ref` / `detail_index` / `detail_keyword` 均做楼栋隔离；`detail_keyword` 不指向梁/板配筋图与平法图；`pass` 要求四项核心全部双方有值且一致，否则 `unverified`；侧面筋按 `(G/N, 根数, 直径)` 比对。`missing.section_missing` 的 evidence 会区分“整套图都没有 / 仅其他楼层有 / 仅其他楼栋有”。
 
-`result.json` 中的 `relations` 字段是 `{summary, links, missing, consistency}` 的副本；`--no-relations` 时不生成 `relations.json`，`result.json` 里也没有 `relations` 字段。
+`result.json` 中的 `relations` 字段是 `{summary, links, missing, consistency, install}` 的副本；`--no-relations` 时不生成 `relations.json`，`result.json` 里也没有 `relations` 字段。
 
 ## 2. result.json
 
@@ -41,7 +44,7 @@
 {
   "meta": {
     "tool": "cad-drawing-segmenter",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "generated_at": "2026-12-21 01:50:38",
     "file_name": "demo_project.dxf",
     "input_path": "/path/demo_project.dxf",

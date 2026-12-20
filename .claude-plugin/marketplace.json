@@ -9,13 +9,13 @@
     {
       "name": "cad-drawing-segmenter",
       "source": "./",
-      "description": "将建筑 CAD 图纸（DWG/DXF/PDF）按图框、布局、楼层、专业与图种准确分割，识别平面图、梁/板/柱配筋图（平法施工图）、墙柱平法图等，输出逐张 DXF、result.json（含思考链）、catalog.csv 与 report.md。",
-      "version": "1.0.0",
+      "description": "将建筑 CAD 图纸（DWG/DXF/PDF）按图框、布局、楼层、专业与图种准确分割，识别平面图、梁/板/柱配筋图（平法施工图）、墙柱平法图等，输出逐张 DXF、result.json（含思考链）、catalog.csv 与 report.md；v1.3 起支持安装专业（给排水/电气/暖通）系统图↔大样图↔平面图三图对应链。",
+      "version": "1.3.0",
       "author": {
         "name": "qxqafs"
       },
       "license": "MIT",
-      "keywords": ["cad", "dxf", "dwg", "bim", "图纸分割", "配筋图"]
+      "keywords": ["cad", "dxf", "dwg", "bim", "图纸分割", "配筋图", "安装专业", "三图对应"]
     }
   ]
 }

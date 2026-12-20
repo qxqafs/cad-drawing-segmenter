@@ -123,6 +123,119 @@ def is_plan_sheet(s: Dict[str, Any]) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# 安装专业（给排水 / 电气 / 暖通）：系统图 ↔ 大样图 ↔ 平面图
+# ---------------------------------------------------------------------------
+
+INSTALL_DISCIPLINES = ("给排水", "电气", "暖通")
+
+_INSTALL_DETAIL_KEYWORDS = [
+    "生活水泵房", "生活泵房", "消防泵房", "喷淋泵房", "稳压泵房", "水泵房", "泵房",
+    "水箱间", "水池", "吸水坑", "报警阀间", "管道井", "管井", "水井", "电井", "电气竖井",
+    "配电间", "配电室", "变配电室", "变配电间", "发电机房", "柴油发电机房", "弱电间",
+    "进线间", "消控室", "消防控制室", "风机房", "空调机房", "新风机房", "冷冻机房",
+    "制冷机房", "锅炉房", "换热站", "冷却塔", "设备机房", "卫生间", "厨房",
+    "配电箱", "控制箱", "报警阀", "消火栓箱", "桥架", "风管", "水管",
+]
+
+
+def install_subsystems(s: Dict[str, Any]) -> List[str]:
+    """安装专业子系统标签（给水/排水/消防/强电/弱电/火灾报警/空调水/空调风/防排烟…）。
+
+    只取图名+图种，不用正文，避免平面图说明文字里的其它系统词造成误判。
+    """
+    disc = str(s.get("discipline") or "")
+    t = compact(str(s.get("title") or "") + " " + str(s.get("drawing_type") or ""))
+    out: List[str] = []
+
+    def add(*tags: str) -> None:
+        for tag in tags:
+            if tag not in out:
+                out.append(tag)
+
+    if disc == "给排水":
+        if re.search(r"生活水泵房|生活泵房|给水泵房|水箱间", t):
+            add("给水")
+        if re.search(r"消防泵房|喷淋泵房", t):
+            add("消防")
+        if re.search(r"排水泵房|污水泵房|废水泵房", t):
+            add("排水")
+        if "给排水" in t:
+            add("给水", "排水")
+        # “消防给水”属于消防系统，不能因为含“给水”再算一次生活给水
+        tx = re.sub(r"(?:消防|消火栓|喷淋)给水", "", t)
+        if re.search(r"给水|冷水|热水|直饮水|中水", tx):
+            add("给水")
+        if re.search(r"排水|污水|废水|污废水|雨水|冷凝水", tx):
+            add("排水")
+        if re.search(r"消防|消火栓|喷淋|自动喷水|气体灭火|灭火", t):
+            add("消防")
+    elif disc == "电气":
+        if re.search(r"强电|配电|变配电|照明|动力|应急照明|充电桩|发电机", t):
+            add("强电")
+        if re.search(r"弱电|智能化|综合布线|网络|电话|电视|安防|监控|门禁|广播|信息|数据", t):
+            add("弱电")
+        if re.search(r"火灾报警|消防报警|火灾自动报警|消防控制|消防联动|报警系统", t):
+            add("火灾报警")
+        if re.search(r"防雷|接地", t):
+            add("防雷接地")
+    elif disc == "暖通":
+        if re.search(r"空调水|冷冻水|冷却水|冷热源|换热", t):
+            add("空调水")
+        if re.search(r"空调风|风管|风机盘管|风口|新风|空调末端", t):
+            add("空调风")
+        if re.search(r"防排烟|排烟|加压送风|正压送风", t):
+            add("防排烟")
+        if re.search(r"通风|排风|送风", t):
+            add("通风")
+        if re.search(r"采暖|地暖|供暖|散热器", t):
+            add("采暖")
+        if "空调" in t and not any(k in t for k in (
+                "空调水", "空调风", "冷冻水", "冷却水", "风管", "风口", "冷冻", "冷却")):
+            add("空调水", "空调风")
+    return out
+
+
+def subsystem_overlap(a: Dict[str, Any], b: Dict[str, Any]) -> List[str]:
+    sa, sb = install_subsystems(a), install_subsystems(b)
+    if not sa or not sb:
+        return []
+    return [x for x in sa if x in sb]
+
+
+def subsystems_compatible(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
+    """双方都有明确子系统且完全不相交 → 不兼容；任一方未识别子系统 → 兼容。"""
+    sa, sb = install_subsystems(a), install_subsystems(b)
+    if not sa or not sb:
+        return True
+    return bool(set(sa) & set(sb))
+
+
+def is_install_detail_sheet(s: Dict[str, Any]) -> bool:
+    """安装专业大样/详图：专业属于给排水/电气/暖通，或图名是泵房、管井、配电间等安装节点。"""
+    if not is_detail_sheet(s):
+        return False
+    if str(s.get("discipline") or "") in INSTALL_DISCIPLINES:
+        return True
+    t = compact(str(s.get("title") or "") + " " + str(s.get("drawing_type") or ""))
+    return bool(re.search(r"泵房|水泵房|水箱间|管道井|管井|配电间|配电室|变配电|弱电间|消控室|消防控制室|风机房|空调机房|冷冻机房|制冷机房|换热站|报警阀间", t))
+
+
+def is_install_plan_sheet(s: Dict[str, Any]) -> bool:
+    return is_plan_sheet(s) and str(s.get("discipline") or "") in INSTALL_DISCIPLINES
+
+
+# 立管/管线编号：各层平面都可能出现，不能单独作为“大样图跨层适用”的依据
+_INSTALL_RISER_PREFIXES = {"JL", "WL", "PL", "FL", "YL", "XL", "RL", "TL", "NL", "SL",
+                           "XP", "ZP", "XH", "ZP", "PY", "PF", "SF", "BF", "RF"}
+
+
+def is_equipment_code(code: str) -> bool:
+    """AL1/AP1/RD1/TP1/HL1/KT1/SB1/XB1… 设备或回路编号（不是各层重复的立管）。"""
+    m = re.match(r"^([A-Za-z]+)\d+$", str(code or ""))
+    return bool(m) and m.group(1).upper() not in _INSTALL_RISER_PREFIXES
+
+
+# ---------------------------------------------------------------------------
 # 一、图号引用 / 大样索引 / 剖切索引
 # ---------------------------------------------------------------------------
 
@@ -203,10 +316,17 @@ def detail_keywords(title: str) -> List[str]:
     if not t:
         return []
     known = ["楼梯间", "楼梯", "卫生间", "厨房", "墙身", "门窗", "屋面", "阳台", "雨篷",
-             "散水", "坡道", "电梯", "管道井", "机房", "女儿墙", "变形缝", "后浇带", "空调板"]
+             "散水", "坡道", "电梯", "管道井", "机房", "女儿墙", "变形缝", "后浇带", "空调板",
+             "生活水泵房", "生活泵房", "消防泵房", "喷淋泵房", "水泵房", "泵房", "水箱间",
+             "报警阀间", "管井", "水井", "电井", "电气竖井", "配电间", "配电室", "变配电室",
+             "发电机房", "弱电间", "进线间", "消控室", "消防控制室", "风机房", "空调机房",
+             "冷冻机房", "制冷机房", "锅炉房", "换热站", "冷却塔", "设备机房",
+             "配电箱", "控制箱", "报警阀", "消火栓箱", "桥架", "风管", "水管"]
     hits = [k for k in known if k in t]
     if hits:
-        return hits
+        # 只保留最具体的词：标题“风机房大样图”只取“风机房”，不再用泛词“机房”去匹配“空调机房”
+        hits = [k for k in hits if not any(k != o and k in o for o in hits)]
+        return sorted(set(hits), key=lambda k: (-len(k), known.index(k)))
     residue = re.sub(r"^[0-9一二三四五六七八九十~]+层", "", t)
     residue = re.sub(r"(?:结构|建筑|给排水|电气|暖通)?(?:大样图?|详图|节点图|图)$", "", residue)
     residue = re.sub(r"^[A-Za-z0-9①-⑳]+", "", residue)
@@ -652,6 +772,7 @@ def analyze_relations(sheets: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     sheets = list(sheets)
     by_id = {int(s.get("sheet_id", 0)): s for s in sheets}
     texts_by_id = {sid: _sheet_texts(s) for sid, s in by_id.items()}
+    codes_by_id = {sid: extract_codes(texts_by_id[sid]) for sid in by_id}
 
     links: List[Dict[str, Any]] = []
     missing: List[Dict[str, Any]] = []
@@ -742,9 +863,9 @@ def analyze_relations(sheets: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
                     conf -= 0.15
                 add_link("detail_index", s, tgt, "linked", conf, [f"索引{key}"], ev)
 
-    # ------------------------------------------------------------ 大样关键词
+    # ------------------------------------------------------------ 大样关键词（建筑类大样）
     for sid, s in by_id.items():
-        if not is_detail_sheet(s):
+        if not is_detail_sheet(s) or is_install_detail_sheet(s):
             continue
         kws = detail_keywords(str(s.get("title") or "") + " " + str(s.get("drawing_type") or ""))
         if not kws:
@@ -785,17 +906,91 @@ def analyze_relations(sheets: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
                 ev.append("大样图未注明具体楼层，按同楼栋关键词关联，需人工确认适用楼层")
             add_link("detail_keyword", s, t, "linked", conf, [kw_hit], ev)
 
+    # ------------------------------------------------------------ 安装大样图 ↔ 安装平面图
+    install_details = [s for s in by_id.values() if is_install_detail_sheet(s)]
+    mep_plan_sheets = [s for s in by_id.values() if is_install_plan_sheet(s)]
+    ILOOSE = {"未识别", "通用", "unknown", ""}
+
+    for d in install_details:
+        did = int(d["sheet_id"])
+        disc = str(d.get("discipline") or "")
+        d_kws = detail_keywords(str(d.get("title") or "") + " " + str(d.get("drawing_type") or ""))
+        d_subs = install_subsystems(d)
+        d_codes = codes_by_id[did]
+        cands: List[Tuple[float, int, Dict[str, Any], List[str], List[str]]] = []
+        for p in mep_plan_sheets:
+            pid = int(p["sheet_id"])
+            if pid == did or str(p.get("discipline") or "") != disc:
+                continue
+            if not _building_compatible(d, p) or not _floor_compatible(d, p):
+                continue
+            p_codes = codes_by_id[pid]
+            shared = sorted(set(d_codes) & set(p_codes))
+            p_blob = compact(
+                " ".join(x["text"] for x in texts_by_id[pid]) + " " +
+                str(p.get("title") or "") + " " + str(p.get("drawing_type") or "")
+            )
+            kw_hit = next((k for k in d_kws if k and k in p_blob), None)
+            sub_overlap = subsystem_overlap(d, p)
+            same_floor = (_floor_key(d) == _floor_key(p) and _floor_key(p) not in ILOOSE)
+            if not shared and not kw_hit and not (sub_overlap and same_floor):
+                continue
+            # 大样图未注明楼层时，只有立管编号不足以跨层关联（各层都有），必须命中大样关键词或共享设备/回路编号
+            if not kw_hit and not same_floor and not any(is_equipment_code(c) for c in shared):
+                continue
+            if d_subs and install_subsystems(p) and not sub_overlap and not shared:
+                continue
+            conf = 0.68
+            keys: List[str] = []
+            ev: List[str] = [f"安装专业：{disc}（大样图 ↔ 平面图）"]
+            if shared:
+                conf = 0.84 + 0.04 * min(len(shared), 3) + (0.03 if same_floor else 0.0)
+                keys = shared
+                ev.append(f"大样图与平面图出现共同编号：{'、'.join(shared)}")
+            elif kw_hit:
+                conf = 0.74 + (0.08 if same_floor else 0.0)
+                keys = [kw_hit]
+                ev.append(f"大样图“{_label(d)}”关键词“{kw_hit}”")
+                ev.append(f"“{_label(p)}”文字/图名中出现“{kw_hit}”")
+            else:
+                conf = 0.68 + (0.05 if same_floor else 0.0)
+                keys = [f"子系统:{'/'.join(sub_overlap)}"]
+                ev.append(f"同专业同子系统（{'、'.join(sub_overlap)}）且同层，但未发现共同编号/大样关键词")
+            if sub_overlap:
+                ev.append(f"子系统：{'、'.join(sub_overlap)}")
+            elif d_subs:
+                ev.append(f"大样图子系统：{'、'.join(d_subs)}")
+            if same_floor:
+                ev.append(f"楼层一致：{p.get('floor')}")
+            elif _floor_key(d) in ILOOSE:
+                ev.append(f"大样图未注明楼层（{d.get('floor')}），按同楼栋同专业平面图关联，需人工确认适用楼层")
+                conf -= 0.03
+            elif _floor_key(p) in ILOOSE:
+                ev.append(f"平面图未注明楼层（{p.get('floor')}），需人工确认")
+                conf -= 0.03
+            cands.append((conf, pid, p, keys, ev))
+        if not cands:
+            missing.append({
+                "type": "install_plan_missing", "severity": "warn", "sheet_id": did,
+                "expected": f"{disc}平面图",
+                "evidence": f"“{_label(d)}”是{disc}安装大样图，但未找到同楼栋、楼层/子系统匹配的{disc}平面图",
+            })
+            continue
+        cands.sort(key=lambda x: (-x[0], x[1]))
+        limit = 8 if _floor_key(d) in ILOOSE else 4
+        for conf, pid, p, keys, ev in cands[:limit]:
+            add_link("install_detail_plan", d, p, "linked", conf, keys, ev)
+
     # ------------------------------------------------------------ 系统图 ↔ 平面图
     system_sheets = [s for s in by_id.values() if is_system_sheet(s)]
     plan_sheets = [s for s in by_id.values() if is_plan_sheet(s)]
-    codes_by_id = {sid: extract_codes(texts_by_id[sid]) for sid in by_id}
 
     for sys_s in system_sheets:
         disc = sys_s.get("discipline")
-        plans = [p for p in plan_sheets
-                 if p.get("discipline") == disc and _building_compatible(sys_s, p)
-                 and _floor_compatible(sys_s, p)]
-        if not plans:
+        all_plans = [p for p in plan_sheets
+                     if p.get("discipline") == disc and _building_compatible(sys_s, p)
+                     and _floor_compatible(sys_s, p)]
+        if not all_plans:
             missing.append({
                 "type": "system_plan_missing", "severity": "warn", "sheet_id": int(sys_s["sheet_id"]),
                 "expected": f"{disc}平面图",
@@ -803,32 +998,39 @@ def analyze_relations(sheets: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
             })
             continue
         sys_codes = codes_by_id[int(sys_s["sheet_id"])]
+        sys_subs = install_subsystems(sys_s)
         linked_any = False
         weak_cands: List[Tuple[float, Dict[str, Any]]] = []
-        for p in plans:
+        for p in all_plans:
             pid = int(p["sheet_id"])
             plan_codes = codes_by_id[pid]
             shared = sorted(set(sys_codes) & set(plan_codes))
             same_floor = _floor_key(sys_s) == _floor_key(p) and _floor_key(p) not in ("未识别", "通用")
+            sub_overlap = subsystem_overlap(sys_s, p)
             if shared:
                 conf = 0.80 + 0.05 * min(len(shared), 3) + (0.05 if same_floor else 0.0)
                 ev = [f"同专业：{disc}（系统图 ↔ 平面图）",
                       f"系统图与平面图出现共同编号：{'、'.join(shared)}"]
+                if sub_overlap:
+                    ev.append(f"所属子系统：{'、'.join(sub_overlap)}")
                 if same_floor:
                     ev.append(f"楼层一致：{p.get('floor')}")
                 elif _floor_compatible(sys_s, p):
                     ev.append(f"系统图楼层={sys_s.get('floor')}，平面图楼层={p.get('floor')}（系统图跨层，兼容）")
                 add_link("system_plan", sys_s, p, "linked", conf, shared, ev)
                 linked_any = True
-            elif _floor_compatible(sys_s, p):
+            elif _floor_compatible(sys_s, p) and subsystems_compatible(sys_s, p):
                 conf = 0.55 + (0.08 if same_floor else 0.0)
                 weak_cands.append((conf, p))
         if not linked_any and weak_cands:
             weak_cands.sort(key=lambda x: x[0], reverse=True)
             conf, p = weak_cands[0]
+            sub_overlap = subsystem_overlap(sys_s, p)
             ev = [f"同专业：{disc}（系统图 ↔ 平面图）",
                   f"楼层：系统图={sys_s.get('floor')} / 平面图={p.get('floor')}",
                   "未发现共同的立管/回路/设备编号，只能按同专业+楼层做弱关联，需人工核对"]
+            if sys_subs or install_subsystems(p):
+                ev.append(f"子系统：系统图={'/'.join(sys_subs) or '通用'}，平面图={'/'.join(install_subsystems(p)) or '通用'}")
             add_link("system_plan", sys_s, p, "weak", conf, [], ev)
 
     # 平面图有、系统图无 → info 级缺口提示（仅限水/电/暖通三个出系统图的专业）
@@ -842,6 +1044,64 @@ def analyze_relations(sheets: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
                 "expected": f"{disc}系统图",
                 "evidence": f"“{_label(p)}”为{disc}平面图，但整套图纸中未找到{disc}系统图/原理图",
             })
+
+    # ------------------------------------------------------------ 系统图 ↔ 安装大样图
+    for sys_s in system_sheets:
+        disc = str(sys_s.get("discipline") or "")
+        if disc not in INSTALL_DISCIPLINES:
+            continue
+        sid = int(sys_s["sheet_id"])
+        sys_codes = codes_by_id[sid]
+        sys_subs = install_subsystems(sys_s)
+        cands: List[Tuple[float, str, Dict[str, Any], List[str], List[str]]] = []
+        for d in install_details:
+            did = int(d["sheet_id"])
+            if str(d.get("discipline") or "") != disc:
+                continue
+            if not _building_compatible(sys_s, d) or not _floor_compatible(sys_s, d):
+                continue
+            d_subs = install_subsystems(d)
+            d_codes = codes_by_id[did]
+            shared = sorted(set(sys_codes) & set(d_codes))
+            sub_overlap = [x for x in sys_subs if x in d_subs]
+            if not shared and sys_subs and d_subs and not sub_overlap:
+                continue
+            same_floor = (_floor_key(sys_s) == _floor_key(d) and _floor_key(d) not in ILOOSE)
+            if shared:
+                status = "linked"
+                conf = 0.82 + 0.04 * min(len(shared), 3) + (0.03 if same_floor else 0.0)
+                keys = shared
+                ev = [f"同专业：{disc}（系统图 ↔ 安装大样图）",
+                      f"系统图与大样图出现共同编号：{'、'.join(shared)}"]
+            elif sub_overlap:
+                status = "linked"
+                conf = 0.72 + (0.03 if same_floor else 0.0)
+                keys = [f"子系统:{'/'.join(sub_overlap)}"]
+                ev = [f"同专业：{disc}（系统图 ↔ 安装大样图）",
+                      f"同属子系统：{'、'.join(sub_overlap)}",
+                      "系统图与大样图未发现共同编号，按同专业同子系统关联，需人工核对"]
+            elif not sys_subs:
+                status = "weak"
+                conf = 0.55 + (0.05 if same_floor else 0.0)
+                keys = []
+                ev = [f"同专业：{disc}（系统图 ↔ 安装大样图）",
+                      "系统图未注明具体子系统，大样图也未发现共同编号，只能按同专业做弱关联，需人工核对"]
+            else:
+                continue
+            if sub_overlap and shared:
+                ev.append(f"所属子系统：{'、'.join(sub_overlap)}")
+            elif d_subs:
+                ev.append(f"大样图子系统：{'、'.join(d_subs)}")
+            if _floor_key(sys_s) in ("通用", "未识别", "unknown", ""):
+                ev.append(f"系统图楼层={sys_s.get('floor')}（跨层），大样图楼层={d.get('floor')}")
+            elif _floor_compatible(sys_s, d):
+                ev.append(f"楼层：系统图={sys_s.get('floor')} / 大样图={d.get('floor')}")
+            if _floor_key(d) in ILOOSE and _floor_key(sys_s) not in ("通用",):
+                ev.append("大样图未注明具体楼层，需人工确认适用楼层")
+            cands.append((conf, status, d, keys, ev))
+        cands.sort(key=lambda x: (-x[0], int(x[2]["sheet_id"])))
+        for conf, status, d, keys, ev in cands[:12]:
+            add_link("system_detail", sys_s, d, status, conf, keys, ev)
 
     # ------------------------------------------------------------ 剖切索引 ↔ 剖面图
     section_sheets = [s for s in by_id.values() if is_section_sheet(s)]
@@ -1032,6 +1292,88 @@ def analyze_relations(sheets: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     for i, l in enumerate(links, start=1):
         l["link_id"] = f"L{i:02d}"
 
+    # 安装专业三图对应链：系统图 ↔ 大样图 ↔ 平面图
+    sp_by_plan: Dict[int, List[Dict[str, Any]]] = {}
+    dp_by_plan: Dict[int, List[Dict[str, Any]]] = {}
+    sd_by_pair: Dict[Tuple[int, int], Dict[str, Any]] = {}
+    for l in links:
+        if l["type"] == "system_plan":
+            sp_by_plan.setdefault(int(l["to_sheet"]), []).append(l)
+        elif l["type"] == "install_detail_plan":
+            dp_by_plan.setdefault(int(l["to_sheet"]), []).append(l)
+        elif l["type"] == "system_detail":
+            sd_by_pair[(int(l["from_sheet"]), int(l["to_sheet"]))] = l
+
+    install_chains: List[Dict[str, Any]] = []
+    seen_chains = set()
+    for pid, spls in sp_by_plan.items():
+        for dp in dp_by_plan.get(pid, []):
+            for sp in spls:
+                sid_sys, did = int(sp["from_sheet"]), int(dp["from_sheet"])
+                key = (sid_sys, did, int(pid))
+                if key in seen_chains:
+                    continue
+                seen_chains.add(key)
+                sys_s, det_s, plan_s = by_id[sid_sys], by_id[did], by_id[int(pid)]
+                disc = str(sys_s.get("discipline") or "")
+                if disc not in INSTALL_DISCIPLINES or str(plan_s.get("discipline") or "") != disc:
+                    continue
+                if str(det_s.get("discipline") or "") != disc:
+                    continue
+                if not (_building_compatible(sys_s, plan_s) and _building_compatible(det_s, plan_s)
+                        and _building_compatible(sys_s, det_s)):
+                    continue
+                sdl = sd_by_pair.get((sid_sys, did))
+                # 系统图与大样图属于互斥子系统（如排水系统图 vs 生活水泵房大样图）时，不因共用一张“给排水”平面图硬凑三角链
+                if not sdl and not subsystems_compatible(sys_s, det_s):
+                    continue
+                all_linked = bool(sdl) and sp["status"] == "linked" and dp["status"] == "linked" \
+                    and sdl["status"] == "linked"
+                subs = [x for x in install_subsystems(sys_s)
+                        if x in install_subsystems(det_s) and x in install_subsystems(plan_s)]
+                if not subs:
+                    subs = [x for x in install_subsystems(sys_s) if x in install_subsystems(det_s)] \
+                        or install_subsystems(sys_s)
+                basis = [
+                    f"系统图↔平面图：{'、'.join(sp.get('keys') or []) or '同专业弱关联'}",
+                    f"大样图↔平面图：{'、'.join(dp.get('keys') or []) or '同专业关联'}",
+                    (f"系统图↔大样图：{'、'.join(sdl.get('keys') or []) or '同专业弱关联'}"
+                     if sdl else "系统图↔大样图：未建立直接关联"),
+                ]
+                confs = [sp["confidence"], dp["confidence"]] + ([sdl["confidence"]] if sdl else [])
+                install_chains.append({
+                    "chain_id": f"IC{len(install_chains) + 1:02d}",
+                    "discipline": disc,
+                    "subsystem": "/".join(subs) or "通用",
+                    "building": str(sys_s.get("building") or ""),
+                    "system_sheet": sid_sys, "system_title": sys_s.get("title") or "",
+                    "detail_sheet": did, "detail_title": det_s.get("title") or "",
+                    "plan_sheet": int(pid), "plan_title": plan_s.get("title") or "",
+                    "status": "complete" if all_linked else "partial",
+                    "confidence": round(min(confs), 2),
+                    "links": {
+                        "system_plan": sp["link_id"],
+                        "install_detail_plan": dp["link_id"],
+                        "system_detail": sdl["link_id"] if sdl else None,
+                    },
+                    "basis": basis,
+                })
+
+    install_summary = {
+        "system_sheets": sum(1 for s in by_id.values()
+                             if is_system_sheet(s) and s.get("discipline") in INSTALL_DISCIPLINES),
+        "detail_sheets": len(install_details),
+        "plan_sheets": len(mep_plan_sheets),
+        "links": {
+            "system_plan": sum(1 for l in links if l["type"] == "system_plan"),
+            "install_detail_plan": sum(1 for l in links if l["type"] == "install_detail_plan"),
+            "system_detail": sum(1 for l in links if l["type"] == "system_detail"),
+        },
+        "chains": len(install_chains),
+        "complete": sum(1 for c in install_chains if c["status"] == "complete"),
+        "partial": sum(1 for c in install_chains if c["status"] == "partial"),
+    }
+
     summary = {
         "links": dict(_count(l["type"] for l in links)),
         "link_total": len(links),
@@ -1044,6 +1386,7 @@ def analyze_relations(sheets: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
             "unverified": sum(1 for c in checks if c["status"] == "unverified"),
             "total": len(checks),
         },
+        "install": install_summary,
     }
     return {
         "meta": {
@@ -1055,6 +1398,7 @@ def analyze_relations(sheets: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         "links": links,
         "missing": missing,
         "consistency": checks,
+        "install": {"summary": install_summary, "chains": install_chains},
         "summary": summary,
     }
 
@@ -1072,12 +1416,15 @@ def _count(items: Iterable[str]) -> Dict[str, int]:
 
 REL_TYPE_CN = {
     "system_plan": "系统图 ↔ 平面图",
+    "install_detail_plan": "安装大样图 ↔ 平面图",
+    "system_detail": "系统图 ↔ 安装大样图",
     "section_cut": "剖切索引 → 剖面图",
     "drawing_ref": "图号引用",
     "detail_index": "大样/详图索引",
     "detail_keyword": "大样关键词 ↔ 平面图",
 }
 STATUS_CN = {"linked": "已关联", "weak": "弱关联(待核对)"}
+CHAIN_STATUS_CN = {"complete": "✅ 三方对应完整", "partial": "⚠ 部分对应(待核对)"}
 CHECK_CN = {"pass": "✅ 一致", "mismatch": "❌ 不一致", "unverified": "⚠ 待确认"}
 
 
@@ -1108,6 +1455,34 @@ def render_markdown(rel: Dict[str, Any], by_sheet: Optional[Dict[int, Dict[str, 
                 f"{name(l['from_sheet'], l.get('from_title', ''))} | {name(l['to_sheet'], l.get('to_title', ''))} | "
                 f"{STATUS_CN.get(l['status'], l['status'])} | {l['confidence']} | {ev} |"
             )
+        lines.append("")
+    chains = (rel.get("install") or {}).get("chains") or []
+    if chains:
+        isum = (rel.get("summary") or {}).get("install") or {}
+        lines.append("### 安装专业三图对应（系统图 ↔ 大样图 ↔ 平面图）")
+        lines.append("")
+        lines.append(
+            f"共 {len(chains)} 条对应链：三方对应完整 {isum.get('complete', 0)} 条、"
+            f"部分对应 {isum.get('partial', 0)} 条（需人工核对）。"
+        )
+        lines.append("")
+        lines.append("| 编号 | 专业/子系统 | 系统图 | 大样图 | 平面图 | 系统↔平面 | 大样↔平面 | 系统↔大样 | 状态 |")
+        lines.append("|---|---|---|---|---|---|---|---|---|")
+        for ch in chains:
+            lk = ch.get("links") or {}
+            lines.append(
+                f"| {ch['chain_id']} | {ch['discipline']}/{ch['subsystem']} | "
+                f"{name(ch['system_sheet'], ch.get('system_title', ''))} | "
+                f"{name(ch['detail_sheet'], ch.get('detail_title', ''))} | "
+                f"{name(ch['plan_sheet'], ch.get('plan_title', ''))} | "
+                f"{lk.get('system_plan') or '—'} | {lk.get('install_detail_plan') or '—'} | "
+                f"{lk.get('system_detail') or '—'} | {CHAIN_STATUS_CN.get(ch['status'], ch['status'])} |"
+            )
+        lines.append("")
+        lines.append("**对应依据：**")
+        lines.append("")
+        for ch in chains:
+            lines.append(f"- **{ch['chain_id']}**：{'；'.join(ch.get('basis') or [])}")
         lines.append("")
     if missing:
         lines.append("**缺口与提示：**")

@@ -11,7 +11,9 @@ tests/test_segmenter.py — 端到端自测（无需 pytest，直接 python3 tes
   5. overrides.json 人工覆写
   6. 跨图关联演示 DXF（10 张）：系统图↔平面图、大样图↔平面图、剖切索引↔剖面图、
      剖面图↔配筋图一致性（一致 / 不一致）、MCP link_cad_sheets
-  7. MCP stdio 握手 + 工具调用
+  7. 安装专业演示 DXF（30 张）：系统图↔大样图↔平面图三图对应链（给排水/电气/暖通）
+  8. 复杂整套图纸压力测试（两栋楼、46 张、空间标注、同层优先、G/N）
+  9. MCP stdio 握手 + 工具调用
 """
 from __future__ import annotations
 
@@ -30,6 +32,7 @@ sys.path.insert(0, str(SCRIPTS))
 import cad_rules  # noqa: E402
 import make_demo_dxf  # noqa: E402
 import make_demo_relations_dxf  # noqa: E402
+import make_demo_install_dxf  # noqa: E402
 import make_stress_dxf  # noqa: E402
 import cad_relations  # noqa: E402
 import cad_segmenter  # noqa: E402
@@ -283,6 +286,105 @@ class TestRelations(unittest.TestCase):
         proc.stdin.close()
         proc.wait(timeout=10)
         self.assertEqual(proc.returncode, 0)
+
+
+class TestInstallRelations(unittest.TestCase):
+    """安装专业（给排水/电气/暖通）：系统图 ↔ 大样图 ↔ 平面图 三图对应链（30 张演示图纸）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(prefix="cadseg_install_")
+        cls.tmpdir = Path(cls.tmp.name)
+        cls.dxf = make_demo_install_dxf.build_install_demo(cls.tmpdir / "install_demo.dxf")
+        cls.out = cls.tmpdir / "out"
+        rc = cad_segmenter.main(["--input", str(cls.dxf), "--out", str(cls.out), "--quiet"])
+        assert rc == 0
+        cls.result = json.loads((cls.out / "result.json").read_text(encoding="utf-8"))
+        cls.rel = json.loads((cls.out / "relations.json").read_text(encoding="utf-8"))
+        cls.report = (cls.out / "report.md").read_text(encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _pairs(self, etype):
+        return {(l["from_sheet"], l["to_sheet"]) for l in self.rel["links"] if l["type"] == etype}
+
+    def test_install_classification(self):
+        self.assertEqual(len(self.result["sheets"]), 30)
+        by_id = {s["sheet_id"]: s["classification"] for s in self.result["sheets"]}
+        self.assertEqual(by_id[1]["discipline"], "给排水")
+        self.assertEqual(by_id[11]["discipline"], "电气")
+        self.assertEqual(by_id[23]["discipline"], "暖通")
+        # 9 张系统图楼层都应为“通用”
+        for sid in (1, 2, 3, 11, 12, 13, 23, 24, 25):
+            self.assertEqual(by_id[sid]["floor_key"], "通用")
+        # 仅 3 张未注明楼层的通用大样图需人工复核
+        self.assertEqual([s["sheet_id"] for s in self.result["sheets"]
+                          if s["classification"]["needs_review"]], [7, 10, 19])
+        # 图号引用 3 条（一层→水施-20/21、二层→水施-20），不产生跨楼栋/跨专业噪声
+        self.assertEqual(self._pairs("drawing_ref"), {(4, 7), (4, 8), (5, 7)})
+
+    def test_install_triangle_links(self):
+        dp = self._pairs("install_detail_plan")
+        self.assertEqual(len(dp), 15)
+        self.assertTrue({(7, 4), (7, 5), (8, 4), (9, 6), (10, 4), (10, 5)}.issubset(dp))
+        # 生活水泵房大样图虽含 JL-1/JL-2，但二层平面无“生活水泵房”关键词 → 只连一层
+        self.assertNotIn((8, 5), dp)
+        # 配电箱安装大样图按设备编号 AL1/AP1 连到一层照明/动力平面图
+        self.assertTrue({(19, 14), (19, 16), (20, 14), (20, 16)}.issubset(dp))
+        # 一层配电间大样图不跨层连到二层照明平面图
+        self.assertNotIn((20, 15), dp)
+        # 风机房大样图只连防排烟平面图的“风机房”，不能用泛词“机房”去连空调机房
+        self.assertIn((30, 28), dp)
+        self.assertNotIn((30, 26), dp)
+        self.assertNotIn((30, 27), dp)
+
+        sd = self._pairs("system_detail")
+        self.assertEqual(len(sd), 13)
+        self.assertTrue({(1, 7), (1, 8), (1, 10), (2, 7), (2, 10), (3, 9),
+                         (11, 19), (11, 20), (12, 21), (13, 22),
+                         (23, 29), (24, 29), (25, 30)}.issubset(sd))
+        # 子系统互斥不硬连：排水系统图 ≠ 生活水泵房大样图；强电系统图 ≠ 弱电间大样图；防排烟系统图 ≠ 空调机房大样图
+        for pair in [(2, 8), (11, 21), (25, 29), (23, 30)]:
+            self.assertNotIn(pair, sd)
+
+    def test_install_chains_and_summary(self):
+        summary = self.rel["summary"]
+        self.assertEqual(summary["link_total"], 46)
+        self.assertEqual(summary["weak_links"], 0)
+        self.assertEqual(summary["missing"], 0)
+        isum = summary["install"]
+        self.assertEqual((isum["system_sheets"], isum["detail_sheets"], isum["plan_sheets"]), (9, 10, 11))
+        self.assertEqual(isum["links"], {"system_plan": 15, "install_detail_plan": 15, "system_detail": 13})
+        self.assertEqual((isum["chains"], isum["complete"], isum["partial"]), (21, 21, 0))
+        chains = self.rel["install"]["chains"]
+        self.assertEqual(len(chains), 21)
+        by_key = {(c["system_sheet"], c["detail_sheet"], c["plan_sheet"]): c for c in chains}
+        self.assertEqual(by_key[(1, 7, 4)]["status"], "complete")
+        self.assertEqual(by_key[(11, 20, 16)]["status"], "complete")
+        self.assertEqual(by_key[(25, 30, 28)]["status"], "complete")
+        # 排水系统图 + 生活水泵房大样图 子系统互斥，不因共用给排水平面图凑三角链
+        self.assertNotIn((2, 8, 4), by_key)
+        # result.json 内嵌 install；report 追加安装三图对应表
+        self.assertEqual(self.result["relations"]["install"]["summary"]["chains"], 21)
+        self.assertIn("安装专业三图对应（系统图 ↔ 大样图 ↔ 平面图）", self.report)
+        self.assertIn("三方对应完整 21 条", self.report)
+        self.assertIn("安装大样图 ↔ 平面图", self.report)
+        self.assertIn("系统图 ↔ 安装大样图", self.report)
+
+    def test_keyword_and_code_helpers(self):
+        # 泛词“机房”必须被更具体的“风机房”压掉
+        self.assertEqual(cad_relations.detail_keywords("1#楼一层风机房大样图"), ["风机房"])
+        self.assertIn("生活水泵房", cad_relations.detail_keywords("1#楼生活水泵房大样图"))
+        self.assertNotIn("泵房", cad_relations.detail_keywords("1#楼生活水泵房大样图"))
+        self.assertTrue(cad_relations.is_equipment_code("AL1"))
+        self.assertTrue(cad_relations.is_equipment_code("KT2"))
+        self.assertFalse(cad_relations.is_equipment_code("JL1"))
+        self.assertFalse(cad_relations.is_equipment_code("WL2"))
+        # 子系统抽取：“消防给水”只算消防，不重复算生活给水
+        s = {"discipline": "给排水", "title": "消防给水系统图", "drawing_type": "消防给水系统图"}
+        self.assertEqual(cad_relations.install_subsystems(s), ["消防"])
 
 
 class TestComplexProject(unittest.TestCase):

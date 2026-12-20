@@ -1,0 +1,1487 @@
+{
+  "meta": {
+    "tool": "cad-drawing-segmenter/relations",
+    "version": "1.3.0",
+    "generated_at": "2026-12-21 02:46:19",
+    "sheet_count": 30
+  },
+  "links": [
+    {
+      "link_id": "L01",
+      "type": "drawing_ref",
+      "from_sheet": 4,
+      "to_sheet": 7,
+      "from_title": "一层给排水平面图",
+      "to_title": "1#楼卫生间给排水大样图",
+      "status": "linked",
+      "confidence": 0.93,
+      "keys": [
+        "水施-20"
+      ],
+      "evidence": [
+        "“#04 一层给排水平面图”文字引用图号“水施-20”",
+        "“#07 1#楼卫生间给排水大样图”图号=水施-20"
+      ]
+    },
+    {
+      "link_id": "L02",
+      "type": "drawing_ref",
+      "from_sheet": 4,
+      "to_sheet": 8,
+      "from_title": "一层给排水平面图",
+      "to_title": "1#楼生活水泵房大样图",
+      "status": "linked",
+      "confidence": 0.93,
+      "keys": [
+        "水施-21"
+      ],
+      "evidence": [
+        "“#04 一层给排水平面图”文字引用图号“水施-21”",
+        "“#08 1#楼生活水泵房大样图”图号=水施-21"
+      ]
+    },
+    {
+      "link_id": "L03",
+      "type": "drawing_ref",
+      "from_sheet": 5,
+      "to_sheet": 7,
+      "from_title": "二层给排水平面图",
+      "to_title": "1#楼卫生间给排水大样图",
+      "status": "linked",
+      "confidence": 0.93,
+      "keys": [
+        "水施-20"
+      ],
+      "evidence": [
+        "“#05 二层给排水平面图”文字引用图号“水施-20”",
+        "“#07 1#楼卫生间给排水大样图”图号=水施-20"
+      ]
+    },
+    {
+      "link_id": "L04",
+      "type": "install_detail_plan",
+      "from_sheet": 7,
+      "to_sheet": 4,
+      "from_title": "1#楼卫生间给排水大样图",
+      "to_title": "一层给排水平面图",
+      "status": "linked",
+      "confidence": 0.93,
+      "keys": [
+        "FL1",
+        "JL1",
+        "JL2",
+        "WL1",
+        "WL2"
+      ],
+      "evidence": [
+        "安装专业：给排水（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：FL1、JL1、JL2、WL1、WL2",
+        "子系统：给水、排水",
+        "大样图未注明楼层（未识别），按同楼栋同专业平面图关联，需人工确认适用楼层"
+      ]
+    },
+    {
+      "link_id": "L05",
+      "type": "install_detail_plan",
+      "from_sheet": 7,
+      "to_sheet": 5,
+      "from_title": "1#楼卫生间给排水大样图",
+      "to_title": "二层给排水平面图",
+      "status": "linked",
+      "confidence": 0.93,
+      "keys": [
+        "FL1",
+        "JL1",
+        "JL2",
+        "WL1",
+        "WL2"
+      ],
+      "evidence": [
+        "安装专业：给排水（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：FL1、JL1、JL2、WL1、WL2",
+        "子系统：给水、排水",
+        "大样图未注明楼层（未识别），按同楼栋同专业平面图关联，需人工确认适用楼层"
+      ]
+    },
+    {
+      "link_id": "L06",
+      "type": "install_detail_plan",
+      "from_sheet": 8,
+      "to_sheet": 4,
+      "from_title": "1#楼生活水泵房大样图",
+      "to_title": "一层给排水平面图",
+      "status": "linked",
+      "confidence": 0.89,
+      "keys": [
+        "JL1",
+        "JL2"
+      ],
+      "evidence": [
+        "安装专业：给排水（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：JL1、JL2",
+        "子系统：给水",
+        "大样图未注明楼层（通用（不区分楼层）），按同楼栋同专业平面图关联，需人工确认适用楼层"
+      ]
+    },
+    {
+      "link_id": "L07",
+      "type": "install_detail_plan",
+      "from_sheet": 9,
+      "to_sheet": 6,
+      "from_title": "1#楼一层消防泵房大样图",
+      "to_title": "一层消防给水平面图",
+      "status": "linked",
+      "confidence": 0.98,
+      "keys": [
+        "XB1",
+        "XL1",
+        "XL2"
+      ],
+      "evidence": [
+        "安装专业：给排水（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：XB1、XL1、XL2",
+        "子系统：消防",
+        "楼层一致：1层"
+      ]
+    },
+    {
+      "link_id": "L08",
+      "type": "install_detail_plan",
+      "from_sheet": 10,
+      "to_sheet": 4,
+      "from_title": "1#楼管道井给排水大样图",
+      "to_title": "一层给排水平面图",
+      "status": "linked",
+      "confidence": 0.93,
+      "keys": [
+        "FL1",
+        "JL1",
+        "JL2",
+        "WL1",
+        "WL2"
+      ],
+      "evidence": [
+        "安装专业：给排水（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：FL1、JL1、JL2、WL1、WL2",
+        "子系统：给水、排水",
+        "大样图未注明楼层（未识别），按同楼栋同专业平面图关联，需人工确认适用楼层"
+      ]
+    },
+    {
+      "link_id": "L09",
+      "type": "install_detail_plan",
+      "from_sheet": 10,
+      "to_sheet": 5,
+      "from_title": "1#楼管道井给排水大样图",
+      "to_title": "二层给排水平面图",
+      "status": "linked",
+      "confidence": 0.93,
+      "keys": [
+        "FL1",
+        "JL1",
+        "JL2",
+        "WL1",
+        "WL2"
+      ],
+      "evidence": [
+        "安装专业：给排水（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：FL1、JL1、JL2、WL1、WL2",
+        "子系统：给水、排水",
+        "大样图未注明楼层（未识别），按同楼栋同专业平面图关联，需人工确认适用楼层"
+      ]
+    },
+    {
+      "link_id": "L10",
+      "type": "install_detail_plan",
+      "from_sheet": 19,
+      "to_sheet": 14,
+      "from_title": "1#楼配电箱安装大样图",
+      "to_title": "一层照明平面图",
+      "status": "linked",
+      "confidence": 0.85,
+      "keys": [
+        "AL1"
+      ],
+      "evidence": [
+        "安装专业：电气（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：AL1",
+        "子系统：强电",
+        "大样图未注明楼层（未识别），按同楼栋同专业平面图关联，需人工确认适用楼层"
+      ]
+    },
+    {
+      "link_id": "L11",
+      "type": "install_detail_plan",
+      "from_sheet": 19,
+      "to_sheet": 16,
+      "from_title": "1#楼配电箱安装大样图",
+      "to_title": "一层动力平面图",
+      "status": "linked",
+      "confidence": 0.85,
+      "keys": [
+        "AP1"
+      ],
+      "evidence": [
+        "安装专业：电气（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：AP1",
+        "子系统：强电",
+        "大样图未注明楼层（未识别），按同楼栋同专业平面图关联，需人工确认适用楼层"
+      ]
+    },
+    {
+      "link_id": "L12",
+      "type": "install_detail_plan",
+      "from_sheet": 20,
+      "to_sheet": 14,
+      "from_title": "1#楼一层配电间大样图",
+      "to_title": "一层照明平面图",
+      "status": "linked",
+      "confidence": 0.91,
+      "keys": [
+        "AL1"
+      ],
+      "evidence": [
+        "安装专业：电气（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：AL1",
+        "子系统：强电",
+        "楼层一致：1层"
+      ]
+    },
+    {
+      "link_id": "L13",
+      "type": "install_detail_plan",
+      "from_sheet": 20,
+      "to_sheet": 16,
+      "from_title": "1#楼一层配电间大样图",
+      "to_title": "一层动力平面图",
+      "status": "linked",
+      "confidence": 0.91,
+      "keys": [
+        "AP1"
+      ],
+      "evidence": [
+        "安装专业：电气（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：AP1",
+        "子系统：强电",
+        "楼层一致：1层"
+      ]
+    },
+    {
+      "link_id": "L14",
+      "type": "install_detail_plan",
+      "from_sheet": 21,
+      "to_sheet": 17,
+      "from_title": "1#楼一层弱电间大样图",
+      "to_title": "一层弱电平面图",
+      "status": "linked",
+      "confidence": 0.95,
+      "keys": [
+        "RD1",
+        "TP1"
+      ],
+      "evidence": [
+        "安装专业：电气（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：RD1、TP1",
+        "子系统：弱电",
+        "楼层一致：1层"
+      ]
+    },
+    {
+      "link_id": "L15",
+      "type": "install_detail_plan",
+      "from_sheet": 22,
+      "to_sheet": 18,
+      "from_title": "1#楼一层消防控制室大样图",
+      "to_title": "一层火灾报警平面图",
+      "status": "linked",
+      "confidence": 0.95,
+      "keys": [
+        "HL1",
+        "HL2"
+      ],
+      "evidence": [
+        "安装专业：电气（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：HL1、HL2",
+        "子系统：火灾报警",
+        "楼层一致：1层"
+      ]
+    },
+    {
+      "link_id": "L16",
+      "type": "install_detail_plan",
+      "from_sheet": 29,
+      "to_sheet": 26,
+      "from_title": "1#楼一层空调机房大样图",
+      "to_title": "一层空调水管平面图",
+      "status": "linked",
+      "confidence": 0.95,
+      "keys": [
+        "KT1",
+        "KT2"
+      ],
+      "evidence": [
+        "安装专业：暖通（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：KT1、KT2",
+        "子系统：空调水",
+        "楼层一致：1层"
+      ]
+    },
+    {
+      "link_id": "L17",
+      "type": "install_detail_plan",
+      "from_sheet": 29,
+      "to_sheet": 27,
+      "from_title": "1#楼一层空调机房大样图",
+      "to_title": "一层空调风管平面图",
+      "status": "linked",
+      "confidence": 0.95,
+      "keys": [
+        "KT1",
+        "KT2"
+      ],
+      "evidence": [
+        "安装专业：暖通（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：KT1、KT2",
+        "子系统：空调风",
+        "楼层一致：1层"
+      ]
+    },
+    {
+      "link_id": "L18",
+      "type": "install_detail_plan",
+      "from_sheet": 30,
+      "to_sheet": 28,
+      "from_title": "1#楼一层风机房大样图",
+      "to_title": "一层防排烟平面图",
+      "status": "linked",
+      "confidence": 0.98,
+      "keys": [
+        "PF1",
+        "PY1",
+        "PY2"
+      ],
+      "evidence": [
+        "安装专业：暖通（大样图 ↔ 平面图）",
+        "大样图与平面图出现共同编号：PF1、PY1、PY2",
+        "楼层一致：1层"
+      ]
+    },
+    {
+      "link_id": "L19",
+      "type": "system_plan",
+      "from_sheet": 1,
+      "to_sheet": 4,
+      "from_title": "给水系统图",
+      "to_title": "一层给排水平面图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "JL1",
+        "JL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：JL1、JL2",
+        "所属子系统：给水",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L20",
+      "type": "system_plan",
+      "from_sheet": 1,
+      "to_sheet": 5,
+      "from_title": "给水系统图",
+      "to_title": "二层给排水平面图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "JL1",
+        "JL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：JL1、JL2",
+        "所属子系统：给水",
+        "系统图楼层=通用（不区分楼层），平面图楼层=2层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L21",
+      "type": "system_plan",
+      "from_sheet": 2,
+      "to_sheet": 4,
+      "from_title": "排水系统图",
+      "to_title": "一层给排水平面图",
+      "status": "linked",
+      "confidence": 0.95,
+      "keys": [
+        "FL1",
+        "WL1",
+        "WL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：FL1、WL1、WL2",
+        "所属子系统：排水",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L22",
+      "type": "system_plan",
+      "from_sheet": 2,
+      "to_sheet": 5,
+      "from_title": "排水系统图",
+      "to_title": "二层给排水平面图",
+      "status": "linked",
+      "confidence": 0.95,
+      "keys": [
+        "FL1",
+        "WL1",
+        "WL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：FL1、WL1、WL2",
+        "所属子系统：排水",
+        "系统图楼层=通用（不区分楼层），平面图楼层=2层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L23",
+      "type": "system_plan",
+      "from_sheet": 3,
+      "to_sheet": 6,
+      "from_title": "消防给水系统图",
+      "to_title": "一层消防给水平面图",
+      "status": "linked",
+      "confidence": 0.95,
+      "keys": [
+        "XB1",
+        "XL1",
+        "XL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：XB1、XL1、XL2",
+        "所属子系统：消防",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L24",
+      "type": "system_plan",
+      "from_sheet": 11,
+      "to_sheet": 14,
+      "from_title": "强电配电系统图",
+      "to_title": "一层照明平面图",
+      "status": "linked",
+      "confidence": 0.85,
+      "keys": [
+        "AL1"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：AL1",
+        "所属子系统：强电",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L25",
+      "type": "system_plan",
+      "from_sheet": 11,
+      "to_sheet": 15,
+      "from_title": "强电配电系统图",
+      "to_title": "二层照明平面图",
+      "status": "linked",
+      "confidence": 0.85,
+      "keys": [
+        "AL2"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：AL2",
+        "所属子系统：强电",
+        "系统图楼层=通用（不区分楼层），平面图楼层=2层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L26",
+      "type": "system_plan",
+      "from_sheet": 11,
+      "to_sheet": 16,
+      "from_title": "强电配电系统图",
+      "to_title": "一层动力平面图",
+      "status": "linked",
+      "confidence": 0.85,
+      "keys": [
+        "AP1"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：AP1",
+        "所属子系统：强电",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L27",
+      "type": "system_plan",
+      "from_sheet": 12,
+      "to_sheet": 17,
+      "from_title": "弱电系统图",
+      "to_title": "一层弱电平面图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "RD1",
+        "TP1"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：RD1、TP1",
+        "所属子系统：弱电",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L28",
+      "type": "system_plan",
+      "from_sheet": 13,
+      "to_sheet": 18,
+      "from_title": "火灾自动报警系统图",
+      "to_title": "一层火灾报警平面图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "HL1",
+        "HL2"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：HL1、HL2",
+        "所属子系统：火灾报警",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L29",
+      "type": "system_plan",
+      "from_sheet": 23,
+      "to_sheet": 26,
+      "from_title": "空调水系统图",
+      "to_title": "一层空调水管平面图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "KT1",
+        "KT2"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：KT1、KT2",
+        "所属子系统：空调水",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L30",
+      "type": "system_plan",
+      "from_sheet": 23,
+      "to_sheet": 27,
+      "from_title": "空调水系统图",
+      "to_title": "一层空调风管平面图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "KT1",
+        "KT2"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：KT1、KT2",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L31",
+      "type": "system_plan",
+      "from_sheet": 24,
+      "to_sheet": 26,
+      "from_title": "空调风系统图",
+      "to_title": "一层空调水管平面图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "KT1",
+        "KT2"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：KT1、KT2",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L32",
+      "type": "system_plan",
+      "from_sheet": 24,
+      "to_sheet": 27,
+      "from_title": "空调风系统图",
+      "to_title": "一层空调风管平面图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "KT1",
+        "KT2"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：KT1、KT2",
+        "所属子系统：空调风",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L33",
+      "type": "system_plan",
+      "from_sheet": 25,
+      "to_sheet": 28,
+      "from_title": "防排烟系统图",
+      "to_title": "一层防排烟平面图",
+      "status": "linked",
+      "confidence": 0.95,
+      "keys": [
+        "PF1",
+        "PY1",
+        "PY2"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 平面图）",
+        "系统图与平面图出现共同编号：PF1、PY1、PY2",
+        "所属子系统：防排烟",
+        "系统图楼层=通用（不区分楼层），平面图楼层=1层（系统图跨层，兼容）"
+      ]
+    },
+    {
+      "link_id": "L34",
+      "type": "system_detail",
+      "from_sheet": 1,
+      "to_sheet": 8,
+      "from_title": "给水系统图",
+      "to_title": "1#楼生活水泵房大样图",
+      "status": "linked",
+      "confidence": 0.94,
+      "keys": [
+        "JL1",
+        "JL2",
+        "SB1"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：JL1、JL2、SB1",
+        "所属子系统：给水",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=通用（不区分楼层）"
+      ]
+    },
+    {
+      "link_id": "L35",
+      "type": "system_detail",
+      "from_sheet": 1,
+      "to_sheet": 7,
+      "from_title": "给水系统图",
+      "to_title": "1#楼卫生间给排水大样图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "JL1",
+        "JL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：JL1、JL2",
+        "所属子系统：给水",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=未识别"
+      ]
+    },
+    {
+      "link_id": "L36",
+      "type": "system_detail",
+      "from_sheet": 1,
+      "to_sheet": 10,
+      "from_title": "给水系统图",
+      "to_title": "1#楼管道井给排水大样图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "JL1",
+        "JL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：JL1、JL2",
+        "所属子系统：给水",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=未识别"
+      ]
+    },
+    {
+      "link_id": "L37",
+      "type": "system_detail",
+      "from_sheet": 2,
+      "to_sheet": 7,
+      "from_title": "排水系统图",
+      "to_title": "1#楼卫生间给排水大样图",
+      "status": "linked",
+      "confidence": 0.94,
+      "keys": [
+        "FL1",
+        "WL1",
+        "WL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：FL1、WL1、WL2",
+        "所属子系统：排水",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=未识别"
+      ]
+    },
+    {
+      "link_id": "L38",
+      "type": "system_detail",
+      "from_sheet": 2,
+      "to_sheet": 10,
+      "from_title": "排水系统图",
+      "to_title": "1#楼管道井给排水大样图",
+      "status": "linked",
+      "confidence": 0.94,
+      "keys": [
+        "FL1",
+        "WL1",
+        "WL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：FL1、WL1、WL2",
+        "所属子系统：排水",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=未识别"
+      ]
+    },
+    {
+      "link_id": "L39",
+      "type": "system_detail",
+      "from_sheet": 3,
+      "to_sheet": 9,
+      "from_title": "消防给水系统图",
+      "to_title": "1#楼一层消防泵房大样图",
+      "status": "linked",
+      "confidence": 0.94,
+      "keys": [
+        "XB1",
+        "XL1",
+        "XL2"
+      ],
+      "evidence": [
+        "同专业：给排水（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：XB1、XL1、XL2",
+        "所属子系统：消防",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=1层"
+      ]
+    },
+    {
+      "link_id": "L40",
+      "type": "system_detail",
+      "from_sheet": 11,
+      "to_sheet": 19,
+      "from_title": "强电配电系统图",
+      "to_title": "1#楼配电箱安装大样图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "AL1",
+        "AP1"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：AL1、AP1",
+        "所属子系统：强电",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=未识别"
+      ]
+    },
+    {
+      "link_id": "L41",
+      "type": "system_detail",
+      "from_sheet": 11,
+      "to_sheet": 20,
+      "from_title": "强电配电系统图",
+      "to_title": "1#楼一层配电间大样图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "AL1",
+        "AP1"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：AL1、AP1",
+        "所属子系统：强电",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=1层"
+      ]
+    },
+    {
+      "link_id": "L42",
+      "type": "system_detail",
+      "from_sheet": 12,
+      "to_sheet": 21,
+      "from_title": "弱电系统图",
+      "to_title": "1#楼一层弱电间大样图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "RD1",
+        "TP1"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：RD1、TP1",
+        "所属子系统：弱电",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=1层"
+      ]
+    },
+    {
+      "link_id": "L43",
+      "type": "system_detail",
+      "from_sheet": 13,
+      "to_sheet": 22,
+      "from_title": "火灾自动报警系统图",
+      "to_title": "1#楼一层消防控制室大样图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "HL1",
+        "HL2"
+      ],
+      "evidence": [
+        "同专业：电气（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：HL1、HL2",
+        "所属子系统：火灾报警",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=1层"
+      ]
+    },
+    {
+      "link_id": "L44",
+      "type": "system_detail",
+      "from_sheet": 23,
+      "to_sheet": 29,
+      "from_title": "空调水系统图",
+      "to_title": "1#楼一层空调机房大样图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "KT1",
+        "KT2"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：KT1、KT2",
+        "所属子系统：空调水",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=1层"
+      ]
+    },
+    {
+      "link_id": "L45",
+      "type": "system_detail",
+      "from_sheet": 24,
+      "to_sheet": 29,
+      "from_title": "空调风系统图",
+      "to_title": "1#楼一层空调机房大样图",
+      "status": "linked",
+      "confidence": 0.9,
+      "keys": [
+        "KT1",
+        "KT2"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：KT1、KT2",
+        "所属子系统：空调风",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=1层"
+      ]
+    },
+    {
+      "link_id": "L46",
+      "type": "system_detail",
+      "from_sheet": 25,
+      "to_sheet": 30,
+      "from_title": "防排烟系统图",
+      "to_title": "1#楼一层风机房大样图",
+      "status": "linked",
+      "confidence": 0.94,
+      "keys": [
+        "PF1",
+        "PY1",
+        "PY2"
+      ],
+      "evidence": [
+        "同专业：暖通（系统图 ↔ 安装大样图）",
+        "系统图与大样图出现共同编号：PF1、PY1、PY2",
+        "系统图楼层=通用（不区分楼层）（跨层），大样图楼层=1层"
+      ]
+    }
+  ],
+  "missing": [],
+  "consistency": [],
+  "install": {
+    "summary": {
+      "system_sheets": 9,
+      "detail_sheets": 10,
+      "plan_sheets": 11,
+      "links": {
+        "system_plan": 15,
+        "install_detail_plan": 15,
+        "system_detail": 13
+      },
+      "chains": 21,
+      "complete": 21,
+      "partial": 0
+    },
+    "chains": [
+      {
+        "chain_id": "IC01",
+        "discipline": "给排水",
+        "subsystem": "给水",
+        "building": "1#楼",
+        "system_sheet": 1,
+        "system_title": "给水系统图",
+        "detail_sheet": 7,
+        "detail_title": "1#楼卫生间给排水大样图",
+        "plan_sheet": 4,
+        "plan_title": "一层给排水平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L19",
+          "install_detail_plan": "L04",
+          "system_detail": "L35"
+        },
+        "basis": [
+          "系统图↔平面图：JL1、JL2",
+          "大样图↔平面图：FL1、JL1、JL2、WL1、WL2",
+          "系统图↔大样图：JL1、JL2"
+        ]
+      },
+      {
+        "chain_id": "IC02",
+        "discipline": "给排水",
+        "subsystem": "排水",
+        "building": "1#楼",
+        "system_sheet": 2,
+        "system_title": "排水系统图",
+        "detail_sheet": 7,
+        "detail_title": "1#楼卫生间给排水大样图",
+        "plan_sheet": 4,
+        "plan_title": "一层给排水平面图",
+        "status": "complete",
+        "confidence": 0.93,
+        "links": {
+          "system_plan": "L21",
+          "install_detail_plan": "L04",
+          "system_detail": "L37"
+        },
+        "basis": [
+          "系统图↔平面图：FL1、WL1、WL2",
+          "大样图↔平面图：FL1、JL1、JL2、WL1、WL2",
+          "系统图↔大样图：FL1、WL1、WL2"
+        ]
+      },
+      {
+        "chain_id": "IC03",
+        "discipline": "给排水",
+        "subsystem": "给水",
+        "building": "1#楼",
+        "system_sheet": 1,
+        "system_title": "给水系统图",
+        "detail_sheet": 8,
+        "detail_title": "1#楼生活水泵房大样图",
+        "plan_sheet": 4,
+        "plan_title": "一层给排水平面图",
+        "status": "complete",
+        "confidence": 0.89,
+        "links": {
+          "system_plan": "L19",
+          "install_detail_plan": "L06",
+          "system_detail": "L34"
+        },
+        "basis": [
+          "系统图↔平面图：JL1、JL2",
+          "大样图↔平面图：JL1、JL2",
+          "系统图↔大样图：JL1、JL2、SB1"
+        ]
+      },
+      {
+        "chain_id": "IC04",
+        "discipline": "给排水",
+        "subsystem": "给水",
+        "building": "1#楼",
+        "system_sheet": 1,
+        "system_title": "给水系统图",
+        "detail_sheet": 10,
+        "detail_title": "1#楼管道井给排水大样图",
+        "plan_sheet": 4,
+        "plan_title": "一层给排水平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L19",
+          "install_detail_plan": "L08",
+          "system_detail": "L36"
+        },
+        "basis": [
+          "系统图↔平面图：JL1、JL2",
+          "大样图↔平面图：FL1、JL1、JL2、WL1、WL2",
+          "系统图↔大样图：JL1、JL2"
+        ]
+      },
+      {
+        "chain_id": "IC05",
+        "discipline": "给排水",
+        "subsystem": "排水",
+        "building": "1#楼",
+        "system_sheet": 2,
+        "system_title": "排水系统图",
+        "detail_sheet": 10,
+        "detail_title": "1#楼管道井给排水大样图",
+        "plan_sheet": 4,
+        "plan_title": "一层给排水平面图",
+        "status": "complete",
+        "confidence": 0.93,
+        "links": {
+          "system_plan": "L21",
+          "install_detail_plan": "L08",
+          "system_detail": "L38"
+        },
+        "basis": [
+          "系统图↔平面图：FL1、WL1、WL2",
+          "大样图↔平面图：FL1、JL1、JL2、WL1、WL2",
+          "系统图↔大样图：FL1、WL1、WL2"
+        ]
+      },
+      {
+        "chain_id": "IC06",
+        "discipline": "给排水",
+        "subsystem": "给水",
+        "building": "1#楼",
+        "system_sheet": 1,
+        "system_title": "给水系统图",
+        "detail_sheet": 7,
+        "detail_title": "1#楼卫生间给排水大样图",
+        "plan_sheet": 5,
+        "plan_title": "二层给排水平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L20",
+          "install_detail_plan": "L05",
+          "system_detail": "L35"
+        },
+        "basis": [
+          "系统图↔平面图：JL1、JL2",
+          "大样图↔平面图：FL1、JL1、JL2、WL1、WL2",
+          "系统图↔大样图：JL1、JL2"
+        ]
+      },
+      {
+        "chain_id": "IC07",
+        "discipline": "给排水",
+        "subsystem": "排水",
+        "building": "1#楼",
+        "system_sheet": 2,
+        "system_title": "排水系统图",
+        "detail_sheet": 7,
+        "detail_title": "1#楼卫生间给排水大样图",
+        "plan_sheet": 5,
+        "plan_title": "二层给排水平面图",
+        "status": "complete",
+        "confidence": 0.93,
+        "links": {
+          "system_plan": "L22",
+          "install_detail_plan": "L05",
+          "system_detail": "L37"
+        },
+        "basis": [
+          "系统图↔平面图：FL1、WL1、WL2",
+          "大样图↔平面图：FL1、JL1、JL2、WL1、WL2",
+          "系统图↔大样图：FL1、WL1、WL2"
+        ]
+      },
+      {
+        "chain_id": "IC08",
+        "discipline": "给排水",
+        "subsystem": "给水",
+        "building": "1#楼",
+        "system_sheet": 1,
+        "system_title": "给水系统图",
+        "detail_sheet": 10,
+        "detail_title": "1#楼管道井给排水大样图",
+        "plan_sheet": 5,
+        "plan_title": "二层给排水平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L20",
+          "install_detail_plan": "L09",
+          "system_detail": "L36"
+        },
+        "basis": [
+          "系统图↔平面图：JL1、JL2",
+          "大样图↔平面图：FL1、JL1、JL2、WL1、WL2",
+          "系统图↔大样图：JL1、JL2"
+        ]
+      },
+      {
+        "chain_id": "IC09",
+        "discipline": "给排水",
+        "subsystem": "排水",
+        "building": "1#楼",
+        "system_sheet": 2,
+        "system_title": "排水系统图",
+        "detail_sheet": 10,
+        "detail_title": "1#楼管道井给排水大样图",
+        "plan_sheet": 5,
+        "plan_title": "二层给排水平面图",
+        "status": "complete",
+        "confidence": 0.93,
+        "links": {
+          "system_plan": "L22",
+          "install_detail_plan": "L09",
+          "system_detail": "L38"
+        },
+        "basis": [
+          "系统图↔平面图：FL1、WL1、WL2",
+          "大样图↔平面图：FL1、JL1、JL2、WL1、WL2",
+          "系统图↔大样图：FL1、WL1、WL2"
+        ]
+      },
+      {
+        "chain_id": "IC10",
+        "discipline": "给排水",
+        "subsystem": "消防",
+        "building": "1#楼",
+        "system_sheet": 3,
+        "system_title": "消防给水系统图",
+        "detail_sheet": 9,
+        "detail_title": "1#楼一层消防泵房大样图",
+        "plan_sheet": 6,
+        "plan_title": "一层消防给水平面图",
+        "status": "complete",
+        "confidence": 0.94,
+        "links": {
+          "system_plan": "L23",
+          "install_detail_plan": "L07",
+          "system_detail": "L39"
+        },
+        "basis": [
+          "系统图↔平面图：XB1、XL1、XL2",
+          "大样图↔平面图：XB1、XL1、XL2",
+          "系统图↔大样图：XB1、XL1、XL2"
+        ]
+      },
+      {
+        "chain_id": "IC11",
+        "discipline": "电气",
+        "subsystem": "强电",
+        "building": "1#楼",
+        "system_sheet": 11,
+        "system_title": "强电配电系统图",
+        "detail_sheet": 19,
+        "detail_title": "1#楼配电箱安装大样图",
+        "plan_sheet": 14,
+        "plan_title": "一层照明平面图",
+        "status": "complete",
+        "confidence": 0.85,
+        "links": {
+          "system_plan": "L24",
+          "install_detail_plan": "L10",
+          "system_detail": "L40"
+        },
+        "basis": [
+          "系统图↔平面图：AL1",
+          "大样图↔平面图：AL1",
+          "系统图↔大样图：AL1、AP1"
+        ]
+      },
+      {
+        "chain_id": "IC12",
+        "discipline": "电气",
+        "subsystem": "强电",
+        "building": "1#楼",
+        "system_sheet": 11,
+        "system_title": "强电配电系统图",
+        "detail_sheet": 20,
+        "detail_title": "1#楼一层配电间大样图",
+        "plan_sheet": 14,
+        "plan_title": "一层照明平面图",
+        "status": "complete",
+        "confidence": 0.85,
+        "links": {
+          "system_plan": "L24",
+          "install_detail_plan": "L12",
+          "system_detail": "L41"
+        },
+        "basis": [
+          "系统图↔平面图：AL1",
+          "大样图↔平面图：AL1",
+          "系统图↔大样图：AL1、AP1"
+        ]
+      },
+      {
+        "chain_id": "IC13",
+        "discipline": "电气",
+        "subsystem": "强电",
+        "building": "1#楼",
+        "system_sheet": 11,
+        "system_title": "强电配电系统图",
+        "detail_sheet": 19,
+        "detail_title": "1#楼配电箱安装大样图",
+        "plan_sheet": 16,
+        "plan_title": "一层动力平面图",
+        "status": "complete",
+        "confidence": 0.85,
+        "links": {
+          "system_plan": "L26",
+          "install_detail_plan": "L11",
+          "system_detail": "L40"
+        },
+        "basis": [
+          "系统图↔平面图：AP1",
+          "大样图↔平面图：AP1",
+          "系统图↔大样图：AL1、AP1"
+        ]
+      },
+      {
+        "chain_id": "IC14",
+        "discipline": "电气",
+        "subsystem": "强电",
+        "building": "1#楼",
+        "system_sheet": 11,
+        "system_title": "强电配电系统图",
+        "detail_sheet": 20,
+        "detail_title": "1#楼一层配电间大样图",
+        "plan_sheet": 16,
+        "plan_title": "一层动力平面图",
+        "status": "complete",
+        "confidence": 0.85,
+        "links": {
+          "system_plan": "L26",
+          "install_detail_plan": "L13",
+          "system_detail": "L41"
+        },
+        "basis": [
+          "系统图↔平面图：AP1",
+          "大样图↔平面图：AP1",
+          "系统图↔大样图：AL1、AP1"
+        ]
+      },
+      {
+        "chain_id": "IC15",
+        "discipline": "电气",
+        "subsystem": "弱电",
+        "building": "1#楼",
+        "system_sheet": 12,
+        "system_title": "弱电系统图",
+        "detail_sheet": 21,
+        "detail_title": "1#楼一层弱电间大样图",
+        "plan_sheet": 17,
+        "plan_title": "一层弱电平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L27",
+          "install_detail_plan": "L14",
+          "system_detail": "L42"
+        },
+        "basis": [
+          "系统图↔平面图：RD1、TP1",
+          "大样图↔平面图：RD1、TP1",
+          "系统图↔大样图：RD1、TP1"
+        ]
+      },
+      {
+        "chain_id": "IC16",
+        "discipline": "电气",
+        "subsystem": "火灾报警",
+        "building": "1#楼",
+        "system_sheet": 13,
+        "system_title": "火灾自动报警系统图",
+        "detail_sheet": 22,
+        "detail_title": "1#楼一层消防控制室大样图",
+        "plan_sheet": 18,
+        "plan_title": "一层火灾报警平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L28",
+          "install_detail_plan": "L15",
+          "system_detail": "L43"
+        },
+        "basis": [
+          "系统图↔平面图：HL1、HL2",
+          "大样图↔平面图：HL1、HL2",
+          "系统图↔大样图：HL1、HL2"
+        ]
+      },
+      {
+        "chain_id": "IC17",
+        "discipline": "暖通",
+        "subsystem": "空调水",
+        "building": "1#楼",
+        "system_sheet": 23,
+        "system_title": "空调水系统图",
+        "detail_sheet": 29,
+        "detail_title": "1#楼一层空调机房大样图",
+        "plan_sheet": 26,
+        "plan_title": "一层空调水管平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L29",
+          "install_detail_plan": "L16",
+          "system_detail": "L44"
+        },
+        "basis": [
+          "系统图↔平面图：KT1、KT2",
+          "大样图↔平面图：KT1、KT2",
+          "系统图↔大样图：KT1、KT2"
+        ]
+      },
+      {
+        "chain_id": "IC18",
+        "discipline": "暖通",
+        "subsystem": "空调风",
+        "building": "1#楼",
+        "system_sheet": 24,
+        "system_title": "空调风系统图",
+        "detail_sheet": 29,
+        "detail_title": "1#楼一层空调机房大样图",
+        "plan_sheet": 26,
+        "plan_title": "一层空调水管平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L31",
+          "install_detail_plan": "L16",
+          "system_detail": "L45"
+        },
+        "basis": [
+          "系统图↔平面图：KT1、KT2",
+          "大样图↔平面图：KT1、KT2",
+          "系统图↔大样图：KT1、KT2"
+        ]
+      },
+      {
+        "chain_id": "IC19",
+        "discipline": "暖通",
+        "subsystem": "空调水",
+        "building": "1#楼",
+        "system_sheet": 23,
+        "system_title": "空调水系统图",
+        "detail_sheet": 29,
+        "detail_title": "1#楼一层空调机房大样图",
+        "plan_sheet": 27,
+        "plan_title": "一层空调风管平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L30",
+          "install_detail_plan": "L17",
+          "system_detail": "L44"
+        },
+        "basis": [
+          "系统图↔平面图：KT1、KT2",
+          "大样图↔平面图：KT1、KT2",
+          "系统图↔大样图：KT1、KT2"
+        ]
+      },
+      {
+        "chain_id": "IC20",
+        "discipline": "暖通",
+        "subsystem": "空调风",
+        "building": "1#楼",
+        "system_sheet": 24,
+        "system_title": "空调风系统图",
+        "detail_sheet": 29,
+        "detail_title": "1#楼一层空调机房大样图",
+        "plan_sheet": 27,
+        "plan_title": "一层空调风管平面图",
+        "status": "complete",
+        "confidence": 0.9,
+        "links": {
+          "system_plan": "L32",
+          "install_detail_plan": "L17",
+          "system_detail": "L45"
+        },
+        "basis": [
+          "系统图↔平面图：KT1、KT2",
+          "大样图↔平面图：KT1、KT2",
+          "系统图↔大样图：KT1、KT2"
+        ]
+      },
+      {
+        "chain_id": "IC21",
+        "discipline": "暖通",
+        "subsystem": "防排烟",
+        "building": "1#楼",
+        "system_sheet": 25,
+        "system_title": "防排烟系统图",
+        "detail_sheet": 30,
+        "detail_title": "1#楼一层风机房大样图",
+        "plan_sheet": 28,
+        "plan_title": "一层防排烟平面图",
+        "status": "complete",
+        "confidence": 0.94,
+        "links": {
+          "system_plan": "L33",
+          "install_detail_plan": "L18",
+          "system_detail": "L46"
+        },
+        "basis": [
+          "系统图↔平面图：PF1、PY1、PY2",
+          "大样图↔平面图：PF1、PY1、PY2",
+          "系统图↔大样图：PF1、PY1、PY2"
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "links": {
+      "drawing_ref": 3,
+      "install_detail_plan": 15,
+      "system_plan": 15,
+      "system_detail": 13
+    },
+    "link_total": 46,
+    "weak_links": 0,
+    "missing": 0,
+    "missing_warn": 0,
+    "consistency": {
+      "pass": 0,
+      "mismatch": 0,
+      "unverified": 0,
+      "total": 0
+    },
+    "install": {
+      "system_sheets": 9,
+      "detail_sheets": 10,
+      "plan_sheets": 11,
+      "links": {
+        "system_plan": 15,
+        "install_detail_plan": 15,
+        "system_detail": 13
+      },
+      "chains": 21,
+      "complete": 21,
+      "partial": 0
+    }
+  }
+}

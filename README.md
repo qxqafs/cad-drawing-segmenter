@@ -18,6 +18,8 @@ v1.1 起还能回答“图纸之间对不对得上”：
 - **剖切索引 ↔ 剖面图**：平面图/梁配筋图上的 `1-1`、`2-2`、`A-A` 对应到剖面图，找不到就报缺口；
 - **土建剖面图 ↔ 配筋图**：按共同梁编号（`KL1`、`WKL2`…）逐项核对**截面尺寸、箍筋、上部纵筋、下部纵筋、侧面筋**，给出一致 / 不一致 / 待确认（不一致会写明“剖面 5Φ22 ≠ 配筋图 4Φ25”）。
 
+**v1.3 起补齐安装专业的“三图对应”**：给排水 / 电气（强电、弱电、火灾报警）/ 暖通（空调水、空调风、防排烟、通风、采暖）的**系统图 ↔ 安装大样图 ↔ 平面图**三者两两建立关联，并汇总成 `install.chains` 对应链（每条链列出系统图、大样图、平面图及三条边的 link_id，标 `complete` 三方对应完整 / `partial` 部分对应待核对）。
+
 **v1.2 起针对复杂整套图纸加固**：多楼栋同图号隔离（按图名/图内 `1#楼`、`2#楼` 区分）、跨层同名剖面按同层优先不串层、乱序拆行梁标注按空间最近归属（不再依赖 DXF 文字创建顺序）、侧面筋 G/N 类型必须一致才判一致、结论 `pass` 要求四项核心（截面/箍筋/上筋/下筋）全部双方有值且一致；并内置 46 张、两栋楼的复杂压力测试图纸（`make_stress_dxf.py`）。
 
 > 它同时是：① [Agent Skills](https://skills.sh) 标准 Skill（SKILL.md）；② Claude Code 插件市场插件；③ MCP stdio 服务。
@@ -84,6 +86,15 @@ python3 skills/cad-drawing-segmenter/scripts/make_demo_relations_dxf.py --out /t
 python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/demo_rel.dxf --out /tmp/demo_rel_out --no-export
 # 期望：[关联] 链接 9 条（弱关联 0）｜一致性核对：一致 2 / 不一致 1 / 待确认 0｜缺口提示 0 条
 # 其中 C03：一层2-2剖面图 ↔ 一层梁配筋图 · KL1 下部纵筋 剖面 5Φ22 ≠ 配筋图 4Φ25
+```
+
+安装专业“系统图 ↔ 大样图 ↔ 平面图”演示（30 张，给排水/电气/暖通）：
+
+```bash
+python3 skills/cad-drawing-segmenter/scripts/make_demo_install_dxf.py --out /tmp/install_demo.dxf
+python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input /tmp/install_demo.dxf --out /tmp/install_out --no-export
+# 期望：30 张图纸；链接 46 条（系统图↔平面图 15、安装大样图↔平面图 15、系统图↔安装大样图 13、图号引用 3）
+# 安装三图对应链 21 条，全部“三方对应完整”；弱关联 0｜缺口提示 0
 ```
 
 DWG 需要本机有免费转换器（ODA File Converter 或 LibreDWG）：
@@ -189,17 +200,32 @@ Cursor 规则：`adapters/cursor/cad-drawing-segmenter.mdc`；Codex：`adapters/
 
 ---
 
-## 四、跨图关联与剖面↔配筋一致性（v1.1 起，v1.2 加固）
+## 四、跨图关联与剖面↔配筋一致性（v1.1 起，v1.2 加固，v1.3 补齐安装三图对应）
 
 | 关联/核对 | 判定依据 | 输出 |
 |---|---|---|
-| 系统图 ↔ 平面图 | 同专业（给排水/电气/暖通）+ 共同编号 `WL1/PL1/XL1/AL1/AP1…`；系统图楼层为“通用”自动兼容 | `links[type=system_plan]`；无共同编号只给 `weak` |
+| 系统图 ↔ 平面图 | 同专业（给排水/电气/暖通）+ 共同编号 `JL1/WL1/XL1/AL1/AP1/HL1/KT1/PY1…`；系统图楼层为“通用”自动兼容；仅同专业且子系统不互斥时才给 `weak` | `links[type=system_plan]` |
+| 系统图 ↔ 安装大样图（v1.3） | 同专业同楼栋 + 共同编号（强证据），或同子系统（给水/排水/消防/强电/弱电/火灾报警/空调水/空调风/防排烟…）；子系统互斥（如排水系统图 vs 生活水泵房大样图）不建立关联 | `links[type=system_detail]` |
+| 安装大样图 ↔ 平面图（v1.3） | 同专业同楼栋 + 共同编号 / 安装房间关键词（生活水泵房、消防泵房、配电间、弱电间、消防控制室、空调机房、风机房、管道井…）；只保留最具体关键词（“风机房”不会用“机房”去连空调机房）；未注明楼层的大样只有立管编号（JL/WL/FL/XL…）不跨层硬连，需命中关键词或共享设备回路编号（AL/AP/RD/HL/KT…） | `links[type="install_detail_plan"]`；找不到平面图报 `missing.install_plan_missing` |
+| 三图对应链（v1.3） | 同一平面图上同时存在 `system_plan` 与 `install_detail_plan`，再核对系统图↔大样图是否直连；三者两两对应=complete，缺一边=partial（不硬凑互斥子系统） | `install.chains[]` + `summary.install` |
 | 大样图 ↔ 平面图 | `详见建施-20` 图号引用（按楼栋隔离）；`大样A / 节点①` 索引；`楼梯/卫生间/墙身…` 关键词（只指向平面类图，不指向梁/板配筋图；未注明楼层的大样连接同楼各层平面） | `links[type=drawing_ref / detail_index / detail_keyword]` |
 | 剖切索引 ↔ 剖面图 | 平面图/梁配筋图文字中的 `1-1 / 2-2 / A-A` ↔ 剖面图标题索引；**同楼栋优先、同层优先**，本层没有时不串层，改报缺口 | `links[type=section_cut]`；缺剖面报 `missing.section_missing`（evidence 写明“仅其他楼层/其他楼栋存在”） |
 | 剖面图 ↔ 配筋图 | `section_cut` 配对 → 按共同梁编号（`KL1(2)`≡`KL1`）核对截面 `b×h`、箍筋 `Φ8@100/200(2)`、上部/下部纵筋（集中标注 `2Φ25;4Φ25` 分号前上、后下）、侧面筋 `G/N`（G 构造 ≠ N 抗扭） | `consistency[]`：`pass` / `mismatch` / `unverified`；`pass` 要求四项核心全部双方有值且一致 |
 
 演示（10 张图）：`make_demo_relations_dxf.py` 生成 给水系统图↔一层给排水平面图（共同 `WL1/WL2/PL1`）、配电系统图↔一层照明平面图（`AL1/AL2`）、
 一层平面图 `详见建施-20` → 一层卫生间大样图、剖切 `1-1/2-2` → 两张剖面图；剖面 `1-1` 的 KL1、WKL2 与一层梁配筋图**一致**，剖面 `2-2` 的 KL1 下部纵筋 `5Φ22` 与配筋图 `4Φ25` **不一致**。
+
+### 安装专业三图对应（v1.3）
+
+`scripts/make_demo_install_dxf.py` 生成一套 30 张的安装专业演示图纸（1#楼、1~2 层），覆盖：
+
+- **给排水**：给水/排水/消防给水系统图、一层/二层给排水平面图、一层消防给水平面图；大样含卫生间给排水、生活水泵房、消防泵房、管道井给排水；
+- **电气**：强电配电、弱电、火灾自动报警系统图；一层/二层照明、一层动力、弱电、火灾报警平面图；大样含配电箱安装、配电间、弱电间、消防控制室；
+- **暖通**：空调水、空调风、防排烟系统图；一层空调水管/风管、防排烟平面图；大样含空调机房、风机房。
+
+实测结果：30 张全部正确分类（仅 3 张未注明楼层的通用大样标需复核）；**链接 46 条**（系统图↔平面图 15、安装大样图↔平面图 15、系统图↔安装大样图 13、图号引用 3），弱关联 0、缺口 0；**安装三图对应链 21 条，全部三方对应完整**。专门验证的负例：生活水泵房大样图虽含 `JL-1/JL-2`，但不能用立管号跨层连到二层平面、也不与排水系统图硬凑三角链；风机房大样图不能连到空调机房平面图；强电系统图不连弱电间大样图。
+
+### 规则细节与局限
 
 规则细节、平法口径、`relations.json` 字段与局限见 [`references/relations-and-consistency.md`](skills/cad-drawing-segmenter/references/relations-and-consistency.md)。
 
@@ -255,7 +281,7 @@ cad_output/
 
 报告样例见 [`skills/cad-drawing-segmenter/examples/sample_report.md`](skills/cad-drawing-segmenter/examples/sample_report.md)，
 关联与核对样例见 [`examples/sample_relations_report.md`](skills/cad-drawing-segmenter/examples/sample_relations_report.md)、
-[`examples/sample_relations.json`](skills/cad-drawing-segmenter/examples/sample_relations.json)，
+[`examples/sample_relations.json`](skills/cad-drawing-segmenter/examples/sample_relations.json)；安装专业三图对应（30 张安装演示）见 [`examples/sample_install_report.md`](skills/cad-drawing-segmenter/examples/sample_install_report.md) 和 [`examples/sample_install_relations.json`](skills/cad-drawing-segmenter/examples/sample_install_relations.json)，
 完整输出结构见 [`references/output-schema.md`](skills/cad-drawing-segmenter/references/output-schema.md)，
 核对口径与局限见 [`references/relations-and-consistency.md`](skills/cad-drawing-segmenter/references/relations-and-consistency.md)。
 
@@ -292,10 +318,10 @@ python3 skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input 结构.dxf
 
 ```bash
 python3 tests/test_segmenter.py
-# 25 项测试：规则（结构剖面图/系统图通用/FL-1 不误判楼层）、带图框演示、无图框网格聚类、布局出图、
+# 29 项测试：规则（结构剖面图/系统图通用/FL-1 不误判楼层）、带图框演示、无图框网格聚类、布局出图、
 # overrides、跨图关联（系统图↔平面图/大样图↔平面图/剖切索引↔剖面图）、剖面↔配筋一致性（一致+不一致）、
 # --no-relations、MCP 握手与 link_cad_sheets 工具调用、46 张两栋楼复杂压力测试（楼栋隔离/同层优先/乱序空间归属/
-# G/N 类型/部分核对不得报一致）
+# G/N 类型/部分核对不得报一致）、30 张安装专业三图对应（系统图↔大样图↔平面图 21 条完整链）
 ```
 
 ---
@@ -313,6 +339,9 @@ python3 tests/test_segmenter.py
 - 多楼栋放在同一个 DXF 里且图号重复时，需要图名或图内文字出现 `1#楼 / 2#楼` 这类楼号才能自动隔离；整套图完全没有楼号文字时无法区分楼栋，请按楼栋拆文件后再运行。
 - 梁标注的“空间归属”按文字坐标最近原则（同列上下优先、同行左右次之）；若一张图上同一个梁编号出现多次（如多个剖面/多跨分别标注），当前会合并为一根梁，需结合 overrides 或人工复核。
 - 剖面图与配筋图的 `pass` 仅表示四项核心（截面、箍筋、上/下部纵筋）双方都有标注且一致；任一项缺失会降为 `unverified`，不冒充一致。
+- 安装三图对应只看**图名/正文文字与编号**（立管/设备/回路编号、房间关键词、子系统词典），不追踪管线几何走向，也不校验设备选型或水力计算；编号命名不规范的图纸可能只能给 `partial`/弱关联。
+- 安装大样图未注明楼层时属于通用大样：可同时连到同楼栋多张平面图（最多 8 张）并在 evidence 写“需人工确认适用楼层”；`system_detail` 系统图↔大样图最多保留 12 条候选。
+- 子系统词典目前覆盖给排水（给水/排水/消防）、电气（强电/弱电/火灾报警/防雷接地）、暖通（空调水/空调风/防排烟/通风/采暖）；方言式命名（如“动力配电”与“强电”是否同系统）按内置同义词判断，特殊项目可用 overrides 修正后再重跑。
 - 分类与核对结果用于图纸整理、翻模/算量前处理；不替代施工图审查与专业判断。
 
 ---
