@@ -4,7 +4,7 @@
 
 ```
 <out>/
-├── result.json            # 完整结果（与 <stem>.result.json 相同；v1.1 起内嵌 relations）
+├── result.json            # 完整结果（与 <stem>.result.json 相同；v1.1 起内嵌 relations（v1.2 同））
 ├── relations.json         # 跨图关联 + 剖面↔配筋一致性核对（与 <stem>.relations.json 相同）
 ├── catalog.csv            # 图纸目录（UTF-8-BOM，Excel 可直接打开）
 ├── report.md              # 中文报告（与 <stem>.report.md 相同）
@@ -20,7 +20,7 @@
 
 批量模式（`--input` 为目录）时，每个文件输出到 `<out>/<文件名>/`，并生成 `<out>/batch_summary.json`。
 
-## 1.1 relations.json（v1.1）
+## 1.1 relations.json（v1.1 起，v1.2 加固）
 
 详见 `references/relations-and-consistency.md`。顶层字段：
 
@@ -31,6 +31,8 @@
 | `consistency[]` | 剖面图 ↔ 配筋图核对：`check_id`、`rule`、`section_sheet`、`section_title`、`plan_sheet`、`plan_title`、`beam`（梁基名如 `KL1`）、`basis`（`剖切索引 1-1 对应` / `同层推断`）、`status`（`pass` / `mismatch` / `unverified`）、`items[]`（`item`、`section`、`plan`、`ok`：true/false/null，可带 `note`）、`evidence[]` |
 | `summary` | `links`（按类型计数）、`link_total`、`weak_links`、`missing`、`missing_warn`、`consistency.{pass,mismatch,unverified,total}` |
 
+> v1.2 口径：`section_cut` 按楼栋隔离且同层优先；`drawing_ref` / `detail_index` / `detail_keyword` 均做楼栋隔离；`detail_keyword` 不指向梁/板配筋图与平法图；`pass` 要求四项核心全部双方有值且一致，否则 `unverified`；侧面筋按 `(G/N, 根数, 直径)` 比对。`missing.section_missing` 的 evidence 会区分“整套图都没有 / 仅其他楼层有 / 仅其他楼栋有”。
+
 `result.json` 中的 `relations` 字段是 `{summary, links, missing, consistency}` 的副本；`--no-relations` 时不生成 `relations.json`，`result.json` 里也没有 `relations` 字段。
 
 ## 2. result.json
@@ -39,7 +41,7 @@
 {
   "meta": {
     "tool": "cad-drawing-segmenter",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "generated_at": "2026-12-21 01:50:38",
     "file_name": "demo_project.dxf",
     "input_path": "/path/demo_project.dxf",

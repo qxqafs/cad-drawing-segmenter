@@ -10,7 +10,6 @@ dwg_convert.py — DWG → DXF 转换辅助（依赖本机已安装的免费转�
   3. 环境变量 ODA_FILE_CONVERTER 指定转换器可执行文件路径
 
 用法：
-  python dwg_convert.py --check
   python dwg_convert.py --input drawing.dwg --out ./converted
 """
 from __future__ import annotations

@@ -25,7 +25,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 # ---------------------------------------------------------------------------
 # 一、文本清洗
@@ -345,8 +345,8 @@ def parse_floor_mentions(text: str) -> List[FloorMention]:
         a, b = _parse_floor_token(m.group(1)), _parse_floor_token(m.group(2))
         if a and b and 0 < a <= b <= 200:
             add(m, str(a), f"{a}~{b}层", "range")
-    # 5. 阿拉伯数字楼层：3层 / 3F / 第3层
-    for m in finditer_todo(r"(?:第)?(\d{1,3})(?:F|f|层)(?![#＃号])"):
+    # 5. 阿拉伯数字楼层：3层 / 3F / 第3层（前后都不能紧贴字母/数字，避免把 FL-1、WL-2FL-1 误读成 2F）
+    for m in finditer_todo(r"(?<![A-Za-z0-9])(?:第)?(\d{1,3})(?:F|f|层)(?![A-Za-z0-9#＃号])"):
         n = int(m.group(1))
         if 1 <= n <= 200:
             add(m, str(n), f"{n}层", "explicit")

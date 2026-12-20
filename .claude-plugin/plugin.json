@@ -1,8 +1,8 @@
 {
   "name": "cad-drawing-segmenter",
   "displayName": "CAD 图纸分割与识别",
-  "version": "1.1.0",
-  "description": "将建筑 CAD 图纸（DWG/DXF/PDF）按图框、布局、楼层、专业与图种准确分割，识别平面图、梁/板/柱配筋图（平法施工图）、墙柱平法图、系统图、大样图、剖面图等；识别系统图↔平面图、大样图↔平面图、剖切索引↔剖面图的跨图关联，并按共同梁编号核对剖面图与配筋图的截面/箍筋/上下部纵筋是否一致，输出逐张 DXF、result.json、relations.json、catalog.csv 与 report.md。",
+  "version": "1.2.0",
+  "description": "将建筑 CAD 图纸（DWG/DXF/PDF）按图框、布局、楼层、专业与图种准确分割，识别平面图、梁/板/柱配筋图（平法施工图）、墙柱平法图、系统图、大样图、剖面图等；识别系统图↔平面图、大样图↔平面图、剖切索引↔剖面图的跨图关联，并按共同梁编号核对剖面图与配筋图的截面/箍筋/上下部纵筋是否一致，输出逐张 DXF、result.json、relations.json、catalog.csv 与 report.md。 支持复杂整套图纸（多楼栋/多楼层/乱序标注）与同层优先、楼栋隔离。",
   "author": {
     "name": "qxqafs",
     "url": "https://github.com/qxqafs"
@@ -24,7 +24,11 @@
     "大样图",
     "剖面图",
     "剖面配筋核对",
-    "跨图关联"
+    "跨图关联",
+    "复杂图纸",
+    "多楼栋",
+    "楼层隔离",
+    "空间标注归属"
   ],
   "skills": "./skills/"
 }

@@ -1,8 +1,8 @@
 {
   "meta": {
     "tool": "cad-drawing-segmenter/relations",
-    "version": "1.1.0",
-    "generated_at": "2026-12-21 02:11:56",
+    "version": "1.2.0",
+    "generated_at": "2026-12-21 02:26:05",
     "sheet_count": 10
   },
   "links": [
@@ -207,6 +207,12 @@
           "section": "4Φ25",
           "plan": "4Φ25",
           "ok": true
+        },
+        {
+          "item": "侧面筋(G/N)",
+          "section": "G4Φ12",
+          "plan": "G4Φ12",
+          "ok": true
         }
       ],
       "evidence": [
@@ -246,6 +252,12 @@
           "item": "下部纵筋",
           "section": "3Φ20",
           "plan": "3Φ20",
+          "ok": true
+        },
+        {
+          "item": "侧面筋(G/N)",
+          "section": "N2Φ16",
+          "plan": "N2Φ16",
           "ok": true
         }
       ],
@@ -287,6 +299,12 @@
           "section": "5Φ22",
           "plan": "4Φ25",
           "ok": false
+        },
+        {
+          "item": "侧面筋(G/N)",
+          "section": "G4Φ12",
+          "plan": "G4Φ12",
+          "ok": true
         }
       ],
       "evidence": [

@@ -8,7 +8,7 @@ description: 将建筑 CAD 图纸（DWG/DXF/PDF）按图框、布局、楼层、
 把一套装在一起、包含多个楼层和多个专业的 CAD 图纸，**按图框拆成单张图纸**，并准确判断每一张图的：
 **专业 → 楼层 → 图种 → 构件**（例如：结构 / 一层 / 梁配筋图（梁平法施工图） / 梁），同时输出判定依据（思考链）和置信度，低置信度的图明确标出交人工复核。
 
-v1.1 起还会做**跨图关联与一致性核对**：系统图 ↔ 平面图（共同立管/回路编号）、大样图 ↔ 平面图（图号引用/大样索引/关键词）、剖切索引 ↔ 剖面图（1-1、2-2…），并按共同梁编号逐项核对**土建剖面图 ↔ 配筋图**的截面尺寸、箍筋、上部/下部纵筋是否对应。
+v1.1 起还会做**跨图关联与一致性核对**：系统图 ↔ 平面图（共同立管/回路编号）、大样图 ↔ 平面图（图号引用/大样索引/关键词）、剖切索引 ↔ 剖面图（1-1、2-2…），并按共同梁编号逐项核对**土建剖面图 ↔ 配筋图**的截面尺寸、箍筋、上部/下部纵筋、侧面筋 G/N 是否对应。v1.2 起支持多楼栋同图号隔离、同层优先、乱序拆分标注按空间归属，并用 46 张两栋楼复杂图纸做回归测试。
 
 脚本位于本 Skill 目录下的 `scripts/`，全部本地运行，**不上传图纸**。
 
@@ -141,7 +141,7 @@ python3 scripts/cad_segmenter.py --input "图纸.dxf" --out "./cad_output" --ove
 
 ---
 
-## 五、跨图关联与剖面↔配筋一致性（v1.1，详见 references/relations-and-consistency.md）
+## 五、跨图关联与剖面↔配筋一致性（v1.2，详见 references/relations-and-consistency.md）
 
 脚本 `scripts/cad_relations.py` 在分割分类之后自动运行（`--no-relations` 可关闭），输出 `relations.json` 并把结论追加到 `report.md`。
 
@@ -152,10 +152,10 @@ python3 scripts/cad_segmenter.py --input "图纸.dxf" --out "./cad_output" --ove
 | 系统图 ↔ 平面图 `system_plan` | 给排水/电气/暖通同专业；系统图与平面图出现**共同立管/回路编号**（`WL-1`、`PL-1`、`XL-1`、`AL1`、`AP1`…）；系统图楼层通常为“通用”，与任意楼层平面图兼容 | 共同编号列表；仅同专业同层时为 `weak`，必须提示人工核对 |
 | 图号引用 `drawing_ref` | 图内文字 `详见/参见/见 + 图号`（如 `详见建施-20`），按归一化图号匹配目标图 | 引用原文 + 目标图图号；找不到目标图 → `missing.drawing_ref_missing` |
 | 大样/详图索引 `detail_index` | `大样A / 详图A / 节点① / A大样` 等索引与大样图图名中的索引一致 | 命中原文 + 大样图名 |
-| 大样关键词 `detail_keyword` | 大样图图名关键词（楼梯、卫生间、厨房、墙身、门窗、屋面…）出现在平面图文字/图名中；同层优先；已用图号引用的图对不重复 | 关键词 + 命中图名/文字 |
-| 剖切索引 → 剖面图 `section_cut` | 平面图/梁配筋图文字中的 `1-1`、`2-2`、`A-A` 与剖面图标题/文字索引一致；同层同楼号优先 | 两侧索引 + 楼层兼容说明 |
+| 大样关键词 `detail_keyword` | 大样图图名关键词（楼梯、卫生间、厨房、墙身、门窗、屋面…）出现在平面图文字/图名中；只指向平面类图（排除梁/板配筋图、平法图、说明）；同层优先；未注明楼层的大样连接同楼各层平面并提示人工确认；已用图号引用的图对不重复 | 关键词 + 命中图名/文字 |
+| 剖切索引 → 剖面图 `section_cut` | 平面图/梁配筋图文字中的 `1-1`、`2-2`、`A-A` 与剖面图标题/文字索引一致；**楼栋不同不连；同层优先，本层没有时不串层**，若只有其他楼层/楼栋有则报缺口 | 两侧索引 + 楼层兼容说明 |
 
-缺口会写入 `missing`：`section_missing`（有剖切符号没剖面图）、`section_origin_missing`（剖面图找不到出处）、`section_index_missing`、`system_plan_missing`（系统图没有同专业平面图）、`system_missing`（平面图没有系统图，info）、`rebar_plan_missing`、`drawing_ref_missing`。
+缺口会写入 `missing`：`section_missing`（有剖切符号没剖面图；evidence 写明“本层没有、仅其他楼层/其他楼栋存在”）、`section_origin_missing`（剖面图找不到出处）、`section_index_missing`、`system_plan_missing`（系统图没有同专业平面图）、`system_missing`（平面图没有系统图，info）、`rebar_plan_missing`、`drawing_ref_missing`。
 
 ### 5.2 剖面图 ↔ 配筋图核对口径
 
@@ -164,8 +164,8 @@ python3 scripts/cad_segmenter.py --input "图纸.dxf" --out "./cad_output" --ove
    - 截面 `b×h`；
    - 箍筋 `Φ8@100/200(2)`（直径、加密/非加密区间距、双方都写了肢数才比肢数）；
    - 上部纵筋、下部纵筋：集中标注 `2Φ25;4Φ25` 分号前=上部、分号后=下部；`2Φ25+(2Φ12)` 括号内架立筋剔除；剖面图有“上部/下部”文字按文字，没有则按图面 y 坐标高者为上部、低者为下部（evidence 会写明）；
-   - 侧面筋 `G/N`（双方都有标注时才比）。
-3. 结论：`pass`（≥1 项可判且全一致）、`mismatch`（任一项不等，或剖面图标了某梁而配筋图找不到）、`unverified`（标注不足，不等于错误）。
+   - 侧面筋 `G/N`：类型 + 根数 + 直径一起比（`G4Φ12` ≠ `N4Φ12`，构造筋与抗扭筋不能混）；仅一方标注时该项记 `ok=null`。
+3. 结论：`pass` 仅当四项核心（截面、箍筋、上部纵筋、下部纵筋）**双方都有值且全部一致**；任一项 `ok=false` → `mismatch`（含剖面标了某梁而配筋图找不到该梁编号）；其余（核心项缺失/仅一方标注）→ `unverified`，不等于错误。
 4. 汇报时引用逐项明细与 evidence；不要替用户改图或改标注，提示核对原图（可能是剖面画错、原位标注另有取值、或不是同一层/同一根梁）。
 
 ---
@@ -193,6 +193,7 @@ python3 scripts/cad_segmenter.py --input "图纸.dxf" --out "./cad_output" --ove
 | `scripts/dwg_convert.py` | DWG→DXF 转换（ODA File Converter / LibreDWG） |
 | `scripts/make_demo_dxf.py` | 生成 7 张演示图纸，用于验证安装是否成功 |
 | `scripts/make_demo_relations_dxf.py` | 生成 10 张“跨图关联 + 剖面↔配筋核对”演示图纸 |
+| `scripts/make_stress_dxf.py` | 生成 46 张、两栋楼、多楼层的复杂压力测试图纸（楼栋/楼层隔离、乱序标注、G/N、多类不一致） |
 
 ### 验证安装是否成功
 
@@ -207,6 +208,12 @@ python3 scripts/make_demo_relations_dxf.py --out /tmp/demo_rel.dxf
 python3 scripts/cad_segmenter.py --input /tmp/demo_rel.dxf --out /tmp/demo_rel_out --no-export
 # 期望：[关联] 链接 9 条（弱关联 0）｜一致性核对：一致 2 / 不一致 1 / 待确认 0｜缺口提示 0 条
 # 不一致项：C03「一层2-2剖面图 ↔ 一层梁配筋图 · KL1」下部纵筋 剖面 5Φ22 ≠ 配筋图 4Φ25
+
+# 复杂整套图纸压力测试（46 张、1#/2# 两栋楼）
+python3 scripts/make_stress_dxf.py --out /tmp/complex_project.dxf
+python3 scripts/cad_segmenter.py --input /tmp/complex_project.dxf --out /tmp/complex_out --no-export
+# 期望：46 张图纸（仅“1#楼楼梯结构详图”未注明楼层需复核）
+# [关联] 链接 39 条（弱关联 0）｜一致性核对：一致 5 / 不一致 4 / 待确认 0｜缺口提示 7 条
 ```
 
 ---

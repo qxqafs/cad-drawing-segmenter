@@ -2,10 +2,10 @@
 # 将 cad-drawing-segmenter Skill 安装到本机各个 AI 的 skills 目录（macOS / Linux / Git Bash）
 #
 # 用法：
-#   bash scripts/install.sh                          # 自动探测已安装的 AI，全局安装（复制）
-#   bash scripts/install.sh --agent claude-code --agent cursor
-#   bash scripts/install.sh --all --project          # 安装到当前项目的 .xxx/skills 目录
-#   bash scripts/install.sh --agent codex --global --link   # 符号链接方式（跟随本仓库更新）
+#   ./scripts/install.sh                          # 自动探测已安装的 AI，全局安装（复制）
+#   ./scripts/install.sh --agent claude-code --agent cursor
+#   ./scripts/install.sh --all --project          # 安装到当前项目的 .xxx/skills 目录
+#   ./scripts/install.sh --agent codex --global --link   # 符号链接方式（跟随本仓库更新）
 #
 # 支持的 --agent：
 #   claude-code, cursor, codex, gemini, copilot, windsurf, roo, trae, qwen, agents(通用)

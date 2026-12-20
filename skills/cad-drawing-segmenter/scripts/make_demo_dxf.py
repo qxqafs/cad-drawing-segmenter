@@ -26,7 +26,7 @@ import ezdxf
 
 SPECS = [
     dict(
-        title="一层平面图", no="建施-03", discipline="建筑", layer="建筑-墙件",
+        title="一层平面图", no="建施-03", discipline="建筑", layer="建筑-墙体",
         texts=["±0.000", "客厅", "卧室", "厨房", "楼梯间", "M1021", "C1518", "散水", "指北针"],
         note="1:100",
     ),
@@ -110,18 +110,21 @@ def add_sheet(msp, doc, origin, spec, block_frame=False):
     # 图名（大字，居中下方）
     msp.add_text(spec["title"], height=1300, dxfattribs={"layer": "图名"}).set_placement(_local(origin, 8000, 3500))
 
-    # 专业注释文字
+    # 专业注释文字（可用 positions 指定空间位置，模拟真实标注块）
+    positions = spec.get("positions") or {}
     for k, t in enumerate(spec["texts"]):
-        msp.add_text(t, height=500, dxfattribs={"layer": layer}).set_placement(
-            _local(origin, 7000 + (k % 3) * 11000, 29000 - (k // 3) * 4500)
-        )
+        if t in positions:
+            px, py = positions[t]
+        else:
+            px, py = 7000 + (k % 3) * 11000, 29000 - (k // 3) * 4500
+        msp.add_text(t, height=500, dxfattribs={"layer": layer}).set_placement(_local(origin, px, py))
 
 
 def build_demo(path: Path, frames: bool = True) -> Path:
     doc = ezdxf.new("R2010")
     doc.header["$INSUNITS"] = 4  # mm
     for name, color in [("图框", 7), ("图签", 3), ("图名", 2), ("轴网", 1),
-                        ("建筑-墙件", 8), ("梁平法标注", 4), ("板钢筋", 5), ("柱配筋", 6),
+                        ("建筑-墙体", 8), ("梁平法标注", 4), ("板钢筋", 5), ("柱配筋", 6),
                         ("结构说明", 7), ("屋面配筋", 4), ("墙柱配筋", 6)]:
         if name not in doc.layers:
             doc.layers.add(name, color=color)

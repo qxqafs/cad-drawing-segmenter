@@ -30,6 +30,8 @@ sys.path.insert(0, str(SCRIPTS))
 import cad_rules  # noqa: E402
 import make_demo_dxf  # noqa: E402
 import make_demo_relations_dxf  # noqa: E402
+import make_stress_dxf  # noqa: E402
+import cad_relations  # noqa: E402
 import cad_segmenter  # noqa: E402
 
 
@@ -73,6 +75,14 @@ class TestRules(unittest.TestCase):
     def test_no_false_floor_from_building_no(self):
         mentions = cad_rules.parse_floor_mentions("3#楼 一层平面图")
         self.assertEqual([m.display for m in mentions], ["1层"])
+
+    def test_no_false_floor_from_code_like_FL1(self):
+        """FL-1 / WL-2FL-1 这类管线编号不能被拆出“2F”误判成 2层。"""
+        self.assertEqual(cad_rules.parse_floor_mentions("1#楼 WL-1 WL-2 FL-1 地漏"), [])
+        r = cad_rules.classify_text("1#楼排水系统图 专业：给排水 WL-1 WL-2 FL-1")
+        self.assertEqual((r["floor_key"], r["floor"]), ("通用", "通用（不区分楼层）"))
+        mentions = cad_rules.parse_floor_mentions("3F 第12层 十三层 B2")
+        self.assertEqual([m.key for m in mentions], ["3", "12", "13", "-2"])
 
 
 class TestDemoDxf(unittest.TestCase):
@@ -220,7 +230,8 @@ class TestRelations(unittest.TestCase):
         ok1 = by_key[("一层1-1剖面图", "KL1")]
         self.assertEqual(ok1["status"], "pass")
         self.assertEqual(ok1["plan_title"], "一层梁配筋图")
-        self.assertEqual([it["item"] for it in ok1["items"]], ["截面尺寸", "箍筋", "上部纵筋", "下部纵筋"])
+        self.assertEqual([it["item"] for it in ok1["items"]],
+                         ["截面尺寸", "箍筋", "上部纵筋", "下部纵筋", "侧面筋(G/N)"])
         self.assertTrue(all(it["ok"] is True for it in ok1["items"]))
         ok2 = by_key[("一层1-1剖面图", "WKL2")]
         self.assertEqual(ok2["status"], "pass")
@@ -272,6 +283,145 @@ class TestRelations(unittest.TestCase):
         proc.stdin.close()
         proc.wait(timeout=10)
         self.assertEqual(proc.returncode, 0)
+
+
+class TestComplexProject(unittest.TestCase):
+    """复杂整套图纸压力测试（两栋楼、46 张图、乱序文字、跨层同名剖面、同图号复用）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(prefix="cadseg_complex_")
+        cls.tmpdir = Path(cls.tmp.name)
+        cls.dxf = make_stress_dxf.build_complex(cls.tmpdir / "complex_project.dxf")
+        cls.out = cls.tmpdir / "out"
+        rc = cad_segmenter.main(["--input", str(cls.dxf), "--out", str(cls.out), "--quiet"])
+        assert rc == 0
+        cls.result = json.loads((cls.out / "result.json").read_text(encoding="utf-8"))
+        cls.rel = json.loads((cls.out / "relations.json").read_text(encoding="utf-8"))
+        cls.report = (cls.out / "report.md").read_text(encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _sheet(self, sid):
+        return next(s for s in self.result["sheets"] if s["sheet_id"] == sid)
+
+    def test_classification_counts(self):
+        self.assertEqual(len(self.result["sheets"]), 46)
+        self.assertEqual(self._sheet(27)["classification"]["floor_key"], "通用")   # 排水系统图不被 FL-1 误判
+        self.assertEqual(self._sheet(2)["classification"]["building"], "1#楼")
+        self.assertEqual(self._sheet(41)["classification"]["building"], "2#楼")
+        self.assertEqual(self._sheet(25)["classification"]["floor"], "未识别")
+        self.assertEqual([s["sheet_id"] for s in self.result["sheets"] if s["classification"]["needs_review"]], [25])
+        self.assertEqual(self._sheet(22)["method"], "frame:frame_block")
+        self.assertEqual(self._sheet(41)["method"], "frame:frame_block")
+
+    def test_links_are_building_and_floor_isolated(self):
+        links = self.rel["links"]
+        # 图号引用：同图号 建施-20 在 1#/2# 各一张，只能各找各楼
+        refs = {(l["from_sheet"], l["to_sheet"]) for l in links if l["type"] == "drawing_ref"}
+        self.assertEqual(refs, {(2, 6), (3, 7), (4, 8), (41, 46)})
+        # 剖切索引：同层优先，不跨楼、不跨层拉同名剖面
+        cuts = {(l["from_sheet"], l["to_sheet"], l["keys"][0]) for l in links if l["type"] == "section_cut"}
+        self.assertEqual(len(cuts), 14)
+        self.assertIn((2, 15, "1-1"), cuts)
+        self.assertIn((2, 16, "2-2"), cuts)
+        self.assertIn((2, 17, "A-A"), cuts)
+        self.assertIn((3, 20, "1-1"), cuts)
+        self.assertIn((3, 21, "2-2"), cuts)
+        self.assertIn((4, 23, "1-1"), cuts)
+        self.assertIn((41, 43, "1-1"), cuts)
+        self.assertIn((42, 43, "1-1"), cuts)
+        self.assertNotIn((2, 43, "1-1"), cuts)   # 1# 平面图不能连到 2# 剖面
+        self.assertNotIn((2, 20, "1-1"), cuts)   # 1 层平面图不能连到 2 层剖面
+        self.assertNotIn((41, 15, "1-1"), cuts)  # 2# 平面图不能连到 1# 剖面
+        # 系统图 ↔ 平面图：给水/排水共享编号，分别连到 1#/2# 两层；2# 不被 1# 系统图吸走
+        sp = {(l["from_sheet"], l["to_sheet"]) for l in links if l["type"] == "system_plan"}
+        self.assertEqual(sp, {(26, 29), (26, 30), (27, 29), (27, 30), (28, 31),
+                              (32, 34), (32, 35), (32, 36), (32, 38), (33, 37), (39, 40)})
+        # 大样关键词：不指向梁配筋图/平法图；未注明楼层的大样连接到同楼各层平面
+        kw = {(l["from_sheet"], l["to_sheet"]) for l in links if l["type"] == "detail_keyword"}
+        self.assertNotIn((8, 24), kw)
+        self.assertTrue({(25, 2), (25, 3), (25, 4)}.issubset(kw))
+        self.assertNotIn((46, 6), kw)
+
+    def test_missing_warnings(self):
+        missing = self.rel["missing"]
+        self.assertEqual(len(missing), 7)
+        by_type = {}
+        for m in missing:
+            by_type.setdefault(m["type"], []).append(m)
+        self.assertEqual(len(by_type["drawing_ref_missing"]), 1)
+        self.assertEqual(len(by_type["section_missing"]), 6)
+        self.assertTrue(any("仅其他楼层" in m["evidence"] for m in by_type["section_missing"]))
+        self.assertTrue(any("仅其他楼栋" in m["evidence"] for m in by_type["section_missing"]))
+
+    def test_consistency_checks(self):
+        checks = self.rel["consistency"]
+        self.assertEqual(len(checks), 9)
+        summary = self.rel["summary"]["consistency"]
+        self.assertEqual((summary["pass"], summary["mismatch"], summary["unverified"]), (5, 4, 0))
+        by_key = {(c["section_sheet"], c["beam"]): c for c in checks}
+        self.assertEqual(by_key[(15, "KL1")]["status"], "pass")
+        self.assertEqual(by_key[(20, "KL1")]["status"], "pass")
+        self.assertEqual(by_key[(21, "KL2")]["status"], "pass")
+        self.assertEqual(by_key[(23, "KL1")]["status"], "pass")
+        self.assertEqual(by_key[(43, "KL1")]["status"], "pass")
+        # 2-2 剖面下部纵筋 5Φ22 ≠ 配筋图 4Φ25
+        c_bottom = by_key[(16, "KL1")]
+        self.assertEqual(c_bottom["status"], "mismatch")
+        it = next(x for x in c_bottom["items"] if x["item"] == "下部纵筋")
+        self.assertEqual((it["section"], it["plan"], it["ok"]), ("5Φ22", "4Φ25", False))
+        # G4Φ12 vs N4Φ12：同为 4Φ12 但构造筋/抗扭筋类型不同 → 必须判不一致
+        c_side = by_key[(17, "KL2")]
+        self.assertEqual(c_side["status"], "mismatch")
+        it = next(x for x in c_side["items"] if x["item"] == "侧面筋(G/N)")
+        self.assertEqual((it["section"], it["plan"], it["ok"]), ("G4Φ12", "N4Φ12", False))
+        # 箍筋肢数 4 肢 vs 2 肢
+        c_legs = by_key[(17, "WKL1")]
+        self.assertEqual(c_legs["status"], "mismatch")
+        it = next(x for x in c_legs["items"] if x["item"] == "箍筋")
+        self.assertEqual((it["section"], it["plan"], it["ok"]), ("Φ8@100/200(4)", "Φ8@100/200(2)", False))
+        # 剖面出现配筋图没有的梁编号
+        c_missing = by_key[(17, "L4")]
+        self.assertEqual(c_missing["status"], "mismatch")
+        self.assertEqual(c_missing["items"][0]["item"], "梁编号存在性")
+
+    def test_spatial_beam_parsing_and_partial_unverified(self):
+        # 创建顺序打乱，仅靠空间位置归属
+        sheet = {"texts": [
+            {"text": "G4Φ12", "x": 0, "y": 7000},
+            {"text": "Φ8@100(2)", "x": 12000, "y": 7000},
+            {"text": "KL1(2) 300×700", "x": 0, "y": 10000},
+            {"text": "2Φ20;3Φ20", "x": 12000, "y": 8500},
+            {"text": "C10@100/200(4)", "x": 0, "y": 8500},
+            {"text": "KL2(2) 250×500", "x": 12000, "y": 10000},
+            {"text": "2C25+(2C12);4C25", "x": 0, "y": 5500},
+        ]}
+        beams = cad_relations.parse_beams(sheet)
+        self.assertEqual(beams["KL1"]["dim"], (300, 700))
+        self.assertEqual(cad_relations.fmt_stirrup(beams["KL1"]["stirrup"]), "Φ10@100/200(4)")
+        self.assertEqual(beams["KL1"]["top"], ((2, 25),))
+        self.assertEqual(beams["KL1"]["bottom"], ((4, 25),))
+        self.assertEqual(beams["KL1"]["side_typed"], (("G", 4, 12),))
+        self.assertEqual(beams["KL2"]["dim"], (250, 500))
+        self.assertEqual(cad_relations.fmt_stirrup(beams["KL2"]["stirrup"]), "Φ8@100(2)")
+        self.assertEqual(beams["KL2"]["bottom"], ((3, 20),))
+
+        # 只有截面匹配、其余核心项未标注 → 不能报“一致”，只能是待确认
+        sec = {"dim": (300, 700), "dim_str": "300×700"}
+        plan = {"dim": (300, 700), "dim_str": "300×700",
+                "stirrup": {"dia": 8, "p": 100, "s": None, "legs": 2},
+                "top": ((2, 25),), "bottom": ((4, 25),)}
+        status, items = cad_relations.compare_beams(sec, plan)
+        self.assertEqual(status, "unverified")
+        self.assertTrue(any(it["ok"] is None for it in items))
+        # G/N 类型不同 → mismatch
+        sec2 = dict(plan, side_typed=(("G", 4, 12),), side_text="G4Φ12")
+        plan2 = dict(plan, side_typed=(("N", 4, 12),), side_text="N4Φ12")
+        status2, _ = cad_relations.compare_beams(sec2, plan2)
+        self.assertEqual(status2, "mismatch")
 
 
 class TestGridFallback(unittest.TestCase):
