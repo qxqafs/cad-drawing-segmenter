@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.3.0）
+export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.4.0）
 
 产物（写入 <out>/revit_handoff/）：
   revit_import.ifc               供 Revit「文件 → 打开 → IFC」打开的 IFC4 模型
@@ -103,7 +103,7 @@ def _ifc_cache_dir() -> Path:
 def _ifc_checks(ifc_path: Path, strict: bool = False) -> Dict[str, Any]:
     """用 ifcopenshell 做 schema/规则校验；未安装时退化为正则统计。
 
-    v2.3.0 性能优化：
+    v2.4.0 性能优化：
       - 默认快速模式：只运行 `express_rules=False`（schema + 基础规则），比 EXPRESS 规则快约 4~6 秒；
       - `strict=True`（CLI `--strict-ifc`）：运行 `express_rules=True` 完整 EXPRESS 校验；
       - 结果按 IFC 内容 SHA-256 缓存，重复建模/回归测试直接复用；报告会明确标注是否已跑 EXPRESS。

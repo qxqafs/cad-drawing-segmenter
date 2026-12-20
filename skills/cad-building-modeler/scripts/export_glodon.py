@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_glodon.py — 生成广联达 GTJ/GQI 导入桥接包（CSV/XLSX/JSON/操作指南），v2.3.0
+export_glodon.py — 生成广联达 GTJ/GQI 导入桥接包（CSV/XLSX/JSON/操作指南），v2.4.0
 
 说明：广联达 .GTJ / .GQI / .gfc2 / .gshmd 是闭源格式，未安装广联达且无官方写入 SDK 时
 不能伪造原生工程文件。本模块输出可验证的“导入桥接包”：
@@ -265,7 +265,7 @@ def write_glodon_bridge(model: Dict[str, Any], qall: Dict[str, Any], out_dir: st
     })
     manifest = {
         "tool": "cad-building-modeler/glodon-bridge",
-        "version": "2.3.0",
+        "version": "2.4.0",
         "project": model.get("meta", {}).get("project", ""),
         "storeys": model.get("storeys", []),
         "counts": {
@@ -316,7 +316,7 @@ def _has_ifcopenshell() -> bool:
 def _guide_text(model: Dict[str, Any], manifest: Dict[str, Any]) -> str:
     counts = manifest["counts"]
     lines = [
-        "# 广联达 GTJ / GQI 导入指南（cad-building-modeler v2.3.0）",
+        "# 广联达 GTJ / GQI 导入指南（cad-building-modeler v2.4.0）",
         "",
         "> 重要：本插件不直接生成 `.GTJ`、`.GQI`、`.gfc2`、`.gshmd` 原生二进制工程；这些是广联达闭源格式。",
         "> 本包提供 **广联达可直接添加的 DXF 图纸**、**构件/钢筋/安装明细表（CSV+Excel）**、**IFC4 完整模型**。",

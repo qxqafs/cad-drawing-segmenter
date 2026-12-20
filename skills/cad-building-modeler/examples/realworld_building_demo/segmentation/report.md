@@ -1,7 +1,7 @@
-# CAD 图纸分割与识别报告 — realworld.dxf
+# CAD 图纸分割与识别报告 — realworld_building_demo.dxf
 
-- 输入文件：`/tmp/regen_ex/realworld.dxf`
-- 生成时间：2026-12-21 03:59:32
+- 输入文件：`/tmp/regen_v24/realworld_building_demo.dxf`
+- 生成时间：2026-12-21 04:11:45
 - 工具版本：cad-drawing-segmenter v1.3.0
 - 图纸总数：11 张（识别方式：frame:rectangle×11）
 - 需人工复核：0 张

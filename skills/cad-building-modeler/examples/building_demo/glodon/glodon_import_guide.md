@@ -1,4 +1,4 @@
-# 广联达 GTJ / GQI 导入指南（cad-building-modeler v2.3.0）
+# 广联达 GTJ / GQI 导入指南（cad-building-modeler v2.4.0）
 
 > 重要：本插件不直接生成 `.GTJ`、`.GQI`、`.gfc2`、`.gshmd` 原生二进制工程；这些是广联达闭源格式。
 > 本包提供 **广联达可直接添加的 DXF 图纸**、**构件/钢筋/安装明细表（CSV+Excel）**、**IFC4 完整模型**。

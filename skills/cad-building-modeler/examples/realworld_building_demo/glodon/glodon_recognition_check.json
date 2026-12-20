@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "ok": true,
   "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐）；不等于 Windows GTJ/GQI 客户端实测",
   "client_tested": false,

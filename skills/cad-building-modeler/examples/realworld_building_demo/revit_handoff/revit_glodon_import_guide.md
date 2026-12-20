@@ -1,4 +1,4 @@
-# Revit → 广联达 GTJ / GQI 逐步导入指南（v2.3.0）
+# Revit → 广联达 GTJ / GQI 逐步导入指南（v2.4.0）
 
 > 适用对象：本插件生成的 `building_model.ifc`（或本目录 `revit_import.ifc`）。
 > 核心事实：**Revit 不直接导出 .GTJ/.GQI**；正确链路是 **IFC → Revit 原生模型（.rvt）→ 广联达 Revit 插件导出 GFC → GTJ/GQI 导入 GFC**。
@@ -148,4 +148,4 @@
 2. **GQI**：用 `glodon_cad_import.dxf`（`GQI-*` 图层）在 GQI 中按图层识别管道/风管/桥架/配管；或由 GTJ 导出 `gshmd` 后在 GQI「导入土建模型」。
 
 ---
-*本指南由 cad-building-modeler v2.3.0 自动生成。*
+*本指南由 cad-building-modeler v2.4.0 自动生成。*

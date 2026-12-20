@@ -43,7 +43,7 @@ npx skills add qxqafs/cad-drawing-segmenter --list
 
 # 2) 交互式安装（按提示选择客户端和全局/项目范围）
 npx skills add qxqafs/cad-drawing-segmenter --skill cad-drawing-segmenter
-npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler   # v2.3 建筑建模 + Revit 桥接 + 广联达逐层 GTJ/GQI 图纸包
+npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler   # v2.4 范围门控/误判拦截 + 建筑建模 + Revit 桥接 + 广联达逐层 GTJ/GQI 图纸包
 
 # 3) 非交互式：指定多个客户端 + 全局 + 自动确认
 npx skills add qxqafs/cad-drawing-segmenter \
@@ -73,7 +73,7 @@ npx skills list
 /plugin install cad-drawing-segmenter@cad-drawing-segmenter
 ```
 
-- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 与 `cad-building-modeler` 两个技能（插件版本 2.3.0）。
+- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 与 `cad-building-modeler` 两个技能（插件版本 2.4.0）。
 - 本地开发：`claude --plugin-dir /path/to/cad-drawing-segmenter`
 - 校验清单：`claude plugin validate /path/to/cad-drawing-segmenter`
 
@@ -160,7 +160,7 @@ Copy-Item -Recurse -Force ".\skills\cad-building-modeler" "$env:USERPROFILE\.cla
    python3 scripts/build_skill_zip.py
    # → dist/cad-drawing-segmenter.zip（分图技能单包）
    # → dist/cad-building-modeler.zip（建模技能单包）
-   # → dist/cad-drawing-segmenter-plugin-v2.3.0.zip（完整插件包：.claude-plugin + 两技能 + mcp + docs + tests）
+   # → dist/cad-drawing-segmenter-plugin-v2.4.0.zip（完整插件包：.claude-plugin + 两技能 + mcp + docs + tests）
    ```
 2. Claude 网页版/桌面端：Settings → Capabilities（或 Features）→ Skills → Upload skill → 选择 zip。
 3. 需要开启 Code execution（代码执行）与 Files 能力，Skill 里的 Python 脚本才能在沙箱里运行。

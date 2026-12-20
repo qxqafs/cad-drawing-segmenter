@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/glodon-bridge",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "project": "2层建筑（含屋面层）（CAD 自动提取）",
   "storeys": [
     {
@@ -304,12 +304,12 @@
     }
   },
   "files": {
-    "cad_drawing_for_glodon": "/tmp/regen_ex/realworld_out/glodon_cad_import.dxf",
-    "gtj_components_csv": "/tmp/regen_ex/realworld_out/glodon/gtj_components.csv",
-    "gqi_components_csv": "/tmp/regen_ex/realworld_out/glodon/gqi_components.csv",
-    "rebar_schedule_csv": "/tmp/regen_ex/realworld_out/glodon/rebar_schedule.csv",
-    "model_elements_csv": "/tmp/regen_ex/realworld_out/glodon/model_elements.csv",
-    "excel_workbook": "/tmp/regen_ex/realworld_out/glodon/glodon_workbook.xlsx",
+    "cad_drawing_for_glodon": "skills/cad-building-modeler/examples/realworld_building_demo/glodon_cad_import.dxf",
+    "gtj_components_csv": "skills/cad-building-modeler/examples/realworld_building_demo/glodon/gtj_components.csv",
+    "gqi_components_csv": "skills/cad-building-modeler/examples/realworld_building_demo/glodon/gqi_components.csv",
+    "rebar_schedule_csv": "skills/cad-building-modeler/examples/realworld_building_demo/glodon/rebar_schedule.csv",
+    "model_elements_csv": "skills/cad-building-modeler/examples/realworld_building_demo/glodon/model_elements.csv",
+    "excel_workbook": "skills/cad-building-modeler/examples/realworld_building_demo/glodon/glodon_workbook.xlsx",
     "revit_ifc": "revit_handoff/revit_import.ifc",
     "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
     "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
@@ -347,7 +347,7 @@
   },
   "revit_handoff": {
     "tool": "cad-building-modeler/revit-bridge",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "project": "2层建筑（含屋面层）（CAD 自动提取）",
     "files": {
       "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -402,7 +402,7 @@
       "express_rules_checked": true,
       "validation_mode": "express+basic",
       "cache_hit": null,
-      "ifc_sha256": "613502b29f01e625fab2ba315759a515167d1117c74d2f81e10f36e00bee984e",
+      "ifc_sha256": "b8c6b6056280852c0abedb3c5cf240dec1d3a031e677a88230246ed26e4243c7",
       "basic_errors": [],
       "express_errors": []
     },

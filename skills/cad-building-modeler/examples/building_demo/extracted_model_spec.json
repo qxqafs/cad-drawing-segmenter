@@ -1,10 +1,10 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "project": "两层框架建筑（CAD 自动提取）",
     "generated_at": "2026-12-21",
-    "source_segment_dir": "/tmp/regen_ex/demo_seg",
+    "source_segment_dir": "/tmp/regen_v24/building_demo_seg",
     "extraction": {
       "sheets": 23,
       "elements": 150,
@@ -41,7 +41,50 @@
         "original_annotations": 0,
         "floor_table_rows": 0,
         "low_confidence_count": 0,
-        "low_confidence_sample": []
+        "low_confidence_sample": [],
+        "sheet_scope": {
+          "policy": "v2.4-sheet-scope",
+          "sheets_by_kind": {
+            "arch_plan": 2,
+            "struct_foundation_plan": 1,
+            "struct_column_plan": 2,
+            "struct_beam_plan": 2,
+            "struct_slab_plan": 2,
+            "mep_system": 3,
+            "mep_plan": 11
+          },
+          "skipped_sheets": [],
+          "restricted_sheets": [
+            {
+              "sheet": 10,
+              "drawing_no": "水施-01",
+              "title": "给水系统图",
+              "scope": "mep_system",
+              "restriction": "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            },
+            {
+              "sheet": 14,
+              "drawing_no": "电施-01",
+              "title": "强电配电系统图",
+              "scope": "mep_system",
+              "restriction": "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            },
+            {
+              "sheet": 18,
+              "drawing_no": "暖施-01",
+              "title": "空调水系统图",
+              "scope": "mep_system",
+              "restriction": "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            }
+          ],
+          "rejected_labels": 0,
+          "rejected_by_scope": {},
+          "rejected_by_role": {},
+          "rejected_samples": [],
+          "text_inferred_roles": 0,
+          "ambiguous_layer_texts": 0,
+          "ignored_layer_texts": 115
+        }
       }
     }
   },

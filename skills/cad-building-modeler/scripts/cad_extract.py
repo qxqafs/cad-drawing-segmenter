@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.3.0）
+cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.4.0）
 
 输入：cad_segmenter.py 的输出目录（result.json + segments/*.dxf）
 能力：按标准标注语法识别 柱/基础/基础梁/梁/板/墙/门窗/楼梯 + 给排水/消防/暖通/电气 管道风管桥架配管设备，
@@ -108,18 +108,44 @@ def normalize_cad_text(raw: Any) -> str:
     return s
 
 
+# v2.4：图层语义与图纸范围门控（参考 BV1AAkpzZEJb “按图层语义归类 + 发现误判后改规则重跑”）
+# 这些图层属于内装/详图/说明/表格，不是主模型构件，返回 ignore 哨兵（不会再用文字形态回退猜角色）
+IGNORE_LAYER_KEYWORDS = (
+    "内装", "装修", "装饰", "家具", "洁具", "吊顶", "天花", "铺装", "地面", "墙面", "立面",
+    "图框", "图签", "图名", "设计说明", "说明", "做法表", "材料表", "门窗表", "门窗大样",
+    "大样", "详图", "节点", "剖面", "索引", "尺寸",
+)
+
+# 图名/图种中出现即不参与主模型自动提取的图纸（零误判优先；对应构件从各层平面/配筋图取）
+NON_MODEL_TITLE_KEYWORDS = (
+    "内装", "精装", "装修", "装饰", "室内设计", "家具", "洁具", "吊顶", "天花", "铺装",
+    "背景墙", "立面", "剖面", "大样", "详图", "节点", "系统图", "原理图", "系统示意",
+    "门窗表", "材料表", "做法表", "构件表", "配筋表", "设计说明", "总说明",
+)
+
+STRUCT_COLUMN_PREFIX = re.compile(r"^(?:KZ|KZZ|GZ|AZ|AZZ|DZ|YBZ|GBZ|GHJ|ZJZ|QZ|ZAZ)\d+")
+STRUCT_WALL_PREFIX = re.compile(r"^(?:JLQ|MQ|WQ|GQ|QZ|Q)\d+")
+STRUCT_BEAM_PREFIX = re.compile(r"^(?:WKL|KL|JCL|JC|LL|QL|GL|XL|L)\d+")
+STRUCT_FOOT_PREFIX = re.compile(r"^(?:DJ|TJ|FB|CT|ZH|JCT|FJ|JZ)\d+")
+OPENING_PREFIX = re.compile(r"^(?:TLM|FM|M|FC|LC|GC|C)\d+")
+MEP_PIPE_PREFIX = re.compile(r"^(?:JL|RL|WL|YL|XL|PL|ZPL|XP|SP|WP|NL|FL|DQ|GY|RQ|XH|ZP|FP|PY|PF|J[LF]|[RWXYZ]L)[-_]?\d", re.I)
+
+
 def _layer_role(layer: str) -> Optional[str]:
-    """把图层名归一为构件角色：兼容标准 GTJ/GQI 图层，也兼容真实图纸常见中文图层名。"""
+    """把图层名归一为构件角色：兼容标准 GTJ/GQI 图层，也兼容真实图纸常见中文图层名。
+    v2.4 新增：ignore 哨兵（内装/详图/说明层）、墙柱/梁板混层角色（交给文字形态解析）。"""
     L = str(layer or "")
     U = L.upper()
+    if not L:
+        return None
     if U.startswith("GQI") or "GQI-" in U:
-        if "设备" in L:
+        if any(k in L for k in ("设备",)):
             return "equipment"
         if "阀门" in L:
             return "valve"
         return "mep"
-    if not L:
-        return None
+    if any(k in L for k in IGNORE_LAYER_KEYWORDS):
+        return "ignore"
     if "原位" in L:
         return "beam_original"
     if "基础梁" in L:
@@ -130,6 +156,10 @@ def _layer_role(layer: str) -> Optional[str]:
         return "stair"
     if "轴" in L:
         return "grid"
+    if "阀门" in L:
+        return "valve"
+    if "设备" in L:
+        return "equipment"
     if "门窗" in L:
         if "门" in L and "窗" not in L:
             return "door"
@@ -140,6 +170,25 @@ def _layer_role(layer: str) -> Optional[str]:
         return "door"
     if "窗" in L:
         return "window"
+    # 混层：墙柱 / 梁板 / 多类型平法标注 → 不武断归为墙或梁，交给 _role_from_text 按标注语法判定
+    roles_here: List[str] = []
+    if "板" in L:
+        roles_here.append("slab")
+    if "梁" in L:
+        roles_here.append("beam")
+    if "墙" in L:
+        roles_here.append("wall")
+    if "柱" in L:
+        roles_here.append("column")
+    if len(roles_here) >= 3:
+        return "multi"
+    if len(roles_here) == 2:
+        s = set(roles_here)
+        if s == {"wall", "column"}:
+            return "wall_column"
+        if s == {"beam", "slab"}:
+            return "beam_slab"
+        return "multi"
     if "梁" in L:
         return "beam"
     if "板" in L:
@@ -152,6 +201,164 @@ def _layer_role(layer: str) -> Optional[str]:
                              "强电", "弱电", "火灾报警", "配管", "桥架", "风管")):
         return "mep"
     return None
+
+
+def _role_from_text(txt: str) -> Optional[str]:
+    """仅凭标注语法推断构件角色（图层为空、为 0 或为墙柱/梁板混层时使用，保守优先）。"""
+    t = str(txt or "").strip()
+    if not t:
+        return None
+    m_slab = RE_SLAB.match(t) or RE_SLAB_NOANCHOR.match(t)
+    if m_slab and "h=" in t:
+        return "slab"
+    if RE_STAIR.match(t) or RE_STAIR_NOANCHOR.match(t):
+        return "stair"
+    if RE_PILE.match(t) or RE_PILE_NOANCHOR.match(t):
+        return "footing"
+    if RE_FOOT.match(t) or RE_FOOT_NOANCHOR.match(t):
+        return "footing"
+    m_open = RE_OPEN.match(t) or RE_OPEN_NOANCHOR.match(t)
+    if m_open and OPENING_PREFIX.match(m_open.group(1).upper()):
+        up = m_open.group(1).upper()
+        if up.startswith(("C", "FC", "LC", "GC")):
+            return "window"
+        return "door" if up.startswith(("M", "FM", "TLM")) else None
+    if RE_WALL.match(t) or RE_WALL_NOANCHOR.match(t):
+        mw = RE_WALL.match(t) or RE_WALL_NOANCHOR.match(t)
+        if mw and STRUCT_WALL_PREFIX.match(mw.group(1).upper()):
+            return "wall"
+    if STRUCT_FOOT_PREFIX.match(t.split()[0].upper()) and ("×" in t or t.upper().split()[0].startswith(("ZH", "JZ"))):
+        return "footing"
+    m_col = RE_COL.match(t) or RE_COL_NOANCHOR.match(t)
+    if m_col and STRUCT_COLUMN_PREFIX.match(m_col.group(1).upper()):
+        return "column"
+    m_beam = RE_BEAM.match(t) or RE_BEAM_ANY.match(t)
+    if m_beam and STRUCT_BEAM_PREFIX.match(m_beam.group(1).upper()):
+        up = m_beam.group(1).upper()
+        return "foundation_beam" if up.startswith(("JCL", "JC")) else "beam"
+    # 安装：仅对明确的管线/设备/阀门语法回退，避免把普通说明文字当 MEP
+    if RE_MEP_LINEAR.match(t):
+        return "mep"
+    if MEP_PIPE_PREFIX.match(t.split()[0]) and re.search(r"\bDN\s*\d+", t, re.I):
+        return "mep"
+    if RE_EQUIP.match(t) or RE_EQUIP_NOANCHOR.match(t):
+        return "equipment"
+    if RE_VALVE.match(t) or RE_VALVE_NOANCHOR.match(t):
+        return "valve"
+    return None
+
+
+def _sheet_scope(cls: Dict[str, Any]) -> Dict[str, Any]:
+    """按图种/图名/专业返回该图纸允许提取的构件角色集合（v2.4 误判门控）。
+    原则：主模型只从“各层平面/配筋/基础平面”提取；内装子图、详图、节点、总说明、
+    系统图/原理图不产出主模型构件，所有被拦截标注可统计、可追溯、可重跑。"""
+    code = str(cls.get("drawing_type_code") or "").strip()
+    title = str(cls.get("title") or "")
+    dtype = str(cls.get("drawing_type") or "")
+    disc = str(cls.get("discipline") or "")
+    text = title + " " + dtype
+
+    # 标题级硬门控：内装/详图/系统图等，即使被图种规则误判为 arch_floor_plan 也直接跳过
+    for kw in NON_MODEL_TITLE_KEYWORDS:
+        if kw in text:
+            if kw in ("系统图", "原理图", "系统示意"):
+                kind = "mep_system"
+                allowed = frozenset({"mep", "equipment", "valve"})
+                restriction = "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            elif kw in ("内装", "精装", "装修", "装饰", "室内设计", "家具", "洁具", "吊顶", "天花", "铺装", "背景墙"):
+                kind = "interior_detail"
+                allowed = frozenset()
+                restriction = ""
+            elif kw in ("节点", "大样", "详图"):
+                kind = "node_detail"
+                allowed = frozenset()
+                restriction = ""
+            else:
+                kind = "detail_or_notes"
+                allowed = frozenset()
+                restriction = ""
+            out = {"kind": kind, "allowed_roles": allowed,
+                   "reason": (restriction if restriction else f"图名/图种含“{kw}”，非主模型平面图，跳过自动提取")}
+            if restriction:
+                out["restriction"] = restriction
+            return out
+
+    if code == "struct_column_plan":
+        return {"kind": "struct_column_plan", "allowed_roles": frozenset({"column"}),
+                "reason": "柱平法施工图：仅柱"}
+    if code == "struct_wall_column_plan":
+        return {"kind": "struct_wall_column_plan", "allowed_roles": frozenset({"column", "wall"}),
+                "reason": "墙柱平法施工图：仅墙、柱"}
+    if code == "struct_beam_plan":
+        return {"kind": "struct_beam_plan", "allowed_roles": frozenset({"beam", "beam_original"}),
+                "reason": "梁平法施工图：仅梁及原位标注"}
+    if code == "struct_slab_plan":
+        return {"kind": "struct_slab_plan", "allowed_roles": frozenset({"slab"}),
+                "reason": "板平法施工图：仅板"}
+    if code == "struct_beam_slab_plan":
+        return {"kind": "struct_beam_slab_plan", "allowed_roles": frozenset({"beam", "beam_original", "slab"}),
+                "reason": "梁板平法施工图：仅梁、板"}
+    if code in ("struct_plan_layout", "struct_generic_plan"):
+        return {"kind": "struct_plan_layout", "allowed_roles": frozenset({"column", "beam", "beam_original", "slab", "wall"}),
+                "reason": "结构平面布置图：仅结构墙柱梁板"}
+    if code in ("struct_foundation_plan", "struct_pile_plan", "struct_pile_cap"):
+        return {"kind": "struct_foundation_plan", "allowed_roles": frozenset({"footing", "foundation_beam"}),
+                "reason": "基础/桩平面图：仅基础、承台/桩、基础梁"}
+    if code in ("struct_stair_detail", "struct_column_detail", "struct_foundation_detail",
+                "struct_node_detail", "struct_section", "struct_general_notes"):
+        return {"kind": "struct_detail_or_notes", "allowed_roles": frozenset(),
+                "reason": f"结构详图/总说明（{code}），不参与轴网定位自动提取"}
+    if code == "arch_floor_plan":
+        return {"kind": "arch_plan", "allowed_roles": frozenset({"wall", "door", "window", "opening", "stair"}),
+                "reason": "建筑平面图：仅墙、门窗洞、楼梯"}
+    if code == "arch_roof_plan":
+        return {"kind": "arch_plan", "allowed_roles": frozenset({"wall", "door", "window", "opening"}),
+                "reason": "屋顶平面图：仅墙、门窗洞"}
+    if code in ("arch_stair_detail", "arch_window_door", "arch_elevation", "arch_section",
+                "arch_general_notes", "arch_fire_zone", "arch_site_plan"):
+        return {"kind": "arch_detail_or_notes", "allowed_roles": frozenset(),
+                "reason": f"建筑详图/说明/立面剖面（{code}），不产出主模型构件"}
+
+    # 安装：同一 dynamic code 同时覆盖平面/系统/详图，必须结合图名判断“平面图/布置图”
+    is_mep_plan_code = code in ("plumb_dynamic", "hvac_dynamic", "elec_dynamic") or (
+        code == "generic_plan" and disc in ("给排水", "电气", "暖通", "消防"))
+    if is_mep_plan_code:
+        if any(k in text for k in ("平面图", "布置图")) and not any(k in text for k in ("系统图", "原理图", "详图", "大样")):
+            return {"kind": "mep_plan", "allowed_roles": frozenset({"mep", "equipment", "valve"}),
+                    "reason": "安装专业平面图：仅管线/设备/阀门"}
+        return {"kind": "mep_non_plan", "allowed_roles": frozenset(),
+                "reason": "安装系统图/原理图/详图/无平面图字样，跳过自动提取"}
+
+    if code == "generic_plan":
+        if disc == "结构":
+            return {"kind": "struct_plan_layout", "allowed_roles": frozenset({"column", "beam", "beam_original", "slab", "wall"}),
+                    "reason": "通用结构平面图：仅结构墙柱梁板"}
+        if disc == "建筑":
+            return {"kind": "arch_plan", "allowed_roles": frozenset({"wall", "door", "window", "opening", "stair"}),
+                    "reason": "通用建筑平面图：仅墙、门窗洞、楼梯"}
+        return {"kind": "mep_plan", "allowed_roles": frozenset({"mep", "equipment", "valve"}),
+                "reason": "通用安装平面图：仅管线/设备/阀门"}
+    if code in ("generic_system",):
+        return {"kind": "mep_system", "allowed_roles": frozenset({"mep", "equipment", "valve"}),
+                "restriction": "系统图仅接收竖向立管与设备",
+                "reason": "系统图/原理图：仅竖向立管/设备，拒绝水平示意管段"}
+    if code in ("generic_detail", "pc_dynamic", "pc_detail"):
+        return {"kind": "non_model_sheet", "allowed_roles": frozenset(),
+                "reason": f"图种 {code} 不参与主模型自动提取"}
+
+    # 缺图种 code 时按图名/专业兜底
+    if "平面图" in text or "布置图" in text:
+        if disc == "结构":
+            return {"kind": "struct_plan_layout", "allowed_roles": frozenset({"column", "beam", "beam_original", "slab", "wall"}),
+                    "reason": "图名含平面图/布置图（结构兜底）"}
+        if disc == "建筑":
+            return {"kind": "arch_plan", "allowed_roles": frozenset({"wall", "door", "window", "opening", "stair"}),
+                    "reason": "图名含平面图/布置图（建筑兜底）"}
+        if disc in ("给排水", "电气", "暖通", "消防"):
+            return {"kind": "mep_plan", "allowed_roles": frozenset({"mep", "equipment", "valve"}),
+                    "reason": "图名含平面图/布置图（安装兜底）"}
+    return {"kind": "unknown_or_non_model", "allowed_roles": frozenset(),
+            "reason": f"未知图种或无主模型平面图特征（code={code or '空'}）"}
 
 
 def _collect_text_items(doc: Any) -> List[Dict[str, Any]]:
@@ -285,8 +492,12 @@ def build_storey_defs(sheet_docs: List[Tuple[Dict[str, Any], Any]], items_cache:
         title = cls.get("title", "")
         key = floor_key_from_text(cls.get("floor", "")) or floor_key_from_text(title) or "1"
         keys.append(key)
+        # v2.4：只有允许墙体构件的图种（建筑平面/墙柱平面等）才参与层高推断，避免内装/详图墙标注污染层高
+        scope = _sheet_scope(cls)
+        if "wall" not in scope["allowed_roles"]:
+            continue
         for it in ((items_cache or {}).get(id(doc)) or _collect_text_items(doc)):
-            if it["role"] != "wall":
+            if it["role"] not in ("wall", "wall_column", "multi"):
                 continue
             m = RE_WALL.match(it["txt"]) or RE_WALL_NOANCHOR.match(it["txt"])
             if m:
@@ -574,13 +785,16 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
     items_cache: Dict[int, List[Dict[str, Any]]] = {}
     normalized_changed = 0
     role_counts: Dict[str, int] = {}
+    ignored_layer_texts = 0
     for _sh, doc in sheet_docs:
         its = _collect_text_items(doc)
         items_cache[id(doc)] = its
         for it in its:
             if it["txt"] != it["raw"]:
                 normalized_changed += 1
-            if it["role"]:
+            if it["role"] == "ignore":
+                ignored_layer_texts += 1
+            elif it["role"]:
                 role_counts[it["role"]] = role_counts.get(it["role"], 0) + 1
 
     # 1) 全局网格：取第一张含 >=2 个轴网交点的图纸
@@ -604,6 +818,19 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
     unmatched: List[Dict[str, str]] = []
     parsed = 0
     seen = set()
+    scope_stats: Dict[str, Any] = {
+        "policy": "v2.4-sheet-scope",
+        "sheets_by_kind": {},
+        "skipped_sheets": [],
+        "restricted_sheets": [],
+        "rejected_labels": 0,
+        "rejected_by_scope": {},
+        "rejected_by_role": {},
+        "rejected_samples": [],
+        "text_inferred_roles": 0,
+        "ambiguous_layer_texts": 0,
+        "ignored_layer_texts": ignored_layer_texts,
+    }
     rec: Dict[str, Any] = {
         "normalized_texts": normalized_changed,
         "layer_roles": dict(sorted(role_counts.items())),
@@ -615,6 +842,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
         "floor_table_rows": len(floor_table),
         "low_confidence_count": 0,
         "low_confidence_sample": [],
+        "sheet_scope": scope_stats,
     }
     low_conf: List[Dict[str, Any]] = []
 
@@ -655,6 +883,58 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
         title = cls.get("title", "")
         no = cls.get("drawing_no") or sh.get("sheet_no", "")
         items = items_cache[id(doc)]
+        scope = _sheet_scope(cls)
+        scope_kind = scope["kind"]
+        allowed_roles = scope["allowed_roles"]
+        scope_stats["sheets_by_kind"][scope_kind] = scope_stats["sheets_by_kind"].get(scope_kind, 0) + 1
+        if not allowed_roles:
+            scope_stats["skipped_sheets"].append({
+                "sheet": sh.get("sheet_id"), "drawing_no": no, "title": title,
+                "scope": scope_kind, "reason": scope["reason"],
+            })
+        elif scope.get("restriction"):
+            scope_stats["restricted_sheets"].append({
+                "sheet": sh.get("sheet_id"), "drawing_no": no, "title": title,
+                "scope": scope_kind, "restriction": scope["restriction"],
+            })
+
+        # v2.4：解析本图每条文字的有效角色（空/0 图层、墙柱/梁板混层按文字语法回退），再按图种门控拦截
+        sheet_roles: Dict[int, Optional[str]] = {}
+        for it in items:
+            raw = it["role"]
+            if raw in ("ignore", "grid"):
+                sheet_roles[it["idx"]] = raw
+                continue
+            eff = raw
+            if raw in (None, "wall_column", "beam_slab", "multi"):
+                tr = _role_from_text(it["txt"])
+                if tr:
+                    eff = tr
+                    scope_stats["text_inferred_roles"] += 1
+                    if raw in ("wall_column", "beam_slab", "multi"):
+                        scope_stats["ambiguous_layer_texts"] += 1
+            elif scope_kind in ("struct_wall_column_plan", "struct_beam_slab_plan",
+                                "struct_plan_layout") and raw in allowed_roles:
+                tr = _role_from_text(it["txt"])
+                if tr and tr in allowed_roles and tr != raw:
+                    eff = tr
+                    scope_stats["text_inferred_roles"] += 1
+            if eff in (None, "grid", "ignore"):
+                sheet_roles[it["idx"]] = eff
+                continue
+            if eff not in allowed_roles:
+                scope_stats["rejected_labels"] += 1
+                scope_stats["rejected_by_scope"][scope_kind] = scope_stats["rejected_by_scope"].get(scope_kind, 0) + 1
+                scope_stats["rejected_by_role"][eff] = scope_stats["rejected_by_role"].get(eff, 0) + 1
+                if len(scope_stats["rejected_samples"]) < 40:
+                    scope_stats["rejected_samples"].append({
+                        "sheet": no, "title": title, "scope": scope_kind, "layer": it["layer"],
+                        "role": eff, "text": it["txt"][:90],
+                    })
+                sheet_roles[it["idx"]] = None
+                continue
+            sheet_roles[it["idx"]] = eff
+
         sheet_grid, grid_origin = _grid_from_items(items)
         if len(sheet_grid) < 2:
             sheet_grid, grid_origin = grid, None
@@ -723,7 +1003,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
 
         # ---------- 1) 多行平法集中标注聚类（B 站 GTJ 梁“提取集中标注/原位标注”做法） ----------
         headers = [it for it in items
-                   if it["role"] in ("beam", "foundation_beam") and RE_BEAM_HEAD.match(it["txt"])]
+                   if sheet_roles.get(it["idx"]) in ("beam", "foundation_beam") and RE_BEAM_HEAD.match(it["txt"])]
         for hdr in headers:
             if hdr["idx"] in consumed:
                 continue
@@ -734,7 +1014,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
             for it in items:
                 if it["idx"] in consumed or it["idx"] == hdr["idx"]:
                     continue
-                if it["role"] not in ("beam", "foundation_beam") or not _is_rebar_line(it["txt"]):
+                if sheet_roles.get(it["idx"]) not in ("beam", "foundation_beam") or not _is_rebar_line(it["txt"]):
                     continue
                 p2 = pos_of(it)
                 if p2 is None:
@@ -769,7 +1049,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
             if it["idx"] in consumed:
                 continue
             layer = it["layer"]
-            role = it["role"]
+            role = sheet_roles.get(it["idx"])
             txt = it["txt"]
             if not txt or role in (None, "grid"):
                 continue
@@ -1098,6 +1378,21 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                 elif role == "mep":
                     m = RE_MEP_LINEAR.match(txt)
                     method, conf = "anchor", 0.92
+                    if scope_kind == "mep_system":
+                        is_vertical = bool(
+                            m and m.group(3).upper() == m.group(5).upper()
+                            and abs(float(m.group(4)) - float(m.group(6))) > 0.5)
+                        if not is_vertical:
+                            scope_stats["rejected_labels"] += 1
+                            scope_stats["rejected_by_scope"]["mep_system_non_vertical"] = (
+                                scope_stats["rejected_by_scope"].get("mep_system_non_vertical", 0) + 1)
+                            scope_stats["rejected_by_role"]["mep"] = scope_stats["rejected_by_role"].get("mep", 0) + 1
+                            if len(scope_stats["rejected_samples"]) < 40:
+                                scope_stats["rejected_samples"].append({
+                                    "sheet": no, "title": title, "scope": "mep_system_non_vertical",
+                                    "layer": layer, "role": "mep", "text": txt[:90],
+                                })
+                            continue
                     if m:
                         name, spec, ga, za, gb, zb = m.group(1), m.group(2).strip(), m.group(3).upper(), float(m.group(4)), m.group(5).upper(), float(m.group(6))
                         if ga not in sheet_grid or gb not in sheet_grid:

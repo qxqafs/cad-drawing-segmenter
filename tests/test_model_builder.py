@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""cad-building-modeler v2.3.0 单元测试：演示图纸→分割→提取→建模→IFC/广联达桥接包。"""
+"""cad-building-modeler v2.4.0 单元测试：演示图纸→分割→提取→建模→IFC/广联达桥接包。"""
 import json
 import sys
 import tempfile

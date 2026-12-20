@@ -1,10 +1,10 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
     "generated_at": "2026-12-21",
-    "source_segment_dir": "/tmp/regen_ex/complex_seg",
+    "source_segment_dir": "/tmp/regen_v24/complex_building_demo_seg",
     "extraction": {
       "sheets": 63,
       "elements": 480,
@@ -41,7 +41,71 @@
         "original_annotations": 0,
         "floor_table_rows": 0,
         "low_confidence_count": 0,
-        "low_confidence_sample": []
+        "low_confidence_sample": [],
+        "sheet_scope": {
+          "policy": "v2.4-sheet-scope",
+          "sheets_by_kind": {
+            "arch_plan": 5,
+            "struct_foundation_plan": 1,
+            "struct_column_plan": 5,
+            "struct_beam_plan": 5,
+            "struct_slab_plan": 5,
+            "mep_plan": 36,
+            "mep_system": 6
+          },
+          "skipped_sheets": [],
+          "restricted_sheets": [
+            {
+              "sheet": 58,
+              "drawing_no": "水施-90",
+              "title": "给水系统图",
+              "scope": "mep_system",
+              "restriction": "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            },
+            {
+              "sheet": 59,
+              "drawing_no": "水施-91",
+              "title": "排水系统图",
+              "scope": "mep_system",
+              "restriction": "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            },
+            {
+              "sheet": 60,
+              "drawing_no": "水施-92",
+              "title": "消防系统图",
+              "scope": "mep_system",
+              "restriction": "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            },
+            {
+              "sheet": 61,
+              "drawing_no": "暖施-90",
+              "title": "空调水系统图",
+              "scope": "mep_system",
+              "restriction": "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            },
+            {
+              "sheet": 62,
+              "drawing_no": "电施-90",
+              "title": "强电配电系统图",
+              "scope": "mep_system",
+              "restriction": "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            },
+            {
+              "sheet": 63,
+              "drawing_no": "电施-91",
+              "title": "火灾自动报警系统图",
+              "scope": "mep_system",
+              "restriction": "系统图仅接收带轴线/标高差的竖向立管与设备，拒绝平面水平管段与示意图文字"
+            }
+          ],
+          "rejected_labels": 0,
+          "rejected_by_scope": {},
+          "rejected_by_role": {},
+          "rejected_samples": [],
+          "text_inferred_roles": 0,
+          "ambiguous_layer_texts": 0,
+          "ignored_layer_texts": 315
+        }
       }
     }
   },

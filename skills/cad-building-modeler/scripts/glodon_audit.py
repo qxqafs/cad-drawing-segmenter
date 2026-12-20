@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-glodon_audit.py — 对逐层逐专业广联达 DXF 包做“识别前格式自检”（v2.3.0）
+glodon_audit.py — 对逐层逐专业广联达 DXF 包做“识别前格式自检”（v2.4.0）
 
 说明：本机无 Windows 版 GTJ/GQI，无法做真实客户端识别；本审计只验证：
   1. 每个 DXF 能被 ezdxf 正常读取（audit 0 错误），$INSUNITS=mm；
@@ -203,16 +203,19 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
                 if exp not in gtext_set:
                     stats["gqi_missing_labels"] += 1
                     failures.append(f"{fname} 缺标签：{exp}")
-            # 图层与专业对应
-            if grp == "给排水" and not ({"GQI-给水", "GQI-排水"} & glayers):
+            # 图层与专业对应：设备/阀门使用共享层 GQI-设备/GQI-阀门，
+            # 若该专业文件只有设备/阀门，不应强求专业管线图层；一旦含管线/桥架/配管才校验专业图层（v2.4）
+            kinds_here = {e["kind"] for e in els}
+            has_linear = bool(kinds_here - {"equipment", "valve"})
+            if grp == "给排水" and has_linear and not ({"GQI-给水", "GQI-排水"} & glayers):
                 failures.append(f"{fname} 缺给水/排水图层")
-            if grp == "消防" and "GQI-消防" not in glayers:
+            if grp == "消防" and has_linear and "GQI-消防" not in glayers:
                 failures.append(f"{fname} 缺 GQI-消防 图层")
-            if grp == "暖通" and not ({"GQI-空调水", "GQI-空调风", "GQI-防排烟", "GQI-通风"} & glayers):
+            if grp == "暖通" and has_linear and not ({"GQI-空调水", "GQI-空调风", "GQI-防排烟", "GQI-通风"} & glayers):
                 failures.append(f"{fname} 缺暖通图层")
-            if grp == "电气" and not ({"GQI-强电", "GQI-弱电", "GQI-配管", "GQI-弱电配管"} & glayers):
+            if grp == "电气" and has_linear and not ({"GQI-强电", "GQI-弱电", "GQI-配管", "GQI-弱电配管"} & glayers):
                 failures.append(f"{fname} 缺电气图层")
-            if grp == "消防电" and not ({"GQI-火灾报警", "GQI-火灾报警配管"} & glayers):
+            if grp == "消防电" and has_linear and not ({"GQI-火灾报警", "GQI-火灾报警配管"} & glayers):
                 failures.append(f"{fname} 缺火灾报警图层")
             stats["layer_counts"][fname] = {
                 "elements": len(els), "layers": sorted(l for l in glayers if str(l).startswith("GQI-")),
@@ -225,7 +228,7 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
         stats["professional_files"][grp] = n
     ok = len(failures) == 0
     result = {
-        "version": "2.3.0",
+        "version": "2.4.0",
         "ok": ok,
         "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐）；不等于 Windows GTJ/GQI 客户端实测",
         "client_tested": False,
@@ -237,7 +240,7 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
     }
     (out / "glodon_recognition_check.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = [
-        "# 广联达 GTJ / GQI 识别前格式自检（v2.3.0）",
+        "# 广联达 GTJ / GQI 识别前格式自检（v2.4.0）",
         "",
         f"- 结果：**{'通过' if ok else '存在 %d 项问题' % len(failures)}**",
         "- 性质：静态 DXF 格式自检（ezdxf audit + 图层/标注/逐构件对齐），**不是** Windows GTJ/GQI 客户端实测。",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.3.0
+model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.4.0
 
 用法：
   python3 model_builder.py --spec model.json --out ./out
@@ -192,9 +192,49 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
             lines.append(f"- `{e['id']}` {e['name']}（{e['category']}，置信度 {e.get('confidence')}）：{e.get('source', {}).get('title', '')}")
     else:
         lines.append("- 无低置信度构件（自动识别演示数据）。真实项目请重点复核：截面/标高、配筋、系统图与平面图对应、未注明楼层的通用大样。")
+    scope = (model.get("meta", {}).get("extraction", {}).get("recognition", {}) or {}).get("sheet_scope")
     lines += [
         "",
-        "## 九、算量口径与边界",
+        "## 九、识别质量与误判拦截（图纸范围门控）",
+        "",
+    ]
+    if isinstance(scope, dict) and scope:
+        rej_scope = scope.get("rejected_by_scope") or {}
+        rej_role = scope.get("rejected_by_role") or {}
+        lines += [
+            f"- 门控策略：`{scope.get('policy', 'v2.4-sheet-scope')}`；按图种/图名限制可解析构件角色，做到“发现误判→改规则→可重跑”。",
+            f"- 图纸范围：跳过非主模型图纸 **{len(scope.get('skipped_sheets', []))}** 张（内装子图/详图/节点/总说明/门窗表等）；限制型系统图 **{len(scope.get('restricted_sheets', []))}** 张（仅保留竖向立管与设备）。",
+            f"- 被拦截标注：**{scope.get('rejected_labels', 0)}** 条；按范围：{('、'.join(f'{k} {v}' for k, v in sorted(rej_scope.items())) or '无')}；"
+            f"按角色：{('、'.join(f'{k} {v}' for k, v in sorted(rej_role.items())) or '无')}。",
+            f"- 文字语法回退：未知/0 图层或墙柱、梁板混层推断 **{scope.get('text_inferred_roles', 0)}** 条（其中混层 {scope.get('ambiguous_layer_texts', 0)} 条）；忽略的非模型图层文字 **{scope.get('ignored_layer_texts', 0)}** 条。",
+        ]
+        samples = scope.get("rejected_samples") or []
+        if samples:
+            # 每个 scope 先各取 1 条，再补足到 8 条，保证报告能覆盖内装/楼梯详图/系统图等不同误判来源
+            picked, seen_scopes = [], set()
+            for x in samples:
+                if x.get("scope") not in seen_scopes:
+                    picked.append(x); seen_scopes.add(x.get("scope"))
+            for x in samples:
+                if len(picked) >= 8:
+                    break
+                if x not in picked:
+                    picked.append(x)
+            lines += ["", "| 被拦截图纸 | 范围 | 角色 | 标注（截取） |", "|---|---|---|---|"]
+            for x in picked[:8]:
+                txt = str(x.get("text", "")).replace("|", "/")
+                lines.append(f"| {x.get('title', '')} | {x.get('scope', '')} | {x.get('role', '')} | `{txt}` |")
+        lines += [
+            "",
+            "- **识别口径提醒**：以上图元/标注识别数量 ≠ 工程量；工程量以 `quantities.json` 的截面公式及 GTJ/GQI 内置规则复核为准，避免把“识别规模”直接当计量结果。",
+        ]
+    else:
+        lines += [
+            "- 本模型由参数化 `model.json` 直接生成（非 CAD 自动提取），未启用图纸范围门控统计；如需误判拦截统计请用 `model_builder.py --segment-dir`。",
+        ]
+    lines += [
+        "",
+        "## 十、算量口径与边界",
         "",
         f"- 算量依据参考：{qall['meta']['basis']}；但本报告是**参数化估算口径**，逐条公式见 `quantities.json` 的 `by_element[id].formulas`。",
         "- 混凝土、模板：按构件截面×长度/面积计算；墙体扣减同楼层宿主门窗洞口；未扣梁柱交接等复杂节点。",
@@ -202,10 +242,10 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
         "- 安装：管道按中心线长度/表面积/钢管理论重量；风管按展开面积（0.75mm 镀锌板估算）；桥架/配管按长度；未计支吊架、防腐保温、预留端头等。",
         "- 广联达最终工程量以 GTJ/GQI 内置清单定额规则、计算设置及人工复核为准。",
         "",
-        "## 十、模型生成流程（参考 AI 算量建模方式）",
+        "## 十一、模型生成流程（参考 AI 算量建模方式）",
         "",
         "1. **图纸分类**：由 `cad-drawing-segmenter` 分割为逐张 DXF，识别专业/楼层/图种（建筑平面、结构柱梁板配筋、基础、安装系统图/平面图）。",
-        "2. **构件识别**：按标准标注语法提取编号、截面、配筋、系统/规格、轴网定位并生成 `model.json`；复杂真实图纸由 AI 使用 `adapters/prompt/model-extraction-prompt.md` 生成同结构 `model.json`。",
+        "2. **构件识别**：按标准标注语法提取编号、截面、配筋、系统/规格、轴网定位并生成 `model.json`；图种/图层门控拦截内装、详图、系统图水平示意等误判，未知/混层按文字语法回退；复杂真实图纸由 AI 使用 `adapters/prompt/model-extraction-prompt.md` 生成同结构 `model.json`。",
         "3. **三维建模**：统一空间坐标、楼层标高、构件分类（框架柱/构造柱、框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、给排水/消防/暖通/电气）。",
         "4. **规则校核**：校验楼层/id/宿主洞口/未知类型；输出低置信度与缺配筋清单。",
         "5. **算量与导出**：显式公式算量 → IFC4 + 广联达分层 DXF + GTJ/GQI 明细表 + 导入指南。",
@@ -218,7 +258,7 @@ def _revit_report_section(rm: Dict[str, Any]) -> str:
     chk = rm.get("ifc_check", {})
     lines = [
         "",
-        "## 十一、Revit → 广联达 GTJ / GQI 桥接",
+        "## 十二、Revit → 广联达 GTJ / GQI 桥接",
         "",
         "- 打开用 IFC：`revit_handoff/revit_import.ifc`（IFC4；" +
         ("EXPRESS 规则预检" if chk.get("express_rules_checked") else "基础 schema 预检（未跑 EXPRESS，--strict-ifc 可启用）") +
@@ -237,7 +277,7 @@ def _glodon_audit_section(ga: Dict[str, Any]) -> str:
     st = ga.get("stats", {})
     lines = [
         "",
-        "## 十二、广联达 GTJ / GQI 识别前格式自检",
+        "## 十三、广联达 GTJ / GQI 识别前格式自检",
         "",
         f"- 结果：**{'通过' if ga.get('ok') else '存在 ' + str(len(ga.get('failures', []))) + ' 项问题'}**（静态格式自检，不代表 Windows 客户端实测）。",
         f"- 逐层 GTJ 文件 {st.get('gate_plan_dxf_files', 0)} 个；逐层逐专业 GQI 文件 {st.get('gqi_plan_dxf_files', 0)} 个；GQI 标签核对 {st.get('gqi_elements_checked', 0)} 个、缺失 {st.get('gqi_missing_labels', 0)} 个。",
@@ -311,7 +351,7 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
 
 
 def main(argv: List[str] = None) -> int:
-    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.3.0）")
+    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.4.0）")
     ap.add_argument("--spec", help="模型参数 JSON（model.json / model_spec.json）")
     ap.add_argument("--segment-dir", help="cad_segmenter 输出目录（含 result.json 与 segments/*.dxf），自动提取构件后建模")
     ap.add_argument("--out", "-o", default="./building_model_out", help="输出目录")

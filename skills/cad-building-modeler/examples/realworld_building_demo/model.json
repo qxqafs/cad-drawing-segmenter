@@ -1,10 +1,10 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "project": "2层建筑（含屋面层）（CAD 自动提取）",
     "generated_at": "2026-12-21",
-    "source_segment_dir": "/tmp/regen_ex/realworld_seg",
+    "source_segment_dir": "/tmp/regen_v24/realworld_building_demo_seg",
     "extraction": {
       "sheets": 11,
       "elements": 26,
@@ -243,7 +243,36 @@
             "method": "inferred_span",
             "sheet": "结施-06"
           }
-        ]
+        ],
+        "sheet_scope": {
+          "policy": "v2.4-sheet-scope",
+          "sheets_by_kind": {
+            "detail_or_notes": 1,
+            "arch_plan": 1,
+            "struct_column_plan": 2,
+            "struct_beam_plan": 3,
+            "struct_slab_plan": 2,
+            "struct_foundation_plan": 1,
+            "mep_plan": 1
+          },
+          "skipped_sheets": [
+            {
+              "sheet": 1,
+              "drawing_no": "结施-00",
+              "title": "结构设计总说明",
+              "scope": "detail_or_notes",
+              "reason": "图名/图种含“总说明”，非主模型平面图，跳过自动提取"
+            }
+          ],
+          "restricted_sheets": [],
+          "rejected_labels": 0,
+          "rejected_by_scope": {},
+          "rejected_by_role": {},
+          "rejected_samples": [],
+          "text_inferred_roles": 0,
+          "ambiguous_layer_texts": 0,
+          "ignored_layer_texts": 56
+        }
       }
     }
   },
