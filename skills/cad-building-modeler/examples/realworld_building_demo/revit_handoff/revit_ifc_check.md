@@ -1,4 +1,4 @@
-# Revit / IFC 预检报告（v2.4.0）
+# Revit / IFC 预检报告（v2.5.0）
 
 - 项目：2层建筑（含屋面层）（CAD 自动提取）
 - IFC 文件：`revit_import.ifc`（109048 字节）

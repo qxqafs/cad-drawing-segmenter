@@ -1,0 +1,510 @@
+{
+  "meta": {
+    "tool": "cad-building-modeler/kb-bridge",
+    "version": "2.5.0",
+    "project": "CAD 识图知识库桥接演示（合成数据）",
+    "generated_at": "2026-12-21",
+    "knowledge_base": {
+      "source_type": "sqlite",
+      "source": "skills/cad-building-modeler/examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite",
+      "tables": [
+        "elements"
+      ],
+      "candidate_rows": 13,
+      "mapped_elements": 11,
+      "unresolved_rows": 2,
+      "sheets": [
+        "一层柱平法施工图",
+        "二层柱平法施工图",
+        "一层梁平法施工图",
+        "一层板平法施工图",
+        "一层建筑平面图",
+        "一层给水平面图",
+        "一层通风平面图",
+        "一层强电平面图"
+      ],
+      "layers": [
+        "GTJ-柱",
+        "GTJ-梁",
+        "GTJ-板",
+        "A-墙",
+        "A-门窗",
+        "GQI-给水",
+        "GQI-通风",
+        "GQI-设备",
+        "A-幕墙"
+      ],
+      "categories": {
+        "框架柱": 2,
+        "构造柱": 1,
+        "框架梁": 1,
+        "现浇板": 1,
+        "砌体墙": 1,
+        "窗": 1,
+        "门": 1,
+        "给水管道": 1,
+        "通风风管": 1,
+        "配电箱": 1
+      },
+      "wiki_files": [
+        "结构说明.md"
+      ],
+      "warnings": [
+        "表 `elements`：坐标按毫米识别并换算为米（×0.001）。",
+        "表 `elements`：截面/尺寸按毫米识别并换算为米（×0.001）。",
+        "2 行未进入模型（类别未映射或缺少显式几何/尺寸），见 unresolved_samples，禁止把识别数量直接当工程量。",
+        "本桥接只转录知识库中的显式类别与几何；冲突记录以原始来源复核为准，不替代 GTJ/GQI 客户端识别。"
+      ]
+    },
+    "extraction": {
+      "sheets": 8,
+      "elements": 11,
+      "parsed_labels": 11,
+      "unmatched_count": 2,
+      "unmatched": [
+        {
+          "table": "elements",
+          "row": 12,
+          "kb_category": "幕墙",
+          "name": "XX1",
+          "storey": "F1",
+          "sheet": "一层建筑平面图",
+          "layer": "A-幕墙",
+          "reason": "unmapped_category",
+          "raw_sample": {
+            "id": 12,
+            "category": "幕墙",
+            "name": "XX1",
+            "storey": "F1",
+            "sheet": "一层建筑平面图",
+            "layer": "A-幕墙",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "width": 1000.0,
+            "depth": 1000.0,
+            "height": 3000.0,
+            "thickness": null,
+            "x1": null,
+            "y1": null,
+            "x2": null,
+            "y2": null,
+            "z1": null,
+            "z2": null,
+            "diameter": null,
+            "raw_text": "XX1 幕墙（类别未映射测试）",
+            "attributes": null
+          }
+        },
+        {
+          "table": "elements",
+          "row": 13,
+          "kb_category": "框架柱",
+          "name": "KZ3",
+          "storey": "F2",
+          "sheet": "二层柱平法施工图",
+          "layer": "GTJ-柱",
+          "reason": "missing_section",
+          "raw_sample": {
+            "id": 13,
+            "category": "框架柱",
+            "name": "KZ3",
+            "storey": "F2",
+            "sheet": "二层柱平法施工图",
+            "layer": "GTJ-柱",
+            "x": 12000.0,
+            "y": 3000.0,
+            "z": 4200.0,
+            "width": null,
+            "depth": null,
+            "height": 3600.0,
+            "thickness": null,
+            "x1": null,
+            "y1": null,
+            "x2": null,
+            "y2": null,
+            "z1": null,
+            "z2": null,
+            "diameter": null,
+            "raw_text": "KZ3（缺截面尺寸测试）",
+            "attributes": null
+          }
+        }
+      ],
+      "recognition": {
+        "source": "knowledge_base",
+        "kb_bridge": {
+          "mapped_elements": 11,
+          "unresolved_rows": 2
+        }
+      }
+    }
+  },
+  "settings": {
+    "units": "m",
+    "concrete_cover_mm": 25,
+    "stirrup_hook_factor": 11.9,
+    "bar_anchor_factor": 35,
+    "rebar_kg_per_m_factor": 0.00617,
+    "dense_zone_min_m": 0.5,
+    "dense_zone_height_factor": 1.5,
+    "steel_pipe_thickness_mm": 3.0,
+    "region": "江西",
+    "quota_basis": "江西省2024清单计价规范、江西省2017定额",
+    "stairs_rise_m": 0.15,
+    "stairs_tread_m": 0.28
+  },
+  "storeys": [
+    {
+      "id": "F1",
+      "name": "1层",
+      "elevation": 0.0,
+      "height": 4.2
+    },
+    {
+      "id": "F2",
+      "name": "2层",
+      "elevation": 4.2,
+      "height": 3.6
+    }
+  ],
+  "grids": {},
+  "elements": [
+    {
+      "id": "KB_elements_0001",
+      "category": "框架柱",
+      "name": "KZ1",
+      "storey": "F1",
+      "geometry": {
+        "x": 6.0,
+        "y": 3.0,
+        "z": 0.0,
+        "width": 0.6,
+        "depth": 0.6,
+        "height": 4.2
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层柱平法施工图",
+        "layer": "GTJ-柱",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 1,
+        "raw_text": "KZ1 600×600 4C25 C8@100/200(2) @A1",
+        "kb_category": "框架柱"
+      },
+      "kind": "column",
+      "discipline": "structure",
+      "material": "reinforced_concrete",
+      "concrete_grade": "C30",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0002",
+      "category": "构造柱",
+      "name": "GZ1",
+      "storey": "F1",
+      "geometry": {
+        "x": 12.0,
+        "y": 3.0,
+        "z": 0.0,
+        "width": 0.2,
+        "depth": 0.2,
+        "height": 4.2
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层柱平法施工图",
+        "layer": "GTJ-柱",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 2,
+        "raw_text": "GZ1 200×200 4C14 C6@200 @B1",
+        "kb_category": "构造柱"
+      },
+      "kind": "column",
+      "discipline": "structure",
+      "material": "reinforced_concrete",
+      "concrete_grade": "C30",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0003",
+      "category": "框架柱",
+      "name": "KZ2",
+      "storey": "F2",
+      "geometry": {
+        "x": 6.0,
+        "y": 3.0,
+        "z": 4.2,
+        "width": 0.6,
+        "depth": 0.6,
+        "height": 3.6
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "二层柱平法施工图",
+        "layer": "GTJ-柱",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 3,
+        "raw_text": "KZ2 600×600 4C25 C8@100/200(2) @A1",
+        "kb_category": "框架柱"
+      },
+      "kind": "column",
+      "discipline": "structure",
+      "material": "reinforced_concrete",
+      "concrete_grade": "C30",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0004",
+      "category": "框架梁",
+      "name": "KL1",
+      "storey": "F1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 0.0,
+        "z1": 3.5,
+        "x2": 6.0,
+        "y2": 0.0,
+        "z2": 3.5,
+        "width": 0.3,
+        "height": 0.7
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层梁平法施工图",
+        "layer": "GTJ-梁",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 4,
+        "raw_text": "KL1(1) 300×700 C8@100/200(2) 4C25;6C25",
+        "kb_category": "框架梁"
+      },
+      "kind": "beam",
+      "discipline": "structure",
+      "material": "reinforced_concrete",
+      "concrete_grade": "C30",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0005",
+      "category": "现浇板",
+      "name": "LB1",
+      "storey": "F1",
+      "geometry": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "width": 6.0,
+        "depth": 5.0,
+        "thickness": 0.12
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层板平法施工图",
+        "layer": "GTJ-板",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 5,
+        "raw_text": "LB1 h=120 C8@150 @A1-B2",
+        "kb_category": "现浇板"
+      },
+      "kind": "slab",
+      "discipline": "structure",
+      "material": "reinforced_concrete",
+      "concrete_grade": "C30",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0006",
+      "category": "砌体墙",
+      "name": "MQ1",
+      "storey": "F1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 0.0,
+        "z1": 0.0,
+        "x2": 5.0,
+        "y2": 0.0,
+        "z2": 4.2,
+        "thickness": 0.2,
+        "height": 4.2,
+        "bottom_z": 0.0
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层建筑平面图",
+        "layer": "A-墙",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 6,
+        "raw_text": "MQ1 200 砌体墙 @A1-A2",
+        "kb_category": "砌体墙"
+      },
+      "kind": "wall",
+      "discipline": "architecture",
+      "material": "masonry",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0007",
+      "category": "窗",
+      "name": "C1518",
+      "storey": "F1",
+      "geometry": {
+        "x": 3.0,
+        "y": 0.0,
+        "z": 0.9,
+        "width": 1.5,
+        "height": 1.5,
+        "angle_deg": 0.0,
+        "sill_height": 0.9
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层建筑平面图",
+        "layer": "A-门窗",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 7,
+        "raw_text": "C1518 1500×1500 @A1",
+        "kb_category": "窗"
+      },
+      "kind": "window",
+      "discipline": "architecture",
+      "material": "steel",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0008",
+      "category": "门",
+      "name": "M1021",
+      "storey": "F1",
+      "geometry": {
+        "x": 2.0,
+        "y": 0.0,
+        "z": 0.0,
+        "width": 1.0,
+        "height": 2.1,
+        "angle_deg": 0.0
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层建筑平面图",
+        "layer": "A-门窗",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 8,
+        "raw_text": "M1021 1000×2100 @A1",
+        "kb_category": "门"
+      },
+      "kind": "door",
+      "discipline": "architecture",
+      "material": "steel",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0009",
+      "category": "给水管道",
+      "name": "JL-1",
+      "storey": "F1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 0.0,
+        "z1": 0.0,
+        "x2": 3.0,
+        "y2": 0.0,
+        "z2": 4.0,
+        "diameter_mm": 100.0
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层给水平面图",
+        "layer": "GQI-给水",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 9,
+        "raw_text": "JL-1 DN100",
+        "kb_category": "给水管道"
+      },
+      "kind": "pipe",
+      "discipline": "mep",
+      "system": "给水",
+      "material": "steel",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0010",
+      "category": "通风风管",
+      "name": "KT-F1",
+      "storey": "F1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 3.0,
+        "z1": 3.2,
+        "x2": 4.0,
+        "y2": 3.0,
+        "z2": 3.2,
+        "width_mm": 1000.0,
+        "height_mm": 400.0
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层通风平面图",
+        "layer": "GQI-通风",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 10,
+        "raw_text": "KT-F1 1000×400",
+        "kb_category": "通风风管"
+      },
+      "kind": "duct",
+      "discipline": "mep",
+      "system": "通风",
+      "material": "steel",
+      "rebar": {},
+      "tags": []
+    },
+    {
+      "id": "KB_elements_0011",
+      "category": "配电箱",
+      "name": "ZJF1",
+      "storey": "F1",
+      "geometry": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.4,
+        "width": 0.8,
+        "depth": 0.3,
+        "height": 1.2
+      },
+      "confidence": 0.85,
+      "source": {
+        "sheet": "一层强电平面图",
+        "layer": "GQI-设备",
+        "method": "knowledge_base_sqlite",
+        "table": "elements",
+        "row": 11,
+        "raw_text": "ZJF1 800×300×1200",
+        "kb_category": "配电箱"
+      },
+      "kind": "equipment",
+      "discipline": "mep",
+      "system": "强电",
+      "material": "steel",
+      "rebar": {},
+      "tags": []
+    }
+  ]
+}

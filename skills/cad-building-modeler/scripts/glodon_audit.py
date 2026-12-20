@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-glodon_audit.py — 对逐层逐专业广联达 DXF 包做“识别前格式自检”（v2.4.0）
+glodon_audit.py — 对逐层逐专业广联达 DXF 包做“识别前格式自检”（v2.5.0）
 
 说明：本机无 Windows 版 GTJ/GQI，无法做真实客户端识别；本审计只验证：
   1. 每个 DXF 能被 ezdxf 正常读取（audit 0 错误），$INSUNITS=mm；
@@ -228,7 +228,7 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
         stats["professional_files"][grp] = n
     ok = len(failures) == 0
     result = {
-        "version": "2.4.0",
+        "version": "2.5.0",
         "ok": ok,
         "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐）；不等于 Windows GTJ/GQI 客户端实测",
         "client_tested": False,
@@ -240,7 +240,7 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
     }
     (out / "glodon_recognition_check.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = [
-        "# 广联达 GTJ / GQI 识别前格式自检（v2.4.0）",
+        "# 广联达 GTJ / GQI 识别前格式自检（v2.5.0）",
         "",
         f"- 结果：**{'通过' if ok else '存在 %d 项问题' % len(failures)}**",
         "- 性质：静态 DXF 格式自检（ezdxf audit + 图层/标注/逐构件对齐），**不是** Windows GTJ/GQI 客户端实测。",

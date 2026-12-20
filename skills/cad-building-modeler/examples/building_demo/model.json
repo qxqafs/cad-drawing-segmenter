@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "project": "两层框架建筑（CAD 自动提取）",
     "generated_at": "2026-12-21",
     "source_segment_dir": "/tmp/regen_v24/building_demo_seg",

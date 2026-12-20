@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-make_complex_building_dxf.py — 生成 63 张“四层框架-剪力墙综合楼”复杂验证图纸（DXF，v2.4.0）
+make_complex_building_dxf.py — 生成 63 张“四层框架-剪力墙综合楼”复杂验证图纸（DXF，v2.5.0）
 
 目的：用比 23 张两层演示更复杂的图纸压测“分割 → 提取 → 建模 → GTJ/GQI 识别材料”全链路：
   - 6 个模型楼层：基础层、一层、二层、三层、四层、屋面层；

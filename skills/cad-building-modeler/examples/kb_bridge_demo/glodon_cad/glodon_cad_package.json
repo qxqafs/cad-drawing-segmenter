@@ -1,0 +1,73 @@
+{
+  "version": "2.5.0",
+  "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。",
+  "files": [
+    {
+      "file": "GTJ-F1.dxf",
+      "software": "GTJ",
+      "storey": "1层",
+      "storey_id": "F1",
+      "professional": "土建",
+      "elements": 7,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F1-给排水.dxf",
+      "software": "GQI",
+      "storey": "1层",
+      "storey_id": "F1",
+      "professional": "给排水",
+      "elements": 1,
+      "layers": [
+        "GQI-给水"
+      ]
+    },
+    {
+      "file": "GQI-F1-暖通.dxf",
+      "software": "GQI",
+      "storey": "1层",
+      "storey_id": "F1",
+      "professional": "暖通",
+      "elements": 1,
+      "layers": [
+        "GQI-通风"
+      ]
+    },
+    {
+      "file": "GQI-F1-电气.dxf",
+      "software": "GQI",
+      "storey": "1层",
+      "storey_id": "F1",
+      "professional": "电气",
+      "elements": 1,
+      "layers": [
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GTJ-F2.dxf",
+      "software": "GTJ",
+      "storey": "2层",
+      "storey_id": "F2",
+      "professional": "土建",
+      "elements": 1,
+      "layers": [
+        "GTJ-柱标注",
+        "GTJ-柱边线"
+      ]
+    }
+  ],
+  "gtj_file_count": 2,
+  "gqi_file_count": 3
+}

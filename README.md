@@ -43,6 +43,15 @@ v1.1 起还能回答“图纸之间对不对得上”：
 - **可追溯、可重跑**：`meta.extraction.recognition.sheet_scope` 输出跳过图纸、限制图纸、被拦截标注数（按范围/按角色/样例）、文字回退与忽略图层统计；`report.md` 新增第九章“识别质量与误判拦截（图纸范围门控）”并提示“识别量 ≠ 工程量”。
 - **重新验证土建 + 安装**：新增 26 张范围门控验证图（`make_scope_guard_dxf.py`：土建 10 + 安装 6 + 内装/详图/门窗表陷阱 10），提取 **35 个构件、未匹配 0、22 类**，拦截 **60 条**误判标注（内装 24、楼梯/节点详图 25、跨图种 6、系统图水平段 4 等），楼梯详图 12 个柱标注归零；GTJ 3 个 + GQI 4 个静态自检通过、IFC EXPRESS 0 错误。新增 `tests/test_scope_guard.py` 8 项断言，全部测试合计 **58 项通过**；示例 `examples/scope_guard_building_demo/`；基准 `scripts/benchmark_v24.py`。
 
+**v2.5.0 把「CAD 识图知识库」接成建模的前置输入（`kb_bridge.py`）**：  
+WorkBuddy 技能分享页《CAD 图纸知识库》（`skill_2124778957772251136` v1.0.0）的定位是先把 DWG/DXF 读成梁/板/柱/墙/门窗/机电构件条目，写入 SQLite 知识库并生成 Markdown Wiki；本插件新增 `kb_bridge.py` 把它作为建模前置层，而不是另起一套建模：
+- `kb_bridge.py --kb <知识库目录或.sqlite> --out ./kb_import`：自动探查 SQLite 表/列，识别构件表，读取 `geometry/attributes/properties` JSON、bbox 或直接坐标/端点列；同目录 `*.md` Wiki 生成 `comprehension.md` 识图理解底稿与 `kb_digest.json`；输出可直接建模的 `knowledge_spec.json`（model_spec）。
+- **不编造几何**：类别按 KZ/GZ/AZ/DZ、KL/WKL/L/LL/JCL、LB、MQ/Q、M/JL/KT/ZJF 等前缀及中文类别词映射；只接受显式坐标/端点/截面/直径，并解析 `300×700`、`h=120`、`DN100`、`M1021` 等标注；缺类别或关键几何的行进入 `unresolved_samples` 待补全，不进入模型。
+- **单位/楼层处理**：表级统计自动 mm→m（坐标绝对值 >200 或尺寸中位数 >20 → ×0.001，z 标高单独按 |z|>200 判 mm）；读取知识库 `storeys/floor` 表标高/层高，无楼层表时采用默认层高并明确警告；柱/墙缺省高度按所在楼层高记录假设。
+- `--handoff <model_spec.json>` 支持人工/AI 补全后的标准 `storeys + elements` JSON 校验透传；`model_builder.py --spec kb_import/knowledge_spec.json --out out` 继续走建模、Revit IFC4、GTJ/GQI 桥接，报告新增“识图知识库桥接”来源块。
+- **验证**：合成知识库演示（SQLite 13 行 + Wiki，含 JSON geometry、mm 平面 + m 标高、楼层表）→ **11 个构件、10 类、2 行待补全（未映射 1、缺截面 1）**；GTJ F1/F2 与 GQI 给排水/暖通/电气静态自检通过、IFC 0 错误；`tests/test_kb_bridge.py` 7 项，全部测试合计 **65 项通过**；示例 `skills/cad-building-modeler/examples/kb_bridge_demo/`。
+- **边界**：分享页只公开技能说明，未提供内部 SQLite 表结构与技能包；自动探查按常见列名/JSON 几何工作，真实技能包接入后需用实际数据库再跑一次回归。
+
 **v1.2 起针对复杂整套图纸加固**：多楼栋同图号隔离（按图名/图内 `1#楼`、`2#楼` 区分）、跨层同名剖面按同层优先不串层、乱序拆行梁标注按空间最近归属（不再依赖 DXF 文字创建顺序）、侧面筋 G/N 类型必须一致才判一致、结论 `pass` 要求四项核心（截面/箍筋/上筋/下筋）全部双方有值且一致；并内置 46 张、两栋楼的复杂压力测试图纸（`make_stress_dxf.py`）。
 
 > 它同时是：① [Agent Skills](https://skills.sh) 标准 Skill（SKILL.md）；② Claude Code 插件市场插件；③ MCP stdio 服务。
@@ -50,7 +59,7 @@ v1.1 起还能回答“图纸之间对不对得上”：
 
 ---
 
-## 零、v2.0 ~ v2.4 建筑建模与 Revit / 广联达桥接（`cad-building-modeler`）
+## 零、v2.0 ~ v2.5 建筑建模与 Revit / 广联达桥接（`cad-building-modeler`）
 
 新技能位于 [`skills/cad-building-modeler/`](skills/cad-building-modeler/)，与本插件同仓库、同安装方式（`npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler`）。
 
@@ -69,7 +78,7 @@ python3 skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/
 - 工程量：混凝土 **122.484 m³**、砌体 **47.658 m³**、模板 **1310.98 m²**、钢筋 **15303.774 kg**（15.30 t）、安装长度 **572.20 m**；
 - `building_model.ifc`：IFC4 校验 **0 错误**，含 24 柱、39 梁、12 板、10 墙、12 基础、2 楼梯、4 门、6 窗、**458 个 IfcReinforcingBar 物理钢筋实体**，每个构件带 `Pset_Glodon` 与 `IfcElementQuantity`；v2.1 另含 10 个 `IfcOpeningElement` 墙体洞口、9 个 `IfcDistributionSystem`、5 种 `IfcMaterial`、23 个 `IfcPipeSegment`、4 个 `IfcDuctSegment`、8 个 `IfcCableCarrierSegment`、`IfcValve`/`IfcElectricDistributionBoard` 及 `IfcXxxType` 类型对象；`revit_handoff/` 6 个文件预检 `ready_for_revit=true`、命名检查 150/150 通过；
 - `glodon_cad_import.dxf` / `model_3d.dxf` ezdxf 审计 0 错误；`glodon/glodon_workbook.xlsx` 含 4 张表（GTJ 109 行、GQI 41 行、钢筋 245 行、全部 150 行）；
-- 测试：`python3 tests/test_model_builder.py` **8 项通过**；`python3 tests/test_segmenter.py` **29 项通过**；加复杂 5 项、真实风格 8 项、范围门控 8 项共 **58 项通过**（v2.4.0）。
+- 测试：`python3 tests/test_model_builder.py` **8 项通过**；`python3 tests/test_segmenter.py` **29 项通过**；加复杂 5 项、真实风格 8 项、范围门控 8 项、知识库桥接 7 项共 **65 项通过**（v2.5.0）。
 
 ### 输出怎么进广联达
 

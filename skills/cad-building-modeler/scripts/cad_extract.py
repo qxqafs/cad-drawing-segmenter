@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.4.0）
+cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.5.0）
 
 输入：cad_segmenter.py 的输出目录（result.json + segments/*.dxf）
 能力：按标准标注语法识别 柱/基础/基础梁/梁/板/墙/门窗/楼梯 + 给排水/消防/暖通/电气 管道风管桥架配管设备，

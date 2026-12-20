@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-build_skill_zip.py — 生成可直接上传/安装的压缩包（v2.4.0）
+build_skill_zip.py — 生成可直接上传/安装的压缩包（v2.5.0）
 
 产物：
   dist/cad-drawing-segmenter.zip            单 Skill（给 Claude.ai Skills 等单技能上传）
   dist/cad-building-modeler.zip             单 Skill（建筑建模与广联达桥接）
-  dist/cad-drawing-segmenter-plugin-v2.4.0.zip  完整插件包（.claude-plugin + 两个 skills + mcp + docs + tests）
+  dist/cad-drawing-segmenter-plugin-v2.5.0.zip  完整插件包（.claude-plugin + 两个 skills + mcp + docs + tests）
 
 说明：单 Skill zip 顶层目录必须是技能名（内含 SKILL.md）；完整插件包顶层为
 cad-drawing-segmenter-plugin/，解压后可用于 claude --plugin-dir 或手动复制 skills。

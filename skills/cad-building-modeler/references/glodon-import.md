@@ -1,4 +1,4 @@
-# 广联达 GTJ / GQI 导入事实与操作（v2.4.0）
+# 广联达 GTJ / GQI 导入事实与操作（v2.5.0）
 
 ## 1. 公开资料结论（截至 2026-12）
 
@@ -24,7 +24,7 @@
 
 上级目录同时有：`glodon_cad/`（**v2.3 推荐**：逐层 GTJ + 逐层逐专业 GQI，见下）、`glodon_cad_import.dxf`（全楼层汇总兼容图，单位 mm，1m=1000；1:100）与 `building_model.ifc`。
 
-### 2.1 `glodon_cad/` 逐层逐专业文件包（v2.4.0）
+### 2.1 `glodon_cad/` 逐层逐专业文件包（v2.5.0）
 
 | 文件 | 内容 |
 |---|---|
@@ -34,7 +34,7 @@
 
 > 为什么拆：GTJ 按楼层识别构件，全楼层叠在一张 DXF 容易串层/遮挡；GQI 按专业识别，给排水/电气/消防/消防电混在一张图会增加选层与系统归属错误。逐层逐专业文件让每次“添加图纸→提取”→ 只面对一个楼层、一个专业。
 
-## 3. 图层与标注约定（v2.4.0）
+## 3. 图层与标注约定（v2.5.0）
 
 ### GTJ 图层
 
@@ -105,13 +105,13 @@
 
 | 项 | 状态 |
 |---|---|
-| `building_model.ifc` 文本结构 | `ifcopenshell.open` 成功；示例已用 `--strict-ifc` 运行 `validate(..., express_rules=True)` 0 条记录；默认快速模式仅 schema/基础规则，报告标注 `validation_mode=basic`；结果按 IFC SHA-256 缓存（v2.4.0） |
+| `building_model.ifc` 文本结构 | `ifcopenshell.open` 成功；示例已用 `--strict-ifc` 运行 `validate(..., express_rules=True)` 0 条记录；默认快速模式仅 schema/基础规则，报告标注 `validation_mode=basic`；结果按 IFC SHA-256 缓存（v2.5.0） |
 | IFC 构件/属性/工程量（演示） | 3 层（BASE/F1/F2）：24 柱、39 梁、12 板、10 墙、12 基础、2 楼梯、4 门、6 窗、458 钢筋实体；`NetVolume` 合计 = 混凝土 + 砌体 = 170.142 m³ |
 | v2.1 Revit 增强 | 中文 `\X2\` 转义；10 个 `IfcOpeningElement`+`IfcRelVoidsElement`；9 个 `IfcDistributionSystem`；5 种 `IfcMaterial`；各构件 `IfcXxxType`（如 `框架柱 KZ1`）；MEP：23 `IfcPipeSegment`、4 `IfcDuctSegment`、8 `IfcCableCarrierSegment`、1 `IfcValve`、2 `IfcElectricDistributionBoard`、1 `IfcFan`、2 代理设备；`ifcopenshell.geom` 抽检无异常 |
 | `revit_handoff/` | 6 个文件齐全：`revit_import.ifc`、`revit_type_mapping.csv`（150 行）、`revit_ifc_class_map.csv`、`revit_glodon_import_guide.md`、`revit_handoff.json`（`ready_for_revit: true`，命名检查 150/150 通过）、`revit_ifc_check.md` |
 | `glodon_cad/`（演示） | 3 个单层 GTJ（BASE/F1/F2）+ 8 个单层单专业 GQI；`glodon_recognition_check`：audit 0 错误、39 根梁集中标注全覆盖、41 个 GQI 标签 0 缺失 |
 | 复杂验证（63 张） | 480 构件、38 类、6 层；`glodon_cad/` 6 个 GTJ + 20 个 GQI；134 根梁集中标注全覆盖、119 个 GQI 标签 0 缺失、audit 0 错误；IFC 34,650 实体、EXPRESS 0 错误 |
-| 真实施工图风格/脏数据（11 张） | 26 构件、未匹配 0、19 类；多行梁集中标注 2 组、原位标注 2 条、楼层表 4 行；`glodon_audit` 通过；快速 IFC 校验 0 错误（v2.4.0） |
+| 真实施工图风格/脏数据（11 张） | 26 构件、未匹配 0、19 类；多行梁集中标注 2 组、原位标注 2 条、楼层表 4 行；`glodon_audit` 通过；快速 IFC 校验 0 错误（v2.5.0） |
 | v2.3 性能基准（同机 63 张） | `model_builder` 11.68 s → 5.87 s（约 −50%）；生成→分割→提取→建模整流程 16.49 s → 11.57 s（约 −30%）；原因：默认 `express_rules=False` + IFC 哈希缓存 |
 | Windows Revit 实测 | **未做**（当前 Linux 云主机无 Revit/Windows）；IFC 通过 schema/EXPRESS/几何抽检，不替代客户端打开实测 |
 | `glodon_cad_import.dxf` | `ezdxf.audit()` 0 errors / 0 fixes；图层齐全（GTJ-*/GQI-*） |

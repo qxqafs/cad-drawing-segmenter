@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""cad-building-modeler v2.4.0 复杂图纸验证：63 张四层框架-剪力墙综合楼 → 建模 → GTJ/GQI 格式自检。"""
+"""cad-building-modeler v2.5.0 复杂图纸验证：63 张四层框架-剪力墙综合楼 → 建模 → GTJ/GQI 格式自检。"""
 import json
 import sys
 import tempfile

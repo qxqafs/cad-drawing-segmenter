@@ -1,0 +1,349 @@
+{
+  "generated_at": "2026-12-21",
+  "source": {
+    "type": "sqlite",
+    "path": "skills/cad-building-modeler/examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite"
+  },
+  "tables": [
+    {
+      "name": "elements",
+      "type": "table",
+      "columns": [
+        "id",
+        "category",
+        "name",
+        "storey",
+        "sheet",
+        "layer",
+        "x",
+        "y",
+        "z",
+        "width",
+        "depth",
+        "height",
+        "thickness",
+        "x1",
+        "y1",
+        "x2",
+        "y2",
+        "z1",
+        "z2",
+        "diameter",
+        "raw_text",
+        "attributes"
+      ],
+      "row_count": 13,
+      "element_table": true,
+      "sample": [
+        {
+          "id": 1,
+          "category": "框架柱",
+          "name": "KZ1",
+          "storey": "F1",
+          "sheet": "一层柱平法施工图",
+          "layer": "GTJ-柱",
+          "x": 6000.0,
+          "y": 3000.0,
+          "z": 0.0,
+          "width": 600.0,
+          "depth": 600.0,
+          "height": 4200.0,
+          "thickness": null,
+          "x1": null,
+          "y1": null,
+          "x2": null,
+          "y2": null,
+          "z1": null,
+          "z2": null,
+          "diameter": null,
+          "raw_text": "KZ1 600×600 4C25 C8@100/200(2) @A1",
+          "attributes": null
+        },
+        {
+          "id": 2,
+          "category": "构造柱",
+          "name": "GZ1",
+          "storey": "F1",
+          "sheet": "一层柱平法施工图",
+          "layer": "GTJ-柱",
+          "x": 12000.0,
+          "y": 3000.0,
+          "z": 0.0,
+          "width": 200.0,
+          "depth": 200.0,
+          "height": null,
+          "thickness": null,
+          "x1": null,
+          "y1": null,
+          "x2": null,
+          "y2": null,
+          "z1": null,
+          "z2": null,
+          "diameter": null,
+          "raw_text": "GZ1 200×200 4C14 C6@200 @B1",
+          "attributes": null
+        },
+        {
+          "id": 3,
+          "category": "框架柱",
+          "name": "KZ2",
+          "storey": "F2",
+          "sheet": "二层柱平法施工图",
+          "layer": "GTJ-柱",
+          "x": 6000.0,
+          "y": 3000.0,
+          "z": 4200.0,
+          "width": 600.0,
+          "depth": 600.0,
+          "height": 3600.0,
+          "thickness": null,
+          "x1": null,
+          "y1": null,
+          "x2": null,
+          "y2": null,
+          "z1": null,
+          "z2": null,
+          "diameter": null,
+          "raw_text": "KZ2 600×600 4C25 C8@100/200(2) @A1",
+          "attributes": null
+        }
+      ]
+    },
+    {
+      "name": "sheets",
+      "type": "table",
+      "columns": [
+        "id",
+        "sheet_name",
+        "discipline",
+        "storey"
+      ],
+      "row_count": 6,
+      "element_table": false,
+      "sample": [
+        {
+          "id": 1,
+          "sheet_name": "一层柱平法施工图",
+          "discipline": "结构",
+          "storey": "F1"
+        },
+        {
+          "id": 2,
+          "sheet_name": "一层梁平法施工图",
+          "discipline": "结构",
+          "storey": "F1"
+        },
+        {
+          "id": 3,
+          "sheet_name": "一层板平法施工图",
+          "discipline": "结构",
+          "storey": "F1"
+        }
+      ]
+    },
+    {
+      "name": "storeys",
+      "type": "table",
+      "columns": [
+        "id",
+        "name",
+        "elevation",
+        "height"
+      ],
+      "row_count": 2,
+      "element_table": false,
+      "sample": [
+        {
+          "id": "F1",
+          "name": "1层",
+          "elevation": 0.0,
+          "height": 4.2
+        },
+        {
+          "id": "F2",
+          "name": "2层",
+          "elevation": 4.2,
+          "height": 3.6
+        }
+      ]
+    }
+  ],
+  "candidate_tables": [
+    "elements"
+  ],
+  "table_stats": [
+    {
+      "name": "elements",
+      "rows": 13,
+      "mapped": 11,
+      "unresolved": 2,
+      "coord_scale": 0.001,
+      "geom_scale": 0.001
+    }
+  ],
+  "summary": {
+    "candidate_rows": 13,
+    "mapped_elements": 11,
+    "unresolved_rows": 2,
+    "categories": {
+      "框架柱": 2,
+      "构造柱": 1,
+      "框架梁": 1,
+      "现浇板": 1,
+      "砌体墙": 1,
+      "窗": 1,
+      "门": 1,
+      "给水管道": 1,
+      "通风风管": 1,
+      "配电箱": 1
+    }
+  },
+  "categories": {
+    "框架柱": 2,
+    "构造柱": 1,
+    "框架梁": 1,
+    "现浇板": 1,
+    "砌体墙": 1,
+    "窗": 1,
+    "门": 1,
+    "给水管道": 1,
+    "通风风管": 1,
+    "配电箱": 1
+  },
+  "storeys": [
+    {
+      "id": "F1",
+      "name": "1层",
+      "elevation": 0.0,
+      "height": 4.2
+    },
+    {
+      "id": "F2",
+      "name": "2层",
+      "elevation": 4.2,
+      "height": 3.6
+    }
+  ],
+  "storey_assumption": false,
+  "sheets": [
+    "一层柱平法施工图",
+    "二层柱平法施工图",
+    "一层梁平法施工图",
+    "一层板平法施工图",
+    "一层建筑平面图",
+    "一层给水平面图",
+    "一层通风平面图",
+    "一层强电平面图"
+  ],
+  "layers": [
+    "GTJ-柱",
+    "GTJ-梁",
+    "GTJ-板",
+    "A-墙",
+    "A-门窗",
+    "GQI-给水",
+    "GQI-通风",
+    "GQI-设备",
+    "A-幕墙"
+  ],
+  "wiki_files": [
+    {
+      "file": "结构说明.md",
+      "headings": [
+        "一层结构施工图说明",
+        "混凝土强度与钢筋",
+        "建模注意"
+      ],
+      "snippet": "- 柱混凝土强度等级 C30，梁板 C30；钢筋 HRB400（C）。",
+      "chars": 187
+    }
+  ],
+  "unresolved_samples": [
+    {
+      "table": "elements",
+      "row": 12,
+      "kb_category": "幕墙",
+      "name": "XX1",
+      "storey": "F1",
+      "sheet": "一层建筑平面图",
+      "layer": "A-幕墙",
+      "reason": "unmapped_category",
+      "raw_sample": {
+        "id": 12,
+        "category": "幕墙",
+        "name": "XX1",
+        "storey": "F1",
+        "sheet": "一层建筑平面图",
+        "layer": "A-幕墙",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "width": 1000.0,
+        "depth": 1000.0,
+        "height": 3000.0,
+        "thickness": null,
+        "x1": null,
+        "y1": null,
+        "x2": null,
+        "y2": null,
+        "z1": null,
+        "z2": null,
+        "diameter": null,
+        "raw_text": "XX1 幕墙（类别未映射测试）",
+        "attributes": null
+      }
+    },
+    {
+      "table": "elements",
+      "row": 13,
+      "kb_category": "框架柱",
+      "name": "KZ3",
+      "storey": "F2",
+      "sheet": "二层柱平法施工图",
+      "layer": "GTJ-柱",
+      "reason": "missing_section",
+      "raw_sample": {
+        "id": 13,
+        "category": "框架柱",
+        "name": "KZ3",
+        "storey": "F2",
+        "sheet": "二层柱平法施工图",
+        "layer": "GTJ-柱",
+        "x": 12000.0,
+        "y": 3000.0,
+        "z": 4200.0,
+        "width": null,
+        "depth": null,
+        "height": 3600.0,
+        "thickness": null,
+        "x1": null,
+        "y1": null,
+        "x2": null,
+        "y2": null,
+        "z1": null,
+        "z2": null,
+        "diameter": null,
+        "raw_text": "KZ3（缺截面尺寸测试）",
+        "attributes": null
+      }
+    }
+  ],
+  "warnings": [
+    "表 `elements`：坐标按毫米识别并换算为米（×0.001）。",
+    "表 `elements`：截面/尺寸按毫米识别并换算为米（×0.001）。",
+    "2 行未进入模型（类别未映射或缺少显式几何/尺寸），见 unresolved_samples，禁止把识别数量直接当工程量。",
+    "本桥接只转录知识库中的显式类别与几何；冲突记录以原始来源复核为准，不替代 GTJ/GQI 客户端识别。"
+  ],
+  "assumptions": [
+    "KB_elements_0002: 柱高按所在楼层默认层高 4.20m",
+    "KB_elements_0006: 墙高按所在楼层默认层高 4.20m"
+  ],
+  "unit_assumptions": {
+    "coord_scale_by_table": {
+      "elements": 0.001
+    },
+    "geom_scale_by_table": {
+      "elements": 0.001
+    }
+  }
+}

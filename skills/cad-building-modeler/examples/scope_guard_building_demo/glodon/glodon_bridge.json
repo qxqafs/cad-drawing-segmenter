@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/glodon-bridge",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "project": "两层框架建筑（CAD 自动提取）",
   "storeys": [
     {
@@ -385,7 +385,7 @@
   },
   "revit_handoff": {
     "tool": "cad-building-modeler/revit-bridge",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "project": "两层框架建筑（CAD 自动提取）",
     "files": {
       "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -440,7 +440,7 @@
       "express_rules_checked": true,
       "validation_mode": "express+basic",
       "cache_hit": null,
-      "ifc_sha256": "935146a0e616d66fe3d5a3a3c54177722e8b5fe1f4a67e8b55d72df70295949d",
+      "ifc_sha256": "2fcced04f649240a5604c2cb62912d173f296b16b9981fed61d103d0554b485e",
       "basic_errors": [],
       "express_errors": []
     },

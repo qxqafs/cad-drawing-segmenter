@@ -3,7 +3,7 @@ name: cad-building-modeler
 description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割）先做图纸范围门控/误判拦截，再生成参数化三维建筑模型并导出算量成果：区分框架柱/构造柱/暗柱/端柱、框架梁/屋面框架梁/非框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋，以及给排水/消防/暖通/电气管道、风管、桥架、配管、设备。输出 Revit 友好 IFC4 模型与 `revit_handoff/` 桥接包、逐层 GTJ + 逐层逐专业 GQI 的 `glodon_cad/` 图纸包与识别前格式自检（Revit「文件→打开→IFC」→ 另存 .rvt → 广联达BIM算量 / Revit to GFC for GQI 导出 GFC → GTJ/GQI 导入）、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维示意 DXF、自然语言算量报告与预览图。用于“CAD→建筑模型→Revit→广联达算量/工程量核对”场景。
 ---
 
-# cad-building-modeler（v2.4.0）
+# cad-building-modeler（v2.5.0）
 
 > 配套技能：`cad-drawing-segmenter`（v1.3.0，同一插件仓库）先把整套 CAD 按图框/楼层/专业/图种切成单张图并建立系统图↔大样图↔平面图关联；本技能负责把分类后的图纸变成**可算量、可交换的参数化建筑模型**。
 
@@ -36,6 +36,14 @@ description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割
 > - **新增 11 张真实施工图风格验证图**（`scripts/make_realworld_building_dxf.py`，26 构件、未匹配 0、19 类）与 `tests/test_realworld_recognition.py` 8 项；`scripts/benchmark_v23.py`（仓库根）可复现耗时/识别统计。
 > - 已用 `ifcopenshell` 对示例运行完整 IFC4 schema + EXPRESS 校验（0 错误），DXF 用 ezdxf 审计（0 错误）；**尚未在 Windows Revit/广联达客户端实测**，导入后请按 `revit_handoff/revit_glodon_import_guide.md` 与 `glodon/glodon_import_guide.md` 的核对清单人工复核。
 
+> **v2.5.0** 新增 **识图知识库桥接（`kb_bridge.py`）**：把 WorkBuddy「CAD 图纸知识库」类前置识图技能的产出（DWG/DXF → 构件条目 SQLite + Markdown Wiki）接成建模输入，而不是另起一套建模：
+> - `kb_bridge.py --kb <知识库目录或.sqlite> --out ./kb_import`：自动探查 SQLite 表/列，识别含构件类别/名称的构件表；支持直接几何列、bbox、`geometry/attributes/properties` JSON；读取同目录 `*.md` Wiki 标题/摘要生成 `comprehension.md`；输出 `knowledge_spec.json`（即 `cad-building-modeler` 的 model_spec，可直接交给 `model_builder.py --spec`）。
+> - **显式几何才建模**：类别映射到 `CATEGORY_MAP`（KZ/GZ/AZ/DZ、KL/WKL/L/LL/JCL、LB、MQ/Q、M/JL/KT/ZJF 等前缀 + 中文类别词）；只接受显式坐标/端点/截面/直径（可解析 `300×700`、`h=120`、`DN100`、`M1021` 等标注），缺几何或缺类别不编造，进入 `kb_digest.json` 的 `unresolved_samples` 与 `comprehension.md` 待补全表。
+> - **单位与楼层**：按表统计自动识别 mm→m（坐标绝对值 >200 或尺寸中位数 >20 → ×0.001；标高/竖向 z 单独按 |z|>200 视为 mm），读取知识库 `storeys/floor` 表标高/层高；无楼层表时采用默认假设并明确警告；柱/墙缺省高度取所在楼层高并记录假设。
+> - **handoff JSON**：`--handoff <model_spec.json>` 可把人工或 AI 按 `references/model-schema.md` 补全后的标准 `storeys + elements` JSON 直接校验透传；`model_builder.py --spec kb_import/knowledge_spec.json --out out` 继续走范围门控→建模→Revit IFC4→GTJ/GQI 桥接，报告新增“识图知识库桥接（CAD Knowledge Base → model_spec）”来源块。
+> - **验证**：`make_kb_bridge_demo.py` 合成 SQLite（13 行，含 JSON geometry、mm 平面 + m 标高混合、楼层表）+ Wiki → **11 个构件、10 类、2 行待补全（未映射类别 1 / 缺截面 1）**；柱/梁/板/墙/门窗/给水管道/风管/配电箱均进入模型；GTJ F1/F2 与 GQI 给排水/暖通/电气静态自检通过、IFC 0 校验错误。`tests/test_kb_bridge.py` 7 项；全部测试合计 **65 项通过**（58 + 7）。
+> - **边界**：公开的 WorkBuddy 分享页（`skill_2124778957772251136`，v1.0.0）只提供技能说明，没有 SQLite 表结构与技能包；桥接按常见列名自动探查并支持 handoff JSON，真实技能输出的表结构需拿到实际知识库后再回归验证，不能假定字段完全一致。
+>
 > **v2.4.0** 按 B 站 `BV1AAkpzZEJb` 简介的 CAD 应用做法（116,312 图元/72 张内装子图、按图层语义归类、发现误判改规则重跑、楼梯图 682 柱归零、识别量≠工程量）新增**图纸范围门控 + 误判拦截可追溯**：
 > - **图种/图名门控**（`_sheet_scope`）：内装子图（内装/天花/铺装/家具/立面）、楼梯/节点详图、大样图、门窗表、结构总说明不产出主模型构件；柱/梁/板/基础平面只接收匹配角色，跨图种混入的门/板/柱/墙/管道标注被拦截。
 > - **系统图限制**：系统图仅保留带轴线/标高差的竖向立管与设备，拒绝水平管段与“系统示意”文字；只有设备的消防 GQI 文件不再被静态自检误报缺 `GQI-消防` 图层。
@@ -45,6 +53,7 @@ description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割
 
 ## 标准流程（对应 AI 算量平台建模方式）
 
+0. **（可选）前置识图知识库**：若环境中有 WorkBuddy「CAD 图纸知识库」类技能，先用它把 DWG/DXF 读成构件条目 SQLite + Markdown Wiki；再 `kb_bridge.py --kb <知识库目录或.sqlite> --out ./kb_import` 得到 `knowledge_spec.json` / `comprehension.md` / `kb_digest.json`，直接 `model_builder.py --spec ./kb_import/knowledge_spec.json --out out` 建模；缺几何/类别未映射的记录按 `comprehension.md` 补全为 handoff JSON 后再导入。没有该技能时跳过本步，走下面 1–2 的 DXF 规则提取。
 1. **图纸分类**：`cad-drawing-segmenter.py --input 整套图.dxf --out seg_out`  
    得到 `segments/*.dxf`、`result.json`、`relations.json`；系统图/平面图/大样图关联和安装三图对应链已在 `relations.json`。
 2. **构件识别 → `model.json`**：
@@ -80,8 +89,9 @@ python3 tests/test_model_builder.py    # 8 项（v2.4 演示模型/Revit/广联�
 python3 tests/test_complex_building.py # 5 项（63 张复杂综合楼端到端验证）
 python3 tests/test_realworld_recognition.py # 8 项（11 张真实施工图风格/脏数据验证）
 python3 tests/test_scope_guard.py      # 8 项（26 张图纸范围门控/误判拦截验证）
+python3 tests/test_kb_bridge.py        # 7 项（识图知识库 SQLite+Wiki 桥接→建模验证）
 python3 tests/test_segmenter.py        # 29 项（原能力回归）
-python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统计基准（合计 58 项测试通过）
+python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统计基准（合计 65 项测试通过）
 ```
 
 实测演示输出（`examples/building_demo/`）：23 张图纸全部正确分类；楼层 `BASE -1.8/1.8`、`F1 0.0/3.6`、`F2 3.6/3.6`；提取 150 个构件、未匹配标注 0；土建/建筑 109 个（框架柱 24、框架梁 17、屋面框架梁 17、基础梁 5、现浇板 12、独立基础 12、剪力墙 2、砌体墙 8、门 4、窗 6、楼梯 2），安装 41 个；混凝土 122.484 m³、砌体 47.658 m³、模板 1310.98 m²、钢筋 15303.774 kg、安装长度 572.2 m；IFC 含 458 个 `IfcReinforcingBar` 实体，ifcopenshell 校验 0 错误；`glodon_cad/` 含 3 个单层 GTJ 文件 + 8 个单层单专业 GQI 文件，审计全部通过。
@@ -141,6 +151,8 @@ python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统�
 
 | 脚本 | 作用 |
 |---|---|
+| `scripts/kb_bridge.py` | **v2.5 识图知识库桥接**：SQLite（自动表/列探查）+ Markdown Wiki + handoff JSON → `knowledge_spec.json` / `comprehension.md` / `kb_digest.json`；只转录显式几何，缺项待补全 |
+| `scripts/make_kb_bridge_demo.py` | 生成合成识图知识库演示（SQLite 13 行 + Wiki）用于桥接回归 |
 | `scripts/model_schema.py` | 构件分类表 `CATEGORY_MAP`、校验、几何约定、默认设置 |
 | `scripts/quantities.py` | 钢筋解析、逐构件工程量与公式 |
 | `scripts/cad_extract.py` | 从 `cad_segmenter` 输出目录提取 `model.json`（v2.3：归一化/多行梁聚类/无轴号坐标推断/原位标注/楼层表/端柱暗柱别名） |
@@ -163,4 +175,5 @@ python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统�
 2. **模型精度**：参数化直棱柱/圆柱模型，不处理异形梁板、斜屋面、曲面、复杂节点；墙体洞口仅扣宿主门洞窗洞；板/梁重叠未做自动扣减（与 GTJ 的扣减规则不同，差异需在 GTJ 中复核）。
 3. **配筋**：是估算/核对口径，不做钢筋翻样、搭接分区、弯起筋、拉筋、措施筋；IFC 物理钢筋只展示柱/梁主要纵筋，完整钢筋信息在 `rebar_schedule.csv` 与 `Pset_Glodon/RebarSummary`。
 4. **Revit 与广联达**：没有 Windows Revit/GTJ/GQI 客户端实测；`glodon_recognition_check` 是静态格式自检（DXF 结构、图层、标注语法），只能证明文件“按公开帮助格式准备就绪”，不能替代在 GTJ/GQI 中实际点选识别，不承诺“导入即 100% 正确”；Revit 插件 `广联达BIM算量`、`Revit to GFC for GQI` 的可用性与版本相关（公开帮助常见支持 Revit 2015–2023），请先在 G+工作台→软件管家确认；IFC 走 GFC 的保真度取决于 Revit/样板/广联达插件版本。`.GTJ/.GQI/.gfc2/.gshmd` 不会生成。IFC 默认只做 schema/基础规则快速校验，需要 EXPRESS 时在 `model_builder.py`/`export_revit_bridge.py` 加 `--strict-ifc`；结果按 IFC 哈希缓存，报告会如实写校验模式。
-5. **参考来源**：B 站 `BV1FJs46rEHd`（Rudy的数字分身「AI 自动算量建模完整演示」）及同账号的 `BV1wdkSzTEJK`、`BV1s4mfz1Ek5` 展示的是其 AI 算量平台的流程（CAD 分类、多专业并行识别、自建三维模型、导出清单）；v2.3 另参考 B 站 BIMMAKE CAD 识别 `av523708486`、柱大样 `BV1se411d7CP`、建模顺序 `BV1fy4y1d7nh`、梁标注提取 `av50040414`、同名梁/跨号 `BV15N411T7Qq`、ArchFlow `BV1RDNV6VEyG`、图框分割 `BV1ue4BeEEnm`，以及 GTJ2025 板识别帮助与广联达 CAD 翻模顺序公开文章。本技能只借鉴流程与操作要点，不复刻其软件，也不声称与其有合作。广联达格式与导入方式来自公开帮助/服务新干线与 `gfc.glodon.com` 公开 GFC 标准说明。
+5. **识图知识库桥接边界（v2.5）**：`kb_bridge.py` 只做“结构化转录 + 单位/楼层/类别映射 + 待补全记录”，不替代前置识图技能的 DWG 解析；公开分享页未提供 WorkBuddy 技能包的 SQLite 表结构/源码，自动探查覆盖常见列名与 JSON 几何，真实技能包接入后仍需用实际数据库做一次回归；缺少坐标/端点/截面/直径的条目不会进入模型，禁止把知识库记录数当构件数或工程量。
+6. **参考来源**：B 站 `BV1FJs46rEHd`（Rudy的数字分身「AI 自动算量建模完整演示」）及同账号的 `BV1wdkSzTEJK`、`BV1s4mfz1Ek5` 展示的是其 AI 算量平台的流程（CAD 分类、多专业并行识别、自建三维模型、导出清单）；v2.3 另参考 B 站 BIMMAKE CAD 识别 `av523708486`、柱大样 `BV1se411d7CP`、建模顺序 `BV1fy4y1d7nh`、梁标注提取 `av50040414`、同名梁/跨号 `BV15N411T7Qq`、ArchFlow `BV1RDNV6VEyG`、图框分割 `BV1ue4BeEEnm`，以及 GTJ2025 板识别帮助与广联达 CAD 翻模顺序公开文章。本技能只借鉴流程与操作要点，不复刻其软件，也不声称与其有合作。v2.4 参考 `BV1AAkpzZEJb`（元知同学《我把CAD图纸喂给workbuddy，从此再没一张张翻过图》）简介；v2.5 另参考其简介中的 WorkBuddy 技能分享页「CAD 图纸知识库」（`https://www.workbuddy.cn/share/asset?shareCode=w9i1MRkK4VDeGrcsmOJV7h&sig=dc8x04H3iQ7U5JzE`，仅公开说明，未获取内部源码）。广联达格式与导入方式来自公开帮助/服务新干线与 `gfc.glodon.com` 公开 GFC 标准说明。

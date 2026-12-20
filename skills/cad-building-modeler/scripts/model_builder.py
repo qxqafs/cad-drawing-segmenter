@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.4.0
+model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.5.0
 
 用法：
   python3 model_builder.py --spec model.json --out ./out
@@ -69,6 +69,18 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
         f"- 钢筋：**{_fmt(t['rebar_kg'])} kg**（{_fmt(t['rebar_kg']/1000.0)} t）；钢构件/管道/风管重量：{_fmt(t['weight_kg'])} kg",
         f"- 安装：管道/风管/桥架/配管长度 {_fmt(t['length_m'])} m；表面积 {_fmt(t['surface_m2'])} m²；设备/阀门 {int(t['count'])} 台/个",
         f"- 生成文件：IFC {'已生成' if ifc_ok else '未生成'}；广联达分层 DXF 已生成；桥接表 {manifest['counts']['elements']} 行；预览图 {'已生成' if preview_ok else '未生成'}",
+    ]
+    kb = (model.get("meta") or {}).get("knowledge_base")
+    if isinstance(kb, dict) and kb:
+        lines += [
+            "",
+            "### 识图知识库桥接（CAD Knowledge Base → model_spec）",
+            "",
+            f"- 来源：`{kb.get('source_type', '')}` {kb.get('source', '')}；知识库候选 {kb.get('candidate_rows', 0)} 行 → 进入模型 **{kb.get('mapped_elements', len(model['elements']))}** 个构件；待补全 {kb.get('unresolved_rows', 0)} 行。",
+            f"- 图纸/来源 {len(kb.get('sheets') or [])} 个；图层 {len(kb.get('layers') or [])} 个；Markdown Wiki {len(kb.get('wiki_files') or [])} 个；类别：{('、'.join(f'{k} {v}' for k, v in sorted((kb.get('categories') or {}).items())) or '见构件统计')}。",
+            "- 桥接原则：只转录知识库中显式给出的类别与几何，缺失坐标/端点/截面/直径的记录不编造尺寸；识别数量不等于工程量，楼层标高与层高仍需按施工图楼层表复核。",
+        ]
+    lines += [
         "",
         "## 二、构件分类统计（区分种类与结构类型）",
         "",
@@ -351,7 +363,7 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
 
 
 def main(argv: List[str] = None) -> int:
-    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.4.0）")
+    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.5.0）")
     ap.add_argument("--spec", help="模型参数 JSON（model.json / model_spec.json）")
     ap.add_argument("--segment-dir", help="cad_segmenter 输出目录（含 result.json 与 segments/*.dxf），自动提取构件后建模")
     ap.add_argument("--out", "-o", default="./building_model_out", help="输出目录")

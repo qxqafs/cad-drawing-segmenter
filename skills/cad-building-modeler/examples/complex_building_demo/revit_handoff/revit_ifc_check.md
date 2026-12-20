@@ -1,4 +1,4 @@
-# Revit / IFC 预检报告（v2.4.0）
+# Revit / IFC 预检报告（v2.5.0）
 
 - 项目：四层框架-剪力墙综合楼（CAD 自动提取）
 - IFC 文件：`revit_import.ifc`（2207470 字节）

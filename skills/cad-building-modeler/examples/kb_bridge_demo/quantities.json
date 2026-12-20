@@ -1,0 +1,441 @@
+{
+  "meta": {
+    "tool": "cad-building-modeler/quantities",
+    "version": "2.5.0",
+    "basis": "江西省2024清单计价规范、江西省2017定额",
+    "region": "江西",
+    "settings": {
+      "units": "m",
+      "concrete_cover_mm": 25,
+      "stirrup_hook_factor": 11.9,
+      "bar_anchor_factor": 35,
+      "rebar_kg_per_m_factor": 0.00617,
+      "dense_zone_min_m": 0.5,
+      "dense_zone_height_factor": 1.5,
+      "steel_pipe_thickness_mm": 3.0,
+      "region": "江西",
+      "quota_basis": "江西省2024清单计价规范、江西省2017定额",
+      "stairs_rise_m": 0.15,
+      "stairs_tread_m": 0.28
+    },
+    "note": "参数化估算口径；所有公式见 by_element[id].formulas；结算以广联达内置规则与地方定额为准。"
+  },
+  "by_element": {
+    "KB_elements_0001": {
+      "concrete_m3": 1.512,
+      "formwork_m2": 10.08,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 4.2,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "柱混凝土 V=0.6×0.6×4.2=1.512m³；模板=(2×(0.6+0.6))×4.2=10.080m²"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 0.0,
+      "unit": "m³"
+    },
+    "KB_elements_0002": {
+      "concrete_m3": 0.16800000000000004,
+      "formwork_m2": 3.3600000000000003,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 4.2,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "柱混凝土 V=0.2×0.2×4.2=0.168m³；模板=(2×(0.2+0.2))×4.2=3.360m²"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 0.0,
+      "unit": "m³"
+    },
+    "KB_elements_0003": {
+      "concrete_m3": 1.296,
+      "formwork_m2": 8.64,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 3.6,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "柱混凝土 V=0.6×0.6×3.6=1.296m³；模板=(2×(0.6+0.6))×3.6=8.640m²"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 0.0,
+      "unit": "m³"
+    },
+    "KB_elements_0004": {
+      "concrete_m3": 1.26,
+      "formwork_m2": 10.2,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 6.0,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "梁混凝土 V=0.3×0.7×6.000=1.260m³；模板=(2×0.7+0.3)×6.000=10.200m²"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 0.0,
+      "unit": "m³"
+    },
+    "KB_elements_0005": {
+      "concrete_m3": 3.5999999999999996,
+      "formwork_m2": 32.64,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 0.0,
+      "area_m2": 30.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "板混凝土 V=6.0×5.0×0.12=3.600m³；模板=30.000+2×(6.0+5.0)×0.12=32.640m²"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 0.0,
+      "unit": "m³"
+    },
+    "KB_elements_0006": {
+      "concrete_m3": 0.0,
+      "formwork_m2": 42.0,
+      "rebar_kg": 0.0,
+      "masonry_m3": 4.2,
+      "length_m": 5.0,
+      "area_m2": 21.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "墙砌体 V=(5.000×4.2-洞口面积0.000)×0.2=4.200m³；模板/抹灰面积=2×5.000×4.2-2×0.000=42.000m²"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 0.0,
+      "unit": "m³"
+    },
+    "KB_elements_0007": {
+      "concrete_m3": 0.0,
+      "formwork_m2": 0.0,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 0.0,
+      "area_m2": 2.25,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 1.0,
+      "formulas": [
+        "窗 1.5×1.5=2.250m²，1 樘"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 0.0,
+      "unit": "樘"
+    },
+    "KB_elements_0008": {
+      "concrete_m3": 0.0,
+      "formwork_m2": 0.0,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 0.0,
+      "area_m2": 2.1,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 1.0,
+      "formulas": [
+        "门 1.0×2.1=2.100m²，1 樘"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 0.0,
+      "unit": "樘"
+    },
+    "KB_elements_0009": {
+      "concrete_m3": 0.0,
+      "formwork_m2": 0.0,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 5.0,
+      "area_m2": 0.0,
+      "surface_m2": 1.5707963267948966,
+      "weight_kg": 35.8803,
+      "count": 1.0,
+      "formulas": [
+        "给水管道长度 L=5.000m，DN100；表面积 π×0.100×5.000=1.571m²；钢管重 0.02466×(100-3)×3×5.000=35.88kg"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 35.88,
+      "unit": "m"
+    },
+    "KB_elements_0010": {
+      "concrete_m3": 0.0,
+      "formwork_m2": 0.0,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 4.0,
+      "area_m2": 11.2,
+      "surface_m2": 11.2,
+      "weight_kg": 65.93999999999998,
+      "count": 1.0,
+      "formulas": [
+        "通风风管 1000×400×4.000m；展开面积=2×(1.0+0.4)×4.000=11.200m²；钢板重=11.200×0.75mm×7850=65.94kg"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 65.94,
+      "unit": "m"
+    },
+    "KB_elements_0011": {
+      "concrete_m3": 0.0,
+      "formwork_m2": 0.0,
+      "rebar_kg": 0.0,
+      "masonry_m3": 0.0,
+      "length_m": 0.0,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 1.0,
+      "formulas": [
+        "配电箱设备 ZJF1 外形 0.8×0.3×1.2m，1 台/套"
+      ],
+      "rebar_details": [],
+      "unit_weight_kg": 0.0,
+      "unit": "台/个"
+    }
+  },
+  "summary": {
+    "totals": {
+      "concrete_m3": 7.836,
+      "formwork_m2": 106.92,
+      "rebar_kg": 0.0,
+      "masonry_m3": 4.2,
+      "length_m": 32.0,
+      "area_m2": 66.55,
+      "surface_m2": 12.771,
+      "weight_kg": 101.82,
+      "count": 5.0,
+      "wire_length_m": 0.0,
+      "steel_mass_kg": 101.82
+    },
+    "by_storey": {
+      "F1": {
+        "concrete_m3": 6.54,
+        "formwork_m2": 98.28,
+        "rebar_kg": 0.0,
+        "masonry_m3": 4.2,
+        "length_m": 28.4,
+        "area_m2": 66.55,
+        "surface_m2": 12.771,
+        "weight_kg": 101.82,
+        "count": 5.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 101.82
+      },
+      "F2": {
+        "concrete_m3": 1.296,
+        "formwork_m2": 8.64,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 3.6,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0
+      }
+    },
+    "by_category": {
+      "构造柱": {
+        "concrete_m3": 0.168,
+        "formwork_m2": 3.36,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 4.2,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 1
+      },
+      "框架柱": {
+        "concrete_m3": 2.808,
+        "formwork_m2": 18.72,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 7.8,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 2
+      },
+      "框架梁": {
+        "concrete_m3": 1.26,
+        "formwork_m2": 10.2,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 6.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 1
+      },
+      "现浇板": {
+        "concrete_m3": 3.6,
+        "formwork_m2": 32.64,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 30.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 1
+      },
+      "砌体墙": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 42.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 4.2,
+        "length_m": 5.0,
+        "area_m2": 21.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 1
+      },
+      "窗": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 2.25,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 1.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 1
+      },
+      "给水管道": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 5.0,
+        "area_m2": 0.0,
+        "surface_m2": 1.571,
+        "weight_kg": 35.88,
+        "count": 1.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 35.88,
+        "count_elements": 1
+      },
+      "通风风管": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 4.0,
+        "area_m2": 11.2,
+        "surface_m2": 11.2,
+        "weight_kg": 65.94,
+        "count": 1.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 65.94,
+        "count_elements": 1
+      },
+      "配电箱": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 1.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 1
+      },
+      "门": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 2.1,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 1.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 1
+      }
+    },
+    "by_discipline": {
+      "architecture": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 42.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 4.2,
+        "length_m": 5.0,
+        "area_m2": 25.35,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 2.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 3
+      },
+      "mep": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 9.0,
+        "area_m2": 11.2,
+        "surface_m2": 12.771,
+        "weight_kg": 101.82,
+        "count": 3.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 101.82,
+        "count_elements": 3
+      },
+      "structure": {
+        "concrete_m3": 7.836,
+        "formwork_m2": 64.92,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 18.0,
+        "area_m2": 30.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 5
+      }
+    }
+  }
+}
