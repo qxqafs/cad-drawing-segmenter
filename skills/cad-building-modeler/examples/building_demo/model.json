@@ -1,10 +1,10 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "project": "两层框架建筑（CAD 自动提取）",
     "generated_at": "2026-12-21",
-    "source_segment_dir": "/tmp/building_seg_out",
+    "source_segment_dir": "skills/cad-building-modeler/examples/building_demo",
     "extraction": {
       "sheets": 23,
       "elements": 150,
@@ -28,6 +28,13 @@
     "stairs_tread_m": 0.28
   },
   "storeys": [
+    {
+      "id": "BASE",
+      "name": "基础层",
+      "elevation": -1.8,
+      "height": 1.8,
+      "convention": "基础底面标高"
+    },
     {
       "id": "F1",
       "name": "一层",
@@ -701,12 +708,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 0.0,
         "y": 0.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -722,7 +729,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-01",
+      "id": "BASE-FDN-01",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -730,12 +737,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 0.0,
         "y": 4.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -751,7 +758,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-02",
+      "id": "BASE-FDN-02",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -759,12 +766,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 0.0,
         "y": 8.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -780,7 +787,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-03",
+      "id": "BASE-FDN-03",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -788,12 +795,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 4.0,
         "y": 0.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -809,7 +816,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-04",
+      "id": "BASE-FDN-04",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -817,12 +824,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ02",
       "geometry": {
         "x": 4.0,
         "y": 4.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.4,
         "depth": 2.4,
         "height": 0.7
@@ -838,7 +845,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-05",
+      "id": "BASE-FDN-05",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -846,12 +853,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 4.0,
         "y": 8.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -867,7 +874,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-06",
+      "id": "BASE-FDN-06",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -875,12 +882,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 8.0,
         "y": 0.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -896,7 +903,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-07",
+      "id": "BASE-FDN-07",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -904,12 +911,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ02",
       "geometry": {
         "x": 8.0,
         "y": 4.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.4,
         "depth": 2.4,
         "height": 0.7
@@ -925,7 +932,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-08",
+      "id": "BASE-FDN-08",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -933,12 +940,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 8.0,
         "y": 8.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -954,7 +961,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-09",
+      "id": "BASE-FDN-09",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -962,12 +969,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 12.0,
         "y": 0.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -983,7 +990,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-10",
+      "id": "BASE-FDN-10",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -991,12 +998,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 12.0,
         "y": 4.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -1012,7 +1019,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-11",
+      "id": "BASE-FDN-11",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1020,12 +1027,12 @@
       "kind": "footing",
       "category": "独立基础",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "DJ01",
       "geometry": {
         "x": 12.0,
         "y": 8.0,
-        "z": 0.0,
+        "z": -1.8,
         "width": 2.0,
         "depth": 2.0,
         "height": 0.6
@@ -1041,7 +1048,7 @@
         "layer": "GTJ-基础"
       },
       "confidence": 0.94,
-      "id": "F1-FDN-12",
+      "id": "BASE-FDN-12",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1049,7 +1056,7 @@
       "kind": "beam",
       "category": "基础梁",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "JCL1",
       "geometry": {
         "x1": 0.0,
@@ -1075,7 +1082,7 @@
         "layer": "GTJ-基础梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-01",
+      "id": "BASE-BEAM-01",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1083,7 +1090,7 @@
       "kind": "beam",
       "category": "基础梁",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "JCL2",
       "geometry": {
         "x1": 4.0,
@@ -1109,7 +1116,7 @@
         "layer": "GTJ-基础梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-02",
+      "id": "BASE-BEAM-02",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1117,7 +1124,7 @@
       "kind": "beam",
       "category": "基础梁",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "JCL3",
       "geometry": {
         "x1": 8.0,
@@ -1143,7 +1150,7 @@
         "layer": "GTJ-基础梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-03",
+      "id": "BASE-BEAM-03",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1151,7 +1158,7 @@
       "kind": "beam",
       "category": "基础梁",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "JCL4",
       "geometry": {
         "x1": 0.0,
@@ -1177,7 +1184,7 @@
         "layer": "GTJ-基础梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-04",
+      "id": "BASE-BEAM-04",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1185,7 +1192,7 @@
       "kind": "beam",
       "category": "基础梁",
       "discipline": "structure",
-      "storey": "F1",
+      "storey": "BASE",
       "name": "JCL5",
       "geometry": {
         "x1": 0.0,
@@ -1211,7 +1218,7 @@
         "layer": "GTJ-基础梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-05",
+      "id": "BASE-BEAM-05",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1965,7 +1972,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-06",
+      "id": "F1-BEAM-01",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -1999,7 +2006,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-07",
+      "id": "F1-BEAM-02",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2033,7 +2040,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-08",
+      "id": "F1-BEAM-03",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2067,7 +2074,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-09",
+      "id": "F1-BEAM-04",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2101,7 +2108,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-10",
+      "id": "F1-BEAM-05",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2135,7 +2142,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-11",
+      "id": "F1-BEAM-06",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2169,7 +2176,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-12",
+      "id": "F1-BEAM-07",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2203,7 +2210,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-13",
+      "id": "F1-BEAM-08",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2237,7 +2244,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-14",
+      "id": "F1-BEAM-09",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2271,7 +2278,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-15",
+      "id": "F1-BEAM-10",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2305,7 +2312,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-16",
+      "id": "F1-BEAM-11",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2339,7 +2346,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-17",
+      "id": "F1-BEAM-12",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2373,7 +2380,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-18",
+      "id": "F1-BEAM-13",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2407,7 +2414,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-19",
+      "id": "F1-BEAM-14",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2441,7 +2448,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-20",
+      "id": "F1-BEAM-15",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2475,7 +2482,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-21",
+      "id": "F1-BEAM-16",
       "material": "reinforced_concrete",
       "tags": []
     },
@@ -2509,7 +2516,7 @@
         "layer": "GTJ-梁"
       },
       "confidence": 0.93,
-      "id": "F1-BEAM-22",
+      "id": "F1-BEAM-17",
       "material": "reinforced_concrete",
       "tags": []
     },

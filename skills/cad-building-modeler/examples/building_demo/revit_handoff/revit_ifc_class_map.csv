@@ -7,9 +7,10 @@ IfcSlab,12,楼板 / Floors,GTJ 现浇板/悬挑板,类型名含现浇板
 IfcWall,10,墙 / Walls,GTJ 剪力墙/砌体墙,IfcWall SHEAR → 剪力墙；STANDARD + 砌体材质 → 砌体墙
 IfcCableCarrierSegment,8,电缆桥架 / Cable Trays,GQI 电缆桥架,CONDUITSEGMENT 子类型建议在 IFC 选项映射为电线管 Conduits
 IfcWindow,6,窗 / Windows,GTJ 窗,墙体带 IfcOpeningElement 洞口
-IfcBuildingElementProxy,4,常规模型 / Generic Models,GQI 其他设备（需在构件转化中指定类别）,空调机组等无更精确 IFC 类的设备
 IfcDoor,4,门 / Doors,GTJ 门,墙体带 IfcOpeningElement 洞口
 IfcDuctSegment,4,风管 / Ducts,GQI 空调风/防排烟/通风风管,Revit 类别映射需支持 Ducts
+IfcBuildingElementProxy,2,常规模型 / Generic Models,GQI 其他设备（需在构件转化中指定类别）,空调机组等无更精确 IFC 类的设备
+IfcElectricDistributionBoard,2,电气设备 / Electrical Equipment,GQI 配电箱/弱电箱/消防控制主机,按类型名与 IfcDistributionSystem 区分强电/弱电/火灾报警
 IfcStair,2,楼梯 / Stairs,GTJ 楼梯,直跑楼梯
-IfcElectricDistributionBoard,1,电气设备 / Electrical Equipment,GQI 配电箱/弱电箱,配电箱
+IfcFan,1,机械设备 / Mechanical Equipment,GQI 通风/防排烟风机设备,风机（排烟风机/送风机按类型名区分）
 IfcValve,1,管道附件 / Pipe Accessories,GQI 阀门,闸阀/止回阀按名称映射

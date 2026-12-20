@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-quantities.py — 从参数化建筑模型计算土建/钢筋/模板/安装工程量（v2.1.0）
+quantities.py — 从参数化建筑模型计算土建/钢筋/模板/安装工程量（v2.2.0）
 
 计算口径为“参数化估算/建模核对量”，公式全部显式写入 q["formulas"] 便于溯源：
   - 混凝土体积 V = 截面面积 × 长度/高度；墙/板扣减同楼层宿主洞口。
@@ -461,7 +461,7 @@ def compute_quantities(model: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "meta": {
             "tool": "cad-building-modeler/quantities",
-            "version": "2.1.0",
+            "version": "2.2.0",
             "basis": settings.get("quota_basis", "江西省2024清单计价规范、江西省2017定额"),
             "region": settings.get("region", "江西"),
             "settings": settings,

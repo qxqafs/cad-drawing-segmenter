@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.1.0）
+export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.2.0）
 
 产物（写入 <out>/revit_handoff/）：
   revit_import.ifc               供 Revit「文件 → 打开 → IFC」打开的 IFC4 模型
@@ -38,8 +38,8 @@ IFC_CLASS_MAP: Dict[str, Tuple[str, str, str]] = {
     "IfcDuctSegment": ("风管 / Ducts", "GQI 空调风/防排烟/通风风管", "Revit 类别映射需支持 Ducts"),
     "IfcCableCarrierSegment": ("电缆桥架 / Cable Trays", "GQI 电缆桥架", "CONDUITSEGMENT 子类型建议在 IFC 选项映射为电线管 Conduits"),
     "IfcValve": ("管道附件 / Pipe Accessories", "GQI 阀门", "闸阀/止回阀按名称映射"),
-    "IfcFan": ("机械设备 / Mechanical Equipment", "GQI 暖通设备", "风机"),
-    "IfcElectricDistributionBoard": ("电气设备 / Electrical Equipment", "GQI 配电箱/弱电箱", "配电箱"),
+    "IfcFan": ("机械设备 / Mechanical Equipment", "GQI 通风/防排烟风机设备", "风机（排烟风机/送风机按类型名区分）"),
+    "IfcElectricDistributionBoard": ("电气设备 / Electrical Equipment", "GQI 配电箱/弱电箱/消防控制主机", "按类型名与 IfcDistributionSystem 区分强电/弱电/火灾报警"),
     "IfcBuildingElementProxy": ("常规模型 / Generic Models", "GQI 其他设备（需在构件转化中指定类别）", "空调机组等无更精确 IFC 类的设备"),
 }
 
@@ -58,6 +58,7 @@ GLODON_KEYWORDS: Dict[str, List[str]] = {
     "空调风管": ["空调风管", "空调风"], "防排烟风管": ["防排烟风管", "防排烟"], "通风风管": ["通风风管", "通风"],
     "电缆桥架": ["电缆桥架", "桥架"], "电气配管": ["电气配管", "配管"],
     "配电箱": ["配电箱"], "弱电设备": ["弱电设备"], "暖通设备": ["暖通设备"], "消防设备": ["消防设备"],
+    "消防电设备": ["消防电设备", "消防控制", "火灾报警"], "给水设备": ["给水设备", "水泵"],
     "阀门": ["阀门"], "给水设备": ["给水设备"], "消防电设备": ["消防电设备"],
 }
 

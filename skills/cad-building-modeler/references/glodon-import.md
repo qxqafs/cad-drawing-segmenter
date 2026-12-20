@@ -1,4 +1,4 @@
-# 广联达 GTJ / GQI 导入事实与操作（v2.1.0）
+# 广联达 GTJ / GQI 导入事实与操作（v2.2.0）
 
 ## 1. 公开资料结论（截至 2026-12）
 
@@ -20,23 +20,34 @@
 | `glodon_workbook.xlsx` | 上述 4 张表的 Excel 版本（带表头样式、冻结首行、筛选） |
 | `glodon_bridge.json` | 计数、文件清单、导入路径、`native_binary_written: false`、验证状态 |
 | `glodon_import_guide.md` | 按广联达菜单逐步导入 + 楼层表 + 核对清单 + 边界 |
+| `glodon_recognition_check.md` / `.json` | 识别前静态格式自检（v2.2）：逐 DXF audit、图层、梁集中标注、GQI 标签对齐；不是客户端实测 |
 
-上级目录同时有 `glodon_cad_import.dxf`（每层一张平面，单位 mm，1m=1000；1:100）与 `building_model.ifc`。
+上级目录同时有：`glodon_cad/`（**v2.2 推荐**：逐层 GTJ + 逐层逐专业 GQI，见下）、`glodon_cad_import.dxf`（全楼层汇总兼容图，单位 mm，1m=1000；1:100）与 `building_model.ifc`。
 
-## 3. 图层约定（`glodon_cad_import.dxf`）
+### 2.1 `glodon_cad/` 逐层逐专业文件包（v2.2.0）
+
+| 文件 | 内容 |
+|---|---|
+| `GTJ-BASE.dxf` / `GTJ-F1.dxf` … / `GTJ-RF.dxf` | 每层一张，**只含该层土建/建筑构件**；独立基础/条形基础/筏板/承台/桩/基础梁放 `GTJ-BASE.dxf`（对应基础层）；原点与轴网统一、单位 mm |
+| `GQI-F1-给排水.dxf`、`GQI-F1-暖通.dxf`、`GQI-F1-电气.dxf`、`GQI-F1-消防.dxf`、`GQI-F1-消防电.dxf` | 每层按 5 个安装专业拆分（屋面层无安装构件不出文件）；无该专业构件时也不出空文件 |
+| `glodon_cad_package.json` | 每个文件对应的软件、楼层、专业、构件数、图层清单 |
+
+> 为什么拆：GTJ 按楼层识别构件，全楼层叠在一张 DXF 容易串层/遮挡；GQI 按专业识别，给排水/电气/消防/消防电混在一张图会增加选层与系统归属错误。逐层逐专业文件让每次“添加图纸→提取”→ 只面对一个楼层、一个专业。
+
+## 3. 图层与标注约定（v2.2.0）
 
 ### GTJ 图层
 
 | 图层 | 内容 | 标注示例 |
 |---|---|---|
-| `GTJ-轴网` | 轴线 + A1 交点文字 + 每层标题 | `A1`、`楼层：一层 标高 0.000m` |
+| `GTJ-轴网` | 轴线 + A1 交点文字 + 单层标题 | `A1`、`楼层：一层 标高 0.000m` |
 | `GTJ-柱边线` / `GTJ-柱标注` | 柱截面矩形 / 柱编号+截面 | `KZ1 500×500` |
-| `GTJ-梁边线` / `GTJ-梁标注` | 梁平面矩形 / 编号+截面+类型 | `KL1 300×700 框架梁` |
-| `GTJ-基础梁` | 基础梁矩形 + 标注 | `JCL1 300×700 基础梁` |
-| `GTJ-板边线` / `GTJ-板标注` | 板区格 / 板编号+厚度+类型 | `LB1 h=120 现浇板` |
+| `GTJ-梁边线` / `GTJ-梁标注` | 梁平面矩形 / **多行平法集中标注**：`KL1(1) 300×700`、`C8@100/200(2)`、`4C25;6C25`（有侧面筋加 `G4C12`） | 对应 GTJ「提取边线」+「提取集中标注/自动提取标注」 |
+| `GTJ-基础梁` | 基础梁矩形 + 多行集中标注（同上） | `JCL1(1) 300×700` / `C8@100/200(2)` / `4C25;4C25` |
+| `GTJ-板边线` / `GTJ-板标注` | 板区格 / 板编号+厚度 | `LB1 h=120`（悬挑 `XB1 h=100`，屋面板 `WB1 h=120`） |
 | `GTJ-墙边线` / `GTJ-墙标注` | 墙线 / 编号+厚度+类型 | `Q1 200 剪力墙`、`MQ1 200 砌体墙` |
-| `GTJ-基础` | 独立基础/承台/桩轮廓 + 标注 | `DJ01 2000×2000×600` |
-| `GTJ-门` / `GTJ-窗` / `GTJ-楼梯` | 门窗线、楼梯轮廓 + 标注 | `M1021`、`C1518`、`LT1` |
+| `GTJ-基础` | 独立基础/条形基础/筏板/承台/桩轮廓 + 编号尺寸；桩带直径与桩长 | `DJ01 2000×2000×600`、`CT1 2400×2400×1000`、`ZH1 D600 L12000` |
+| `GTJ-门` / `GTJ-窗` / `GTJ-楼梯` | 闭合洞口矩形 + 编号尺寸 / 楼梯轮廓+尺寸 | `M1021 1000×2100`、`C1518 1500×1800`、`LT1 2600×4800` |
 
 ### GQI 图层
 
@@ -50,8 +61,10 @@
 | `GQI-防排烟` | 防排烟风管 | `PY-1 800×500` |
 | `GQI-通风` | 通风风管 | `TF-1 630×320` |
 | `GQI-强电` / `GQI-弱电` / `GQI-火灾报警` | 桥架（矩形双线 + 规格） | `AL1-TR 200×100`、`RD1-TR 100×50` |
-| `GQI-配管` | 电气配管（单线 + PC 管径） | `AL1-WL PC25` |
-| `GQI-设备` / `GQI-阀门` | 设备/配电箱/风机/阀门 | `AL1 配电箱`、`KT1 空调机组` |
+| `GQI-配管` / `GQI-弱电配管` / `GQI-火灾报警配管` | 电气配管（按强电/弱电/火灾报警分层，单线 + 管材管径） | `AL1-WL PC25`、`RD1-WL PC20`、`FAS-WL PC20` |
+| `GQI-设备` / `GQI-阀门` | 设备/配电箱/风机/阀门，标签带类别与外形尺寸 | `AL1 配电箱 600×400`、`KT1 空调机组 1200×600`、`ZJF1 DN100` |
+
+> 标注去掉了系统后缀（如 `JL-1 DN50`，不再写 `给水`），系统归属由所在图层表达；GQI 识别时按图层/颜色选管线即可。消防电（火灾报警）从电气专业中单独拆出 `GQI-消防电` 文件与 `GQI-火灾报警配管` 图层，便于用报警管线提量。
 
 > GTJ/GQI 的 CAD 识别对图层名没有强制唯一约定（可在软件内“提取边线/标注”时手动指定），以上图层是为了让自动提取逻辑明确、人工选层方便；识别不全时直接对照 `glodon_workbook.xlsx` 的坐标/截面手工补画。
 
@@ -59,12 +72,14 @@
 
 ### 路径 A：GTJ + GQI 直接添加 DXF
 
-1. GTJ 新建工程 → 选择地区（默认江西）及清单/定额、平法规则（22G）；工程设置→楼层设置按 `glodon_import_guide.md` 楼层表输入。
-2. 图纸管理 → 添加图纸 → `glodon_cad_import.dxf` → 定位/对齐 → 识别轴网。
-3. 依次提取柱边线+柱标注识别柱；梁边线+梁标注识别梁；板边线+板标注识别板；墙边线识别墙；识别门窗；识别基础。识别规则若提示选层，按上表选 `GTJ-*`。
-4. 汇总计算，与 `report.md` 按楼层/构件对账；差异来自规则（扣减、锚固、节点）属正常，以 GTJ 内置为准。
-5. GQI 新建工程 → 添加同一 DXF → 分给排水/电气/暖通/消防专业识别或绘制；对照 `glodon_workbook.xlsx` 的「GQI安装构件」表核对规格与系统编号。
-6. 有 GTJ 模型时：GTJ 左上角 T → 导出 gshmd → GQI 导入土建模型。
+1. GTJ 新建工程 → 选择地区（默认江西）及清单/定额、平法规则（22G）；工程设置→楼层设置按 `glodon_import_guide.md` 楼层表输入（含 `基础层 -1.800`、`一层 0.000` … `屋面层 15.000`）。
+2. **切到对应楼层**（如一层）→ 图纸管理 → 添加图纸 → `glodon_cad/GTJ-F1.dxf` → 定位/对齐 → 识别轴网。
+3. 依次提取柱边线+柱标注识别柱；墙边线+墙标注识别墙；门窗识别门窗洞；梁边线+梁标注（多行集中标注）识别梁；板边线+板标注（`h=`）识别板；楼梯识别楼梯。识别规则提示选层时按上表选 `GTJ-*` 图层。
+4. 切到基础层 → 添加 `glodon_cad/GTJ-BASE.dxf` → 识别基础/承台/桩（`GTJ-基础`）、基础梁（`GTJ-基础梁`）。
+5. 其余楼层重复 2–4；汇总计算，与 `report.md` 按楼层/构件对账；差异来自规则（扣减、锚固、节点）属正常，以 GTJ 内置为准。
+6. GQI 新建工程 → 按楼层、按专业分别添加 `glodon_cad/GQI-<楼层>-<专业>.dxf` → 在给排水/暖通/电气/消防/消防电专业中识别对应图层；对照 `glodon_workbook.xlsx` 的「GQI安装构件」表核对规格与系统编号。
+7. 有 GTJ 模型时：GTJ 左上角 T → 导出 gshmd → GQI 导入土建模型。
+8. 若某构件识别不理想，可回退到全楼层汇总 `glodon_cad_import.dxf` 手动选层；两种图的坐标原点一致。
 
 ### 路径 B：Revit → GTJ（保留三维；**文档主推路径**）
 
@@ -90,10 +105,12 @@
 
 | 项 | 状态 |
 |---|---|
-| `building_model.ifc` 文本结构 | `ifcopenshell.open` 成功；`validate(..., express_rules=True)` 0 条记录（v2.1.0） |
-| IFC 构件/属性/工程量 | 24 柱、39 梁、12 板、10 墙、12 基础、2 楼梯、4 门、6 窗、458 钢筋实体；`NetVolume` 合计 = 混凝土 + 砌体 = 170.142 m³ |
-| v2.1 Revit 增强 | 中文 `\X2\` 转义；10 个 `IfcOpeningElement`+`IfcRelVoidsElement`；9 个 `IfcDistributionSystem`；5 种 `IfcMaterial`；各构件 `IfcXxxType`（如 `框架柱 KZ1`）；MEP：23 `IfcPipeSegment`、4 `IfcDuctSegment`、8 `IfcCableCarrierSegment`、1 `IfcValve`、1 `IfcElectricDistributionBoard`、4 代理设备；`ifcopenshell.geom` 抽检 48 个构件无异常 |
+| `building_model.ifc` 文本结构 | `ifcopenshell.open` 成功；`validate(..., express_rules=True)` 0 条记录（v2.2.0） |
+| IFC 构件/属性/工程量（演示） | 3 层（BASE/F1/F2）：24 柱、39 梁、12 板、10 墙、12 基础、2 楼梯、4 门、6 窗、458 钢筋实体；`NetVolume` 合计 = 混凝土 + 砌体 = 170.142 m³ |
+| v2.1 Revit 增强 | 中文 `\X2\` 转义；10 个 `IfcOpeningElement`+`IfcRelVoidsElement`；9 个 `IfcDistributionSystem`；5 种 `IfcMaterial`；各构件 `IfcXxxType`（如 `框架柱 KZ1`）；MEP：23 `IfcPipeSegment`、4 `IfcDuctSegment`、8 `IfcCableCarrierSegment`、1 `IfcValve`、2 `IfcElectricDistributionBoard`、1 `IfcFan`、2 代理设备；`ifcopenshell.geom` 抽检无异常 |
 | `revit_handoff/` | 6 个文件齐全：`revit_import.ifc`、`revit_type_mapping.csv`（150 行）、`revit_ifc_class_map.csv`、`revit_glodon_import_guide.md`、`revit_handoff.json`（`ready_for_revit: true`，命名检查 150/150 通过）、`revit_ifc_check.md` |
+| `glodon_cad/`（演示） | 3 个单层 GTJ（BASE/F1/F2）+ 8 个单层单专业 GQI；`glodon_recognition_check`：audit 0 错误、39 根梁集中标注全覆盖、41 个 GQI 标签 0 缺失 |
+| 复杂验证（63 张） | 480 构件、39 类、6 层；`glodon_cad/` 6 个 GTJ + 20 个 GQI；134 根梁集中标注全覆盖、119 个 GQI 标签 0 缺失、audit 0 错误；IFC 34,650 实体、EXPRESS 0 错误 |
 | Windows Revit 实测 | **未做**（当前 Linux 云主机无 Revit/Windows）；IFC 通过 schema/EXPRESS/几何抽检，不替代客户端打开实测 |
 | `glodon_cad_import.dxf` | `ezdxf.audit()` 0 errors / 0 fixes；图层齐全（GTJ-*/GQI-*） |
 | `model_3d.dxf` | `ezdxf.audit()` 0 errors / 0 fixes |
@@ -103,6 +120,11 @@
 
 ## 6. 参考链接
 
+- GTJ2025 识别梁/提取集中标注官方帮助：`https://aecore.glodon.com/doc/GTJ2025/8241bfeb559b48d4acc3b49a908e6bfb`
+- GTJ 识别梁操作帮助：`https://www.kancloud.cn/glodon_mojia/gmj_help/1490927`
+- GQI 消防报警管线（报警管线提量）：`https://m.fwxgx.com/articles/232858`
+- GQI 识别功能索引：`https://aecos.glodon.com/ext-product/help/tn8x76ct/zomfejw4/v1/w52nh67m`
+- GQI2021 消防专项：`https://aecore.glodon.com/doc/GQI2021/44ee55894e1f4320b521e6e2006777ee`
 - B 站视频：`https://www.bilibili.com/video/BV1FJs46rEHd/`（同账号：`BV1wdkSzTEJK`、`BV1s4mfz1Ek5`）
 - 广联达 GFC 标准公开页：`https://gfc.glodon.com/GFC2/`
 - 广联达官方帮助/服务新干线关于 GTJ 导入 GFC、GQI 导入 GTJ gshmd 与 Revit 插件的公开问答（具体菜单名以所用 2021/2025/2026 版本为准，版本间入口可能略有差异）：

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-make_demo_building_dxf.py — 生成 23 张“两层框架建筑”演示图纸（DWG/DXF 输入，v2.1.0）
+make_demo_building_dxf.py — 生成 23 张“两层框架建筑”演示图纸（DWG/DXF 输入，v2.2.0）
 
 图纸内容：
   建筑：一层/二层平面（剪力墙 Q、砌体墙 MQ、门 M、窗 C、楼梯 LT、轴网 A-D / 1-3）

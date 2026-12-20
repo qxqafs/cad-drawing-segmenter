@@ -1,4 +1,4 @@
-# Revit → 广联达 GTJ / GQI 逐步导入指南（v2.1.0）
+# Revit → 广联达 GTJ / GQI 逐步导入指南（v2.2.0）
 
 > 适用对象：本插件生成的 `building_model.ifc`（或本目录 `revit_import.ifc`）。
 > 核心事实：**Revit 不直接导出 .GTJ/.GQI**；正确链路是 **IFC → Revit 原生模型（.rvt）→ 广联达 Revit 插件导出 GFC → GTJ/GQI 导入 GFC**。
@@ -6,7 +6,7 @@
 
 ## 0. 文件与模型概况
 
-- 模型：`两层框架建筑（CAD 自动提取）`；楼层：一层(0.000m)、二层(3.600m)
+- 模型：`两层框架建筑（CAD 自动提取）`；楼层：基础层(-1.800m)、一层(0.000m)、二层(3.600m)
 - 构件：150 个（土建/建筑 109，安装 41）
 - 算量口径：混凝土 122.48 m³；砌体 47.66 m³；模板 1310.98 m²；钢筋 15303.8 kg；安装长度 572.20 m
 - 预检：IFC schema=`IFC4`；EXPRESS 校验错误 0 条；空间层级 完整
@@ -148,4 +148,4 @@
 2. **GQI**：用 `glodon_cad_import.dxf`（`GQI-*` 图层）在 GQI 中按图层识别管道/风管/桥架/配管；或由 GTJ 导出 `gshmd` 后在 GQI「导入土建模型」。
 
 ---
-*本指南由 cad-building-modeler v2.1.0 自动生成。*
+*本指南由 cad-building-modeler v2.2.0 自动生成。*

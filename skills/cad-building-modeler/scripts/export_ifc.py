@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_ifc.py — 将参数化模型导出为 Revit 友好的 IFC4（v2.1.0）
+export_ifc.py — 将参数化模型导出为 Revit 友好的 IFC4（v2.2.0）
 
 目标链路：
   本插件模型 → building_model.ifc → Revit「文件→打开→IFC」转成可编辑原生模型
   → 广联达BIM算量 Revit 插件导出 GFC → GTJ「导入 GFC」
   → Revit to GFC for GQI 导出 GFC → GQI「导入Revit三维实体 / 导入GFC」
 
-v2.1.0 针对 Revit / 广联达兼容性做的增强：
+v2.2.0 针对 Revit / 广联达兼容性做的增强：
   - 中文 STEP 字符串按 ISO-10303-21 用 \\X2\\...\\X0\\ 转义，Revit 可正确显示中文；
   - 每个构件增加 IfcXxxType 与 IfcRelDefinesByType，类型名 = \"广联达类别 + 图面编号\"
     （如 \"框架柱 KZ1\"、\"框架梁 KL1\"、\"给水管道 JL-1\"），便于广联达构件转化识别；
@@ -30,7 +30,7 @@ from quantities import compute_quantities, parse_main_bars
 
 IFC_NS = uuid.UUID("7d2f3c1e-5b7a-4c11-9e3a-2f6c8a1b4d5e")
 IFC_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
-EXPORT_VERSION = "2.1.0"
+EXPORT_VERSION = "2.2.0"
 
 
 def ifc_guid(key: str) -> str:
@@ -188,7 +188,7 @@ def _add_swept_disk(w: _Writer, ctx: int, points: List[Tuple[float, float, float
 def _rect_geometry(e: Dict[str, Any]) -> Dict[str, Any]:
     """为 IFC 计算 (origin, axis, refdir, xdim, ydim, depth, shape)。
 
-    模型标高约定（v2.1.0 起与 cad_extract 对齐）：
+    模型标高约定（v2.2.0 起与 cad_extract 对齐）：
       - 柱/基础/设备: z 为底面，向上拉伸 height；
       - 梁: z1 为梁顶，向下占 height；
       - 板: z 为板顶，向下占 thickness；
@@ -253,11 +253,16 @@ def _rect_geometry(e: Dict[str, Any]) -> Dict[str, Any]:
     return {}
 
 
+def _equipment_text(e: Dict[str, Any]) -> str:
+    return " ".join([str(e.get("category", "")), str(e.get("name", ""))] + [str(x) for x in (e.get("tags") or [])])
+
+
 def _equipment_entity(e: Dict[str, Any]) -> str:
+    txt = _equipment_text(e)
     cat = e.get("category", "")
-    if cat in {"配电箱", "弱电箱", "消防电箱"}:
+    if cat in {"配电箱", "弱电设备", "消防电设备", "弱电箱", "消防电箱"} or any(k in txt for k in ("配电箱", "弱电箱", "控制主机", "控制器")):
         return "IFCELECTRICDISTRIBUTIONBOARD"
-    if "风机" in cat:
+    if "风机" in txt:
         return "IFCFAN"
     return "IFCBUILDINGELEMENTPROXY"
 
@@ -321,10 +326,10 @@ def _predefined(e: Dict[str, Any]) -> str:
             return ".ISOLATING."
         return ".NOTDEFINED."
     if k == "equipment":
-        cat = e.get("category", "")
-        if cat in {"配电箱", "弱电箱", "消防电箱"}:
+        etxt = _equipment_text(e)
+        if _equipment_entity(e) == "IFCELECTRICDISTRIBUTIONBOARD":
             return ".DISTRIBUTIONBOARD."
-        if "风机" in cat:
+        if _equipment_entity(e) == "IFCFAN":
             return ".TUBEAXIAL."
         return ".NOTDEFINED."
     return ".NOTDEFINED."

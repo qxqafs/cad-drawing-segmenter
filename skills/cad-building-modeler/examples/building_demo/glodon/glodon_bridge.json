@@ -1,8 +1,15 @@
 {
   "tool": "cad-building-modeler/glodon-bridge",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "project": "两层框架建筑（CAD 自动提取）",
   "storeys": [
+    {
+      "id": "BASE",
+      "name": "基础层",
+      "elevation": -1.8,
+      "height": 1.8,
+      "convention": "基础底面标高"
+    },
     {
       "id": "F1",
       "name": "一层",
@@ -370,13 +377,32 @@
     "revit_ifc": "revit_handoff/revit_import.ifc",
     "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
     "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
+    "glodon_recognition_check": "glodon/glodon_recognition_check.md",
+    "glodon_cad_dir": "glodon_cad/",
+    "glodon_cad_package_json": "glodon_cad/glodon_cad_package.json",
+    "gtj_cad_files": [
+      "GTJ-BASE.dxf",
+      "GTJ-F1.dxf",
+      "GTJ-F2.dxf"
+    ],
+    "gqi_cad_files": [
+      "GQI-F1-给排水.dxf",
+      "GQI-F1-暖通.dxf",
+      "GQI-F1-电气.dxf",
+      "GQI-F1-消防.dxf",
+      "GQI-F2-给排水.dxf",
+      "GQI-F2-暖通.dxf",
+      "GQI-F2-电气.dxf",
+      "GQI-F2-消防.dxf"
+    ],
     "revit_ifc_class_map_csv": "revit_handoff/revit_ifc_class_map.csv",
-    "revit_ifc_check": "revit_handoff/revit_ifc_check.md"
+    "revit_ifc_check": "revit_handoff/revit_ifc_check.md",
+    "glodon_recognition_check_json": "glodon/glodon_recognition_check.json"
   },
   "glodon_import_paths": {
-    "gtj_from_cad": "GTJ 左上角「添加图纸」导入 glodon_cad_import.dxf → 定位/对齐 → 识别轴网/柱/梁/板/墙/门窗/基础",
+    "gtj_from_cad": "GTJ 对应楼层「添加图纸」导入 glodon_cad/GTJ-<楼层>.dxf → 提取轴网 → 识别柱/墙/门窗/梁/板/基础；全层汇总见 glodon_cad_import.dxf",
     "gtj_from_revit_ifc": "revit_handoff/revit_import.ifc → Revit 文件→打开→IFC → 另存 .rvt → 广联达BIM算量插件导出 GFC → GTJ 左上角 T→导入→导入 GFC",
-    "gqi_from_cad": "GQI 添加图纸 glodon_cad_import.dxf → 分专业识别/绘制给排水、电气、暖通、消防",
+    "gqi_from_cad": "GQI 对应楼层、对应专业「添加图纸」导入 glodon_cad/GQI-<楼层>-<专业>.dxf → 定位到轴网 (0,0) → 分专业识别；全层汇总见 glodon_cad_import.dxf",
     "gqi_from_gtj": "GTJ 左上角 T → 导出 gshmd → GQI「导入土建模型」选择 .gshmd",
     "gqi_from_revit": "Revit 安装 Revit to GFC for GQI → 导出安装计量文件(.gfc) → GQI 导入Revit三维实体 / 导入GFC",
     "not_supported": [
@@ -391,7 +417,7 @@
   },
   "revit_handoff": {
     "tool": "cad-building-modeler/revit-bridge",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "project": "两层框架建筑（CAD 自动提取）",
     "files": {
       "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -404,19 +430,19 @@
       "elements": 150,
       "structure_architecture": 109,
       "mep": 41,
-      "storeys": 2,
-      "ifc_entities": 10633
+      "storeys": 3,
+      "ifc_entities": 10640
     },
     "ifc_check": {
       "ifcopenshell": true,
       "schema": "IFC4",
-      "entity_count": 10633,
+      "entity_count": 10640,
       "validation_errors": [],
       "counts": {
         "IfcProject": 1,
         "IfcSite": 1,
         "IfcBuilding": 1,
-        "IfcBuildingStorey": 2,
+        "IfcBuildingStorey": 3,
         "IfcColumn": 24,
         "IfcBeam": 39,
         "IfcSlab": 12,
@@ -429,9 +455,9 @@
         "IfcDuctSegment": 4,
         "IfcCableCarrierSegment": 8,
         "IfcValve": 1,
-        "IfcFan": 0,
-        "IfcElectricDistributionBoard": 1,
-        "IfcBuildingElementProxy": 4,
+        "IfcFan": 1,
+        "IfcElectricDistributionBoard": 2,
+        "IfcBuildingElementProxy": 2,
         "IfcOpeningElement": 10,
         "IfcRelVoidsElement": 10,
         "IfcDistributionSystem": 9,
@@ -455,10 +481,11 @@
       "IfcSlab": 12,
       "IfcPipeSegment": 23,
       "IfcValve": 1,
-      "IfcElectricDistributionBoard": 1,
+      "IfcElectricDistributionBoard": 2,
       "IfcCableCarrierSegment": 8,
-      "IfcBuildingElementProxy": 4,
-      "IfcDuctSegment": 4
+      "IfcBuildingElementProxy": 2,
+      "IfcDuctSegment": 4,
+      "IfcFan": 1
     },
     "naming": {
       "checked": 150,
@@ -474,5 +501,205 @@
       "GTJ：Revit 广联达BIM算量选项卡 → 登录 → 工程设置 → 构件转化 → 导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC",
       "GQI：Revit to GFC for GQI → 导出安装计量文件(.gfc) → GQI 导入Revit三维实体/导入GFC"
     ]
+  },
+  "glodon_cad_package": [
+    {
+      "file": "GTJ-BASE.dxf",
+      "software": "GTJ",
+      "storey": "基础层",
+      "storey_id": "BASE",
+      "professional": "土建",
+      "elements": 17,
+      "layers": [
+        "GTJ-基础",
+        "GTJ-基础梁"
+      ]
+    },
+    {
+      "file": "GTJ-F1.dxf",
+      "software": "GTJ",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "土建",
+      "elements": 46,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-楼梯",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F1-给排水.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "给排水",
+      "elements": 8,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水",
+        "GQI-阀门"
+      ]
+    },
+    {
+      "file": "GQI-F1-暖通.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "暖通",
+      "elements": 9,
+      "layers": [
+        "GQI-空调水",
+        "GQI-空调风",
+        "GQI-设备",
+        "GQI-防排烟"
+      ]
+    },
+    {
+      "file": "GQI-F1-电气.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "电气",
+      "elements": 7,
+      "layers": [
+        "GQI-弱电",
+        "GQI-强电",
+        "GQI-设备",
+        "GQI-配管"
+      ]
+    },
+    {
+      "file": "GQI-F1-消防.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "消防",
+      "elements": 4,
+      "layers": [
+        "GQI-消防",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GTJ-F2.dxf",
+      "software": "GTJ",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "土建",
+      "elements": 46,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-楼梯",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F2-给排水.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "给排水",
+      "elements": 5,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水"
+      ]
+    },
+    {
+      "file": "GQI-F2-暖通.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "暖通",
+      "elements": 3,
+      "layers": [
+        "GQI-空调水",
+        "GQI-空调风",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GQI-F2-电气.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "电气",
+      "elements": 3,
+      "layers": [
+        "GQI-强电",
+        "GQI-配管"
+      ]
+    },
+    {
+      "file": "GQI-F2-消防.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "消防",
+      "elements": 2,
+      "layers": [
+        "GQI-消防"
+      ]
+    }
+  ],
+  "glodon_recognition_audit": {
+    "ok": true,
+    "client_tested": false,
+    "failures": [],
+    "stats": {
+      "gate_plan_dxf_files": 3,
+      "gate_dxf_audit_errors": 0,
+      "gate_beam_concentrated_labels": 39,
+      "gate_beam_missing": 0,
+      "gqi_plan_dxf_files": 8,
+      "gqi_dxf_audit_errors": 0,
+      "gqi_elements_checked": 41,
+      "gqi_missing_labels": 0,
+      "professional_files": {
+        "给排水": 2,
+        "暖通": 2,
+        "电气": 2,
+        "消防": 2,
+        "消防电": 0
+      },
+      "gtj_storey_files": [
+        "GTJ-BASE.dxf",
+        "GTJ-F1.dxf",
+        "GTJ-F2.dxf"
+      ],
+      "gqi_storey_professional_files": {
+        "BASE": {},
+        "F1": {
+          "给排水": "GQI-F1-给排水.dxf",
+          "暖通": "GQI-F1-暖通.dxf",
+          "电气": "GQI-F1-电气.dxf",
+          "消防": "GQI-F1-消防.dxf"
+        },
+        "F2": {
+          "给排水": "GQI-F2-给排水.dxf",
+          "暖通": "GQI-F2-暖通.dxf",
+          "电气": "GQI-F2-电气.dxf",
+          "消防": "GQI-F2-消防.dxf"
+        }
+      }
+    },
+    "report": "glodon/glodon_recognition_check.md"
   }
 }

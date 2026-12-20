@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "cad-building-modeler/quantities",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "basis": "江西省2024清单计价规范、江西省2017定额",
     "region": "江西",
     "settings": {
@@ -447,7 +447,7 @@
       "unit_weight_kg": 73.053,
       "unit": "m³"
     },
-    "F1-FDN-01": {
+    "BASE-FDN-01": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -477,7 +477,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-FDN-02": {
+    "BASE-FDN-02": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -507,7 +507,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-FDN-03": {
+    "BASE-FDN-03": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -537,7 +537,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-FDN-04": {
+    "BASE-FDN-04": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -567,7 +567,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-FDN-05": {
+    "BASE-FDN-05": {
       "concrete_m3": 4.032,
       "formwork_m2": 6.72,
       "rebar_kg": 96.624668,
@@ -597,7 +597,7 @@
       "unit_weight_kg": 96.625,
       "unit": "m³"
     },
-    "F1-FDN-06": {
+    "BASE-FDN-06": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -627,7 +627,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-FDN-07": {
+    "BASE-FDN-07": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -657,7 +657,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-FDN-08": {
+    "BASE-FDN-08": {
       "concrete_m3": 4.032,
       "formwork_m2": 6.72,
       "rebar_kg": 96.624668,
@@ -687,7 +687,7 @@
       "unit_weight_kg": 96.625,
       "unit": "m³"
     },
-    "F1-FDN-09": {
+    "BASE-FDN-09": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -717,7 +717,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-FDN-10": {
+    "BASE-FDN-10": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -747,7 +747,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-FDN-11": {
+    "BASE-FDN-11": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -777,7 +777,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-FDN-12": {
+    "BASE-FDN-12": {
       "concrete_m3": 2.4,
       "formwork_m2": 4.8,
       "rebar_kg": 48.511008,
@@ -807,7 +807,7 @@
       "unit_weight_kg": 48.511,
       "unit": "m³"
     },
-    "F1-BEAM-01": {
+    "BASE-BEAM-01": {
       "concrete_m3": 0.84,
       "formwork_m2": 6.8,
       "rebar_kg": 201.752543712,
@@ -844,7 +844,7 @@
       "unit_weight_kg": 201.753,
       "unit": "m³"
     },
-    "F1-BEAM-02": {
+    "BASE-BEAM-02": {
       "concrete_m3": 0.84,
       "formwork_m2": 6.8,
       "rebar_kg": 201.752543712,
@@ -881,7 +881,7 @@
       "unit_weight_kg": 201.753,
       "unit": "m³"
     },
-    "F1-BEAM-03": {
+    "BASE-BEAM-03": {
       "concrete_m3": 0.84,
       "formwork_m2": 6.8,
       "rebar_kg": 201.752543712,
@@ -918,7 +918,7 @@
       "unit_weight_kg": 201.753,
       "unit": "m³"
     },
-    "F1-BEAM-04": {
+    "BASE-BEAM-04": {
       "concrete_m3": 0.84,
       "formwork_m2": 6.8,
       "rebar_kg": 201.752543712,
@@ -955,7 +955,7 @@
       "unit_weight_kg": 201.753,
       "unit": "m³"
     },
-    "F1-BEAM-05": {
+    "BASE-BEAM-05": {
       "concrete_m3": 0.84,
       "formwork_m2": 6.8,
       "rebar_kg": 201.752543712,
@@ -1736,6 +1736,191 @@
       "unit_weight_kg": 101.387,
       "unit": "m³"
     },
+    "F1-BEAM-01": {
+      "concrete_m3": 0.84,
+      "formwork_m2": 6.8,
+      "rebar_kg": 246.099418712,
+      "masonry_m3": 0.0,
+      "length_m": 4.0,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
+        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
+        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
+        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
+      ],
+      "rebar_details": [
+        {
+          "item": "上部纵筋 4C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 88.694
+        },
+        {
+          "item": "下部纵筋 6C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 133.041
+        },
+        {
+          "item": "箍筋 HRB400 d=8@100/200",
+          "diameter_mm": 8.0,
+          "weight_kg": 24.365
+        }
+      ],
+      "stirrup_count": 31,
+      "unit_weight_kg": 246.099,
+      "unit": "m³"
+    },
+    "F1-BEAM-02": {
+      "concrete_m3": 0.84,
+      "formwork_m2": 6.8,
+      "rebar_kg": 246.099418712,
+      "masonry_m3": 0.0,
+      "length_m": 4.0,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
+        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
+        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
+        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
+      ],
+      "rebar_details": [
+        {
+          "item": "上部纵筋 4C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 88.694
+        },
+        {
+          "item": "下部纵筋 6C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 133.041
+        },
+        {
+          "item": "箍筋 HRB400 d=8@100/200",
+          "diameter_mm": 8.0,
+          "weight_kg": 24.365
+        }
+      ],
+      "stirrup_count": 31,
+      "unit_weight_kg": 246.099,
+      "unit": "m³"
+    },
+    "F1-BEAM-03": {
+      "concrete_m3": 0.84,
+      "formwork_m2": 6.8,
+      "rebar_kg": 246.099418712,
+      "masonry_m3": 0.0,
+      "length_m": 4.0,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
+        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
+        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
+        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
+      ],
+      "rebar_details": [
+        {
+          "item": "上部纵筋 4C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 88.694
+        },
+        {
+          "item": "下部纵筋 6C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 133.041
+        },
+        {
+          "item": "箍筋 HRB400 d=8@100/200",
+          "diameter_mm": 8.0,
+          "weight_kg": 24.365
+        }
+      ],
+      "stirrup_count": 31,
+      "unit_weight_kg": 246.099,
+      "unit": "m³"
+    },
+    "F1-BEAM-04": {
+      "concrete_m3": 0.84,
+      "formwork_m2": 6.8,
+      "rebar_kg": 246.099418712,
+      "masonry_m3": 0.0,
+      "length_m": 4.0,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
+        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
+        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
+        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
+      ],
+      "rebar_details": [
+        {
+          "item": "上部纵筋 4C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 88.694
+        },
+        {
+          "item": "下部纵筋 6C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 133.041
+        },
+        {
+          "item": "箍筋 HRB400 d=8@100/200",
+          "diameter_mm": 8.0,
+          "weight_kg": 24.365
+        }
+      ],
+      "stirrup_count": 31,
+      "unit_weight_kg": 246.099,
+      "unit": "m³"
+    },
+    "F1-BEAM-05": {
+      "concrete_m3": 0.84,
+      "formwork_m2": 6.8,
+      "rebar_kg": 246.099418712,
+      "masonry_m3": 0.0,
+      "length_m": 4.0,
+      "area_m2": 0.0,
+      "surface_m2": 0.0,
+      "weight_kg": 0.0,
+      "count": 0.0,
+      "formulas": [
+        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
+        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
+        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
+        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
+      ],
+      "rebar_details": [
+        {
+          "item": "上部纵筋 4C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 88.694
+        },
+        {
+          "item": "下部纵筋 6C25",
+          "diameter_mm": 25.0,
+          "weight_kg": 133.041
+        },
+        {
+          "item": "箍筋 HRB400 d=8@100/200",
+          "diameter_mm": 8.0,
+          "weight_kg": 24.365
+        }
+      ],
+      "stirrup_count": 31,
+      "unit_weight_kg": 246.099,
+      "unit": "m³"
+    },
     "F1-BEAM-06": {
       "concrete_m3": 0.84,
       "formwork_m2": 6.8,
@@ -2144,191 +2329,6 @@
       "unit": "m³"
     },
     "F1-BEAM-17": {
-      "concrete_m3": 0.84,
-      "formwork_m2": 6.8,
-      "rebar_kg": 246.099418712,
-      "masonry_m3": 0.0,
-      "length_m": 4.0,
-      "area_m2": 0.0,
-      "surface_m2": 0.0,
-      "weight_kg": 0.0,
-      "count": 0.0,
-      "formulas": [
-        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
-        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
-        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
-      ],
-      "rebar_details": [
-        {
-          "item": "上部纵筋 4C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 88.694
-        },
-        {
-          "item": "下部纵筋 6C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 133.041
-        },
-        {
-          "item": "箍筋 HRB400 d=8@100/200",
-          "diameter_mm": 8.0,
-          "weight_kg": 24.365
-        }
-      ],
-      "stirrup_count": 31,
-      "unit_weight_kg": 246.099,
-      "unit": "m³"
-    },
-    "F1-BEAM-18": {
-      "concrete_m3": 0.84,
-      "formwork_m2": 6.8,
-      "rebar_kg": 246.099418712,
-      "masonry_m3": 0.0,
-      "length_m": 4.0,
-      "area_m2": 0.0,
-      "surface_m2": 0.0,
-      "weight_kg": 0.0,
-      "count": 0.0,
-      "formulas": [
-        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
-        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
-        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
-      ],
-      "rebar_details": [
-        {
-          "item": "上部纵筋 4C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 88.694
-        },
-        {
-          "item": "下部纵筋 6C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 133.041
-        },
-        {
-          "item": "箍筋 HRB400 d=8@100/200",
-          "diameter_mm": 8.0,
-          "weight_kg": 24.365
-        }
-      ],
-      "stirrup_count": 31,
-      "unit_weight_kg": 246.099,
-      "unit": "m³"
-    },
-    "F1-BEAM-19": {
-      "concrete_m3": 0.84,
-      "formwork_m2": 6.8,
-      "rebar_kg": 246.099418712,
-      "masonry_m3": 0.0,
-      "length_m": 4.0,
-      "area_m2": 0.0,
-      "surface_m2": 0.0,
-      "weight_kg": 0.0,
-      "count": 0.0,
-      "formulas": [
-        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
-        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
-        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
-      ],
-      "rebar_details": [
-        {
-          "item": "上部纵筋 4C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 88.694
-        },
-        {
-          "item": "下部纵筋 6C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 133.041
-        },
-        {
-          "item": "箍筋 HRB400 d=8@100/200",
-          "diameter_mm": 8.0,
-          "weight_kg": 24.365
-        }
-      ],
-      "stirrup_count": 31,
-      "unit_weight_kg": 246.099,
-      "unit": "m³"
-    },
-    "F1-BEAM-20": {
-      "concrete_m3": 0.84,
-      "formwork_m2": 6.8,
-      "rebar_kg": 246.099418712,
-      "masonry_m3": 0.0,
-      "length_m": 4.0,
-      "area_m2": 0.0,
-      "surface_m2": 0.0,
-      "weight_kg": 0.0,
-      "count": 0.0,
-      "formulas": [
-        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
-        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
-        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
-      ],
-      "rebar_details": [
-        {
-          "item": "上部纵筋 4C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 88.694
-        },
-        {
-          "item": "下部纵筋 6C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 133.041
-        },
-        {
-          "item": "箍筋 HRB400 d=8@100/200",
-          "diameter_mm": 8.0,
-          "weight_kg": 24.365
-        }
-      ],
-      "stirrup_count": 31,
-      "unit_weight_kg": 246.099,
-      "unit": "m³"
-    },
-    "F1-BEAM-21": {
-      "concrete_m3": 0.84,
-      "formwork_m2": 6.8,
-      "rebar_kg": 246.099418712,
-      "masonry_m3": 0.0,
-      "length_m": 4.0,
-      "area_m2": 0.0,
-      "surface_m2": 0.0,
-      "weight_kg": 0.0,
-      "count": 0.0,
-      "formulas": [
-        "梁混凝土 V=0.3×0.7×4.000=0.840m³；模板=(2×0.7+0.3)×4.000=6.800m²",
-        "梁上部纵筋 4HRB400 d=25：单根 L+2×35d=5.750m；重=4×5.750×3.8563=88.69kg",
-        "梁下部纵筋 6HRB400 d=25：单根 L+2×35d=5.750m；重=6×5.750×3.8563=133.04kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部9根 = 31根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=61.702m×0.3949kg/m=24.37kg"
-      ],
-      "rebar_details": [
-        {
-          "item": "上部纵筋 4C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 88.694
-        },
-        {
-          "item": "下部纵筋 6C25",
-          "diameter_mm": 25.0,
-          "weight_kg": 133.041
-        },
-        {
-          "item": "箍筋 HRB400 d=8@100/200",
-          "diameter_mm": 8.0,
-          "weight_kg": 24.365
-        }
-      ],
-      "stirrup_count": 31,
-      "unit_weight_kg": 246.099,
-      "unit": "m³"
-    },
-    "F1-BEAM-22": {
       "concrete_m3": 0.84,
       "formwork_m2": 6.8,
       "rebar_kg": 246.099418712,
@@ -4214,18 +4214,31 @@
       "steel_mass_kg": 16637.941
     },
     "by_storey": {
+      "BASE": {
+        "concrete_m3": 36.264,
+        "formwork_m2": 95.44,
+        "rebar_kg": 1687.122,
+        "masonry_m3": 0.0,
+        "length_m": 20.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 1687.122
+      },
       "F1": {
-        "concrete_m3": 79.884,
-        "formwork_m2": 707.66,
-        "rebar_kg": 8889.147,
+        "concrete_m3": 43.62,
+        "formwork_m2": 612.22,
+        "rebar_kg": 7202.024,
         "masonry_m3": 23.934,
-        "length_m": 337.0,
+        "length_m": 317.0,
         "area_m2": 319.12,
         "surface_m2": 83.027,
         "weight_kg": 906.86,
         "count": 33.0,
         "wire_length_m": 41.4,
-        "steel_mass_kg": 9796.006
+        "steel_mass_kg": 8108.884
       },
       "F2": {
         "concrete_m3": 42.6,

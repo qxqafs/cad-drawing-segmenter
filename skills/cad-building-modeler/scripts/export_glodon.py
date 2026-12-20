@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_glodon.py — 生成广联达 GTJ/GQI 导入桥接包（CSV/XLSX/JSON/操作指南），v2.1.0
+export_glodon.py — 生成广联达 GTJ/GQI 导入桥接包（CSV/XLSX/JSON/操作指南），v2.2.0
 
 说明：广联达 .GTJ / .GQI / .gfc2 / .gshmd 是闭源格式，未安装广联达且无官方写入 SDK 时
 不能伪造原生工程文件。本模块输出可验证的“导入桥接包”：
@@ -20,7 +20,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List
 
-from model_schema import KIND_CN, segment_length_2d, segment_length_3d
+from model_schema import CATEGORY_MAP, KIND_CN, segment_length_2d, segment_length_3d
 from quantities import compute_quantities
 
 
@@ -137,7 +137,7 @@ def build_gqi_rows(model: Dict[str, Any], qall: Dict[str, Any]) -> List[Dict[str
             "专业": {"给水": "给排水", "排水": "给排水", "消防": "消防", "空调水": "暖通", "空调风": "暖通",
                      "防排烟": "暖通", "通风": "暖通", "强电": "电气", "弱电": "电气", "火灾报警": "消防电"}.get(e.get("system", ""), "其他"),
             "子系统/回路": e.get("system", ""),
-            "广联达GQI构件类型": e.get("gqi") or KIND_CN.get(k, ""),
+            "广联达GQI构件类型": (CATEGORY_MAP.get(e["category"], {}) or {}).get("gqi") or e.get("gqi") or KIND_CN.get(k, ""),
             "构件名称/编号": e["name"],
             "构件ID": e["id"],
             "规格/截面": spec,
@@ -265,7 +265,7 @@ def write_glodon_bridge(model: Dict[str, Any], qall: Dict[str, Any], out_dir: st
     })
     manifest = {
         "tool": "cad-building-modeler/glodon-bridge",
-        "version": "2.1.0",
+        "version": "2.2.0",
         "project": model.get("meta", {}).get("project", ""),
         "storeys": model.get("storeys", []),
         "counts": {
@@ -282,11 +282,13 @@ def write_glodon_bridge(model: Dict[str, Any], qall: Dict[str, Any], out_dir: st
             "revit_ifc": "revit_handoff/revit_import.ifc",
             "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
             "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
+            "glodon_recognition_check": "glodon/glodon_recognition_check.md",
+            "glodon_cad_dir": "glodon_cad/",
         },
         "glodon_import_paths": {
-            "gtj_from_cad": "GTJ 左上角「添加图纸」导入 glodon_cad_import.dxf → 定位/对齐 → 识别轴网/柱/梁/板/墙/门窗/基础",
+            "gtj_from_cad": "GTJ 对应楼层「添加图纸」导入 glodon_cad/GTJ-<楼层>.dxf → 提取轴网 → 识别柱/墙/门窗/梁/板/基础；全层汇总见 glodon_cad_import.dxf",
             "gtj_from_revit_ifc": "revit_handoff/revit_import.ifc → Revit 文件→打开→IFC → 另存 .rvt → 广联达BIM算量插件导出 GFC → GTJ 左上角 T→导入→导入 GFC",
-            "gqi_from_cad": "GQI 添加图纸 glodon_cad_import.dxf → 分专业识别/绘制给排水、电气、暖通、消防",
+            "gqi_from_cad": "GQI 对应楼层、对应专业「添加图纸」导入 glodon_cad/GQI-<楼层>-<专业>.dxf → 定位到轴网 (0,0) → 分专业识别；全层汇总见 glodon_cad_import.dxf",
             "gqi_from_gtj": "GTJ 左上角 T → 导出 gshmd → GQI「导入土建模型」选择 .gshmd",
             "gqi_from_revit": "Revit 安装 Revit to GFC for GQI → 导出安装计量文件(.gfc) → GQI 导入Revit三维实体 / 导入GFC",
             "not_supported": ["插件不直接写 .GTJ/.GQI/.gfc2/.gshmd 二进制工程文件（闭源格式，且本机未安装广联达无法验证）"],
@@ -314,7 +316,7 @@ def _has_ifcopenshell() -> bool:
 def _guide_text(model: Dict[str, Any], manifest: Dict[str, Any]) -> str:
     counts = manifest["counts"]
     lines = [
-        "# 广联达 GTJ / GQI 导入指南（cad-building-modeler v2.1.0）",
+        "# 广联达 GTJ / GQI 导入指南（cad-building-modeler v2.2.0）",
         "",
         "> 重要：本插件不直接生成 `.GTJ`、`.GQI`、`.gfc2`、`.gshmd` 原生二进制工程；这些是广联达闭源格式。",
         "> 本包提供 **广联达可直接添加的 DXF 图纸**、**构件/钢筋/安装明细表（CSV+Excel）**、**IFC4 完整模型**。",
@@ -326,28 +328,30 @@ def _guide_text(model: Dict[str, Any], manifest: Dict[str, Any]) -> str:
         "",
         "## 路径 A（最快、直接进 GTJ/GQI）：导入分层 DXF 图纸",
         "",
-        "文件：`glodon_cad_import.dxf`（每层一张平面，1m=1000 图纸单位，1:100，单位 mm，按 GTJ/GQI 图层命名）",
+        "文件：**推荐优先用 `glodon_cad/` 逐层逐专业文件**（每个文件只含一个楼层/一个专业，原点统一为轴网交点，单位 mm）；`glodon_cad_import.dxf` 是全楼层汇总底图（各层左右排布），仅用于总览或一次性导入。",
+        "逐层文件清单与构件数见 `glodon_cad/glodon_cad_package.json`；静态格式自检见 `glodon/glodon_recognition_check.md`。",
         "",
-        "### GTJ 土建计量",
+        "### GTJ 土建计量（逐层识别）",
         "1. 打开 GTJ2025/GTJ2026，新建工程，选择地区（江西）及清单/定额规则，按提示设置钢筋平法规则（22G）。",
         "2. 工程设置 → 楼层设置：按本模型楼层表建立楼层，输入层高与标高（见下）。",
-        "3. 图纸管理 → 添加图纸 → 选择 `glodon_cad_import.dxf`；在图层管理中确认 `GTJ-轴网`、`GTJ-柱边线/柱标注`、`GTJ-梁边线/梁标注`、`GTJ-板边线/板标注`、`GTJ-墙边线/墙标注`、`GTJ-基础/基础梁`、`GTJ-门/窗/楼梯` 已加载。",
-        "4. 进入建模：识别轴网 → 提取柱边线/柱标注识别柱 → 提取梁边线/梁标注识别梁 → 提取板边线/板标注识别板（点/自动识别板） → 提取墙边线识别墙 → 识别门窗 → 识别基础。",
+        "3. 切到对应楼层 → 图纸管理 → 添加图纸 → 选择 `glodon_cad/GTJ-<楼层ID>.dxf`（如 `GTJ-F1.dxf`，基础与基础梁在一层）；在图层管理中确认该文件的 `GTJ-轴网`、`GTJ-柱边线/柱标注`、`GTJ-梁边线/梁标注`、`GTJ-板边线/板标注`、`GTJ-墙边线/墙标注`、`GTJ-基础/基础梁`、`GTJ-门/窗/楼梯` 已加载。",
+        "4. 进入建模：提取轴网并定位 → 识别柱（提取边线 + 提取柱标注）→ 识别墙（提取墙边线）→ 识别门窗洞（`GTJ-门`/`GTJ-窗` 为闭合洞口矩形，带 `M1021 1000×2100` 标签）→ 识别梁（提取梁边线 + 提取集中标注：每根梁为 `KL1(1) 300×700` / `C8@100/200(2)` / `4C25;6C25` / `G4C12` 多行平法标注）→ 识别板（闭合板边线 + `LB1 h=120` 标注）→ 识别基础/承台/桩/基础梁。",
         "5. 对照 `glodon_workbook.xlsx` 的「GTJ土建构件」表核对构件编号、截面、混凝土等级、钢筋标注；识别不全的构件可用表格里的坐标/尺寸手工补画。",
         "6. 汇总计算，按楼层/构件查看工程量，与 `report.md` 的算量汇总对账。",
         "",
-        "### GQI 安装计量",
-        "1. 打开 GQI2021/GQI2026，新建工程，专业选择给排水/电气/暖通（对应图纸中的 `GQI-*` 图层）。",
-        "2. 添加图纸 → 选择 `glodon_cad_import.dxf`；图层中 `GQI-给水/排水/消防/空调水` 为管道，`GQI-空调风/防排烟/通风` 为风管，`GQI-强电/弱电/火灾报警/配管` 为桥架/配管，`GQI-设备/阀门` 为设备。",
-        "3. 分别进入给排水、电气、暖通专业，按系统识别/绘制管道、风管、桥架、配管、设备；系统编号、规格（DN、宽×高）已写在标注文字里。",
-        "4. 对照 `glodon_workbook.xlsx` 的「GQI安装构件」表核对系统/回路、规格、长度；不一致处以图纸与表格为准人工修正。",
-        "5. 若有土建模型：先在 GTJ 左上角 T → 导出 gshmd，再在 GQI 的 BIM 模型/GTJ 模型管理 → 导入土建模型 → 选择 `.gshmd`；GQI 可用于套管/剔槽/碰撞避让。",
+        "### GQI 安装计量（逐层逐专业识别）",
+        "1. 打开 GQI2021/GQI2026，新建工程，按专业建立楼层；每层每专业为独立 DXF：`GQI-F1-给排水.dxf`、`GQI-F1-消防.dxf`、`GQI-F1-暖通.dxf`、`GQI-F1-电气.dxf`、`GQI-F1-消防电.dxf`（其他楼层同理，屋面层无安装构件）。",
+        "2. 在对应楼层和对应专业「添加图纸」选择对应文件，并将轴网定位到 (0,0)（各文件原点一致）。",
+        "3. 图层约定：`GQI-给水/排水/消防/空调水` 为管道（标签 `JL-1 DN50`）；`GQI-空调风/防排烟/通风` 为风管（`KT-F1 1000×400`）；`GQI-强电/弱电/火灾报警` 为桥架（`AL1-TR 300×100`）；`GQI-配管`（强电）、`GQI-弱电配管`、`GQI-火灾报警配管` 为配管（`AL1-WL PC25`）；`GQI-设备` 为设备（`AL1 配电箱 800×600×1200`）；`GQI-阀门` 为阀门（`ZJF1 DN100`）。",
+        "4. 识别命令：给排水/消防水用「水专业管线识别」或「标识识别」；暖通空调水用「水专业管线识别」、风管用「风管系统编号识别」；电气用「电气管线识别」「识别桥架」；消防电单独文件用「报警管线提量」（同图层/同颜色/同标识选择）。识别前在构件属性中设置对应系统类型与材质。",
+        "5. 对照 `glodon_workbook.xlsx` 的「GQI安装构件」表核对系统/回路、规格、长度；不一致处以图纸与表格为准人工修正。",
+        "6. 若有土建模型：先在 GTJ 左上角 T → 导出 gshmd，再在 GQI 的 BIM 模型/GTJ 模型管理 → 导入土建模型 → 选择 `.gshmd`；GQI 可用于套管/剔槽/碰撞避让。",
         "",
         "## 路径 B（完整三维模型 → GTJ）：IFC → Revit → GFC → GTJ",
         "",
         "GTJ 不能直接导入 IFC；官方支持的是 Revit 通过广联达 BIM 算量插件导出 GFC 后，GTJ 左上角 T → 导入 → 导入 GFC。",
         "1. Revit：`文件 → 打开 → IFC 选项` 检查类映射（IfcColumn→结构柱、IfcBeam→结构框架、IfcSlab→楼板、IfcWall→墙、IfcPipeSegment→管道、IfcDuctSegment→风管、IfcCableCarrierSegment→电缆桥架/电线管），再 `文件 → 打开 → IFC` 打开 `revit_handoff/revit_import.ifc`；**不要用「插入→链接 IFC」**。",
-        "2. 导入后另存为 `.rvt`；检查楼层（一层 0.000、二层 3.600）与类型名（`框架柱 KZ1`、`框架梁 KL1`、`屋面框架梁 WKL1`、`基础梁 JCL1`、`现浇板 LB1`、`剪力墙 Q1`、`砌体墙 MQ1` 等）。",
+        "2. 导入后另存为 `.rvt`；检查楼层（" + "、".join(f"{s['name']} {s.get('elevation', 0.0):.3f}" for s in model.get('storeys', [])) + "）与类型名（`框架柱 KZ1`、`框架梁 KL1`、`屋面框架梁 WKL1`、`基础梁 JCL1`、`现浇板 LB1`、`剪力墙 Q1`、`砌体墙 MQ1` 等）。",
         "3. 在 Revit 的「广联达BIM算量」选项卡登录→工程设置→楼层转化→构件转化→构件楼层归属→导出全部图元→导出 GFC（`.gfc` / `.gfc2`）；`revit_handoff/revit_type_mapping.csv` 可逐行核对构件类别。",
         "4. GTJ 新建工程（同地区规则）→ 左上角 T → 导入 → 导入 GFC → 选择导出的 `.gfc`/`.gfc2`。",
         "5. 导入后逐层检查：柱/墙/梁/板截面、标高、材质、钢筋；GFC 导入后的算量规则与配筋仍以 GTJ 内置规则为准，需人工复核。",
@@ -380,7 +384,7 @@ def _guide_text(model: Dict[str, Any], manifest: Dict[str, Any]) -> str:
         "## 已知边界",
         "",
         "- DXF 为参数化生成的整层平面，不是设计院原始施工图；真实项目请优先把设计院 DWG/DXF 导入 `cad-drawing-segmenter` 分割后，将识别出的构件参数写入 `model_spec.json`（见 `adapters/prompt/model-extraction-prompt.md`），再运行 `model_builder.py`。",
-        "- 本插件没有广联达 Windows 客户端，不能声称已在 GTJ/GQI 中实测通过；导入路径依据广联达官方帮助/服务新干线公开资料整理。",
+        "- 本插件没有广联达 Windows 客户端，不能声称已在 GTJ/GQI 中实测通过；导入路径依据广联达官方帮助/服务新干线公开资料整理，静态格式自检仅检查 DXF 结构、图层与标注是否对齐。",
         "- 生成的 IFC 已通过 ifcopenshell 结构校验（如有安装），但 GFC 转换质量取决于 Revit/BIMMAKE 与广联达插件版本。",
         "",
     ]

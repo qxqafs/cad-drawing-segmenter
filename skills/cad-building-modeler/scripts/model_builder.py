@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.1.0
+model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.2.0
 
 用法：
   python3 model_builder.py --spec model.json --out ./out
@@ -32,8 +32,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from export_dxf import export_3d_dxf, export_glodon_dxf, export_preview_png  # noqa: E402
+from export_dxf import export_3d_dxf, export_glodon_dxf, export_glodon_package, export_preview_png  # noqa: E402
 from export_glodon import write_glodon_bridge  # noqa: E402
+from glodon_audit import audit_glodon_package  # noqa: E402
 from export_revit_bridge import build_revit_handoff  # noqa: E402
 from export_ifc import export_ifc  # noqa: E402
 from model_schema import CATEGORY_MAP, KIND_CN, VERSION, validate_model  # noqa: E402
@@ -168,7 +169,9 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
         "",
         "| 文件 | 用途 |",
         "|---|---|",
-        "| `glodon_cad_import.dxf` | **可直接在 GTJ/GQI 添加图纸**的分层二维图（GTJ-* / GQI-* 图层，每层一张平面） |",
+        "| `glodon_cad/GTJ-F1.dxf` … `GTJ-RF.dxf` | **GTJ 推荐**：每个楼层一个独立 DXF，仅含土建/建筑图层，轴网原点 (0,0)，逐层「添加图纸」识别 |",
+        "| `glodon_cad/GQI-F1-给排水.dxf` … | **GQI 推荐**：每层按给排水/暖通/电气/消防/消防电拆分为独立 DXF，只含对应专业 GQI-* 图层 |",
+        "| `glodon_cad_import.dxf` | 全部楼层汇总底图（每层一张平面左右排布），用于总览或一次性导入 |",
         "| `building_model.ifc` | IFC4 完整三维模型：Revit/BIMMAKE 打开 → 广联达插件导出 GFC(gfc2) → GTJ「导入GFC」 |",
         "| `glodon/glodon_workbook.xlsx` | 4 张 Excel 表：GTJ 构件、GQI 构件、钢筋明细、全部构件（可直接筛选/核对） |",
         "| `glodon/gtj_components.csv` / `gqi_components.csv` | 与 Excel 对应的 CSV（UTF-8-SIG，可直接导入 Excel） |",
@@ -176,8 +179,8 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
         "| `glodon_bridge.json` | 机器可读文件清单/构件计数/路径 |",
         "| `model_3d.dxf` | 三维示意 DXF（按专业分层，非广联达原生格式） |",
         "",
-        "- **GTJ**：新建工程（江西规则，22G 平法）→ 楼层设置 → 图纸管理添加 `glodon_cad_import.dxf` → 识别轴网/柱/梁/板/墙/门窗/基础；或通过 IFC→Revit→GFC→GTJ。",
-        "- **GQI**：添加 `glodon_cad_import.dxf` 分专业识别/绘制给排水、电气、暖通、消防；土建模型在 GTJ 左上角 T→导出 gshmd→GQI 导入土建模型。",
+        "- **GTJ**：新建工程（江西规则，22G 平法）→ 楼层设置 → 在对应楼层「添加图纸」导入 `glodon_cad/GTJ-楼层.dxf` → 提取轴网 → 识别柱（边线+标注）/识别梁（边线+提取集中标注）/识别板/识别墙/识别门窗洞/识别基础；或通过 IFC→Revit→GFC→GTJ。",
+        "- **GQI**：在对应楼层、对应专业「添加图纸」导入 `glodon_cad/GQI-楼层-专业.dxf` → 定位到轴网 (0,0) → 给排水/消防水用「水专业管线识别/标识识别」，暖通用「风管系统编号识别/水专业管线识别」，电气用「电气管线识别/识别桥架」，消防电用「报警管线提量」；土建模型在 GTJ 左上角 T→导出 gshmd→GQI 导入土建模型。",
         "- **说明**：`.GTJ`、`.GQI`、`.gfc2`、`.gshmd` 为广联达闭源原生格式，本插件不伪造；本机未安装广联达客户端，导入步骤依据官方公开文档整理，需在 Windows GTJ/GQI 中复测。",
         "",
         "## 八、待人工复核项",
@@ -215,7 +218,7 @@ def _revit_report_section(rm: Dict[str, Any]) -> str:
     chk = rm.get("ifc_check", {})
     lines = [
         "",
-        "## 五、Revit → 广联达 GTJ / GQI 桥接",
+        "## 十一、Revit → 广联达 GTJ / GQI 桥接",
         "",
         "- 打开用 IFC：`revit_handoff/revit_import.ifc`（IFC4；schema/EXPRESS 预检 " +
         ("通过" if not chk.get("validation_errors") else f"有 {len(chk.get('validation_errors', []))} 条错误") + "）",
@@ -227,6 +230,23 @@ def _revit_report_section(rm: Dict[str, Any]) -> str:
         "",
     ]
     return "\n".join(lines)
+
+
+def _glodon_audit_section(ga: Dict[str, Any]) -> str:
+    st = ga.get("stats", {})
+    lines = [
+        "",
+        "## 十二、广联达 GTJ / GQI 识别前格式自检",
+        "",
+        f"- 结果：**{'通过' if ga.get('ok') else '存在 ' + str(len(ga.get('failures', []))) + ' 项问题'}**（静态格式自检，不代表 Windows 客户端实测）。",
+        f"- 逐层 GTJ 文件 {st.get('gate_plan_dxf_files', 0)} 个；逐层逐专业 GQI 文件 {st.get('gqi_plan_dxf_files', 0)} 个；GQI 标签核对 {st.get('gqi_elements_checked', 0)} 个、缺失 {st.get('gqi_missing_labels', 0)} 个。",
+        f"- 梁集中标注覆盖 {st.get('gate_beam_concentrated_labels', 0)} 根；DXF audit 错误 GTJ {st.get('gate_dxf_audit_errors', 0)} / GQI {st.get('gqi_dxf_audit_errors', 0)}。",
+        "- 明细：`glodon/glodon_recognition_check.md`（逐文件图层与构件统计）。",
+        "",
+    ]
+    if ga.get("failures"):
+        lines += [f"- 问题：{x}" for x in ga["failures"]]
+    return "\n".join(lines) + "\n"
 
 
 def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: bool = True,
@@ -242,21 +262,36 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
         ifc_path.write_text(export_ifc(model, qall), encoding="utf-8")
     dxf_glodon = out / "glodon_cad_import.dxf"
     dxf_3d = out / "model_3d.dxf"
+    glodon_cad_info: List[Dict[str, Any]] = []
     if dxf:
         export_glodon_dxf(model, str(dxf_glodon))
         export_3d_dxf(model, str(dxf_3d))
+        glodon_cad_info = export_glodon_package(model, str(out / "glodon_cad"))
     revit_dir = out / "revit_handoff"
     revit_manifest = build_revit_handoff(model, qall, str(out), str(ifc_path) if ifc else None)
     glodon_dir = out / "glodon"
     manifest = write_glodon_bridge(model, qall, str(glodon_dir), str(dxf_glodon))
     manifest.setdefault("files", {}).update({
+        "glodon_cad_dir": "glodon_cad/",
+        "glodon_cad_package_json": "glodon_cad/glodon_cad_package.json",
+        "gtj_cad_files": [i["file"] for i in glodon_cad_info if i["software"] == "GTJ"],
+        "gqi_cad_files": [i["file"] for i in glodon_cad_info if i["software"] == "GQI"],
         "revit_ifc": "revit_handoff/revit_import.ifc",
         "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
         "revit_ifc_class_map_csv": "revit_handoff/revit_ifc_class_map.csv",
         "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
         "revit_ifc_check": "revit_handoff/revit_ifc_check.md",
+        "glodon_recognition_check": "glodon/glodon_recognition_check.md",
+        "glodon_recognition_check_json": "glodon/glodon_recognition_check.json",
     })
     manifest["revit_handoff"] = revit_manifest
+    manifest["glodon_cad_package"] = glodon_cad_info
+    glodon_audit = audit_glodon_package(model, str(out / "glodon_cad"), str(glodon_dir)) if dxf else None
+    manifest["glodon_recognition_audit"] = ({
+        "ok": glodon_audit["ok"], "client_tested": False, "failures": glodon_audit["failures"],
+        "stats": {k: v for k, v in glodon_audit["stats"].items() if k != "layer_counts"},
+        "report": "glodon/glodon_recognition_check.md",
+    } if glodon_audit else None)
     (glodon_dir / "glodon_bridge.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     preview_ok = False
     if make_preview:
@@ -266,14 +301,16 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
     manifest["_rebar_rows"] = build_rebar_rows(model, qall)
     report = render_report(model, qall, manifest, ifc, preview_ok)
     report += _revit_report_section(revit_manifest)
+    if glodon_audit:
+        report += _glodon_audit_section(glodon_audit)
     (out / "report.md").write_text(report, encoding="utf-8")
     manifest.pop("_rebar_rows", None)
     return {"out_dir": str(out), "model": model, "quantities": qall, "manifest": manifest, "preview": preview_ok,
-            "revit_manifest": revit_manifest}
+            "revit_manifest": revit_manifest, "glodon_audit": glodon_audit}
 
 
 def main(argv: List[str] = None) -> int:
-    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.1.0）")
+    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.2.0）")
     ap.add_argument("--spec", help="模型参数 JSON（model.json / model_spec.json）")
     ap.add_argument("--segment-dir", help="cad_segmenter 输出目录（含 result.json 与 segments/*.dxf），自动提取构件后建模")
     ap.add_argument("--out", "-o", default="./building_model_out", help="输出目录")
@@ -296,7 +333,7 @@ def main(argv: List[str] = None) -> int:
     if not args.quiet:
         print(f"模型已生成：{res['out_dir']}")
         print(f"  构件 {len(res['model']['elements'])} 个；混凝土 {t['concrete_m3']:.2f}m³；模板 {t['formwork_m2']:.2f}m²；钢筋 {t['rebar_kg']:.1f}kg；安装长度 {t['length_m']:.2f}m")
-        print("  输出：model.json / quantities.json / building_model.ifc / glodon_cad_import.dxf / model_3d.dxf / glodon/ / revit_handoff/ / report.md / preview.png")
+        print("  输出：model.json / quantities.json / building_model.ifc / glodon_cad_import.dxf / glodon_cad/（逐层逐专业）/ model_3d.dxf / glodon/ / revit_handoff/ / report.md / preview.png")
     return 0
 
 

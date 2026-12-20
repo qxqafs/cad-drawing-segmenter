@@ -1,0 +1,1188 @@
+{
+  "tool": "cad-building-modeler/glodon-bridge",
+  "version": "2.2.0",
+  "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
+  "storeys": [
+    {
+      "id": "BASE",
+      "name": "基础层",
+      "elevation": -1.8,
+      "height": 1.8,
+      "convention": "基础底面标高"
+    },
+    {
+      "id": "F1",
+      "name": "一层",
+      "elevation": 0.0,
+      "height": 4.2
+    },
+    {
+      "id": "F2",
+      "name": "二层",
+      "elevation": 4.2,
+      "height": 3.6
+    },
+    {
+      "id": "F3",
+      "name": "三层",
+      "elevation": 7.8,
+      "height": 3.6
+    },
+    {
+      "id": "F4",
+      "name": "四层",
+      "elevation": 11.4,
+      "height": 3.6
+    },
+    {
+      "id": "RF",
+      "name": "屋面层",
+      "elevation": 15.0,
+      "height": 3.0
+    }
+  ],
+  "counts": {
+    "gtj_rows": 361,
+    "gqi_rows": 119,
+    "rebar_rows": 884,
+    "elements": 480,
+    "by_category": {
+      "剪力墙": {
+        "concrete_m3": 25.62,
+        "formwork_m2": 256.2,
+        "rebar_kg": 1721.027,
+        "masonry_m3": 0.0,
+        "length_m": 37.8,
+        "area_m2": 128.1,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 1721.027,
+        "count_elements": 9
+      },
+      "圈梁": {
+        "concrete_m3": 2.016,
+        "formwork_m2": 26.88,
+        "rebar_kg": 35.182,
+        "masonry_m3": 0.0,
+        "length_m": 33.6,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 35.182,
+        "count_elements": 8
+      },
+      "基础梁": {
+        "concrete_m3": 5.481,
+        "formwork_m2": 44.37,
+        "rebar_kg": 1284.732,
+        "masonry_m3": 0.0,
+        "length_m": 26.1,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 1284.732,
+        "count_elements": 6
+      },
+      "屋面框架梁": {
+        "concrete_m3": 3.654,
+        "formwork_m2": 29.58,
+        "rebar_kg": 930.267,
+        "masonry_m3": 0.0,
+        "length_m": 17.4,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 930.267,
+        "count_elements": 4
+      },
+      "弱电设备": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 4.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 4
+      },
+      "悬挑板": {
+        "concrete_m3": 2.268,
+        "formwork_m2": 20.988,
+        "rebar_kg": 228.43,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 18.9,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 228.43,
+        "count_elements": 1
+      },
+      "承台": {
+        "concrete_m3": 6.876,
+        "formwork_m2": 12.72,
+        "rebar_kg": 137.051,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 137.051,
+        "count_elements": 2
+      },
+      "排水管道": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 80.4,
+        "area_m2": 0.0,
+        "surface_m2": 22.761,
+        "weight_kg": 518.141,
+        "count": 10.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 518.141,
+        "count_elements": 10
+      },
+      "暖通设备": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 4.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 4
+      },
+      "暗柱": {
+        "concrete_m3": 3.0,
+        "formwork_m2": 27.0,
+        "rebar_kg": 411.801,
+        "masonry_m3": 0.0,
+        "length_m": 15.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 411.801,
+        "count_elements": 4
+      },
+      "条形基础": {
+        "concrete_m3": 2.52,
+        "formwork_m2": 6.24,
+        "rebar_kg": 50.288,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 50.288,
+        "count_elements": 1
+      },
+      "构造柱": {
+        "concrete_m3": 1.35,
+        "formwork_m2": 18.0,
+        "rebar_kg": 117.159,
+        "masonry_m3": 0.0,
+        "length_m": 15.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 117.159,
+        "count_elements": 4
+      },
+      "框架柱": {
+        "concrete_m3": 80.4,
+        "formwork_m2": 600.0,
+        "rebar_kg": 10573.31,
+        "masonry_m3": 0.0,
+        "length_m": 282.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 10573.31,
+        "count_elements": 76
+      },
+      "框架梁": {
+        "concrete_m3": 79.308,
+        "formwork_m2": 644.64,
+        "rebar_kg": 22027.344,
+        "masonry_m3": 0.0,
+        "length_m": 386.4,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 22027.344,
+        "count_elements": 88
+      },
+      "桩": {
+        "concrete_m3": 5.356,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 22.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 2
+      },
+      "楼梯": {
+        "concrete_m3": 5.04,
+        "formwork_m2": 41.4,
+        "rebar_kg": 365.264,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 33.6,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 365.264,
+        "count_elements": 5
+      },
+      "消防电设备": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 4.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 4
+      },
+      "消防管道": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 135.6,
+        "area_m2": 0.0,
+        "surface_m2": 37.256,
+        "weight_kg": 847.234,
+        "count": 10.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 847.234,
+        "count_elements": 10
+      },
+      "消防设备": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 4.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 4
+      },
+      "独立基础": {
+        "concrete_m3": 39.36,
+        "formwork_m2": 72.0,
+        "rebar_kg": 871.211,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 871.211,
+        "count_elements": 13
+      },
+      "现浇板": {
+        "concrete_m3": 115.668,
+        "formwork_m2": 1013.688,
+        "rebar_kg": 11096.523,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 907.2,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 11096.523,
+        "count_elements": 48
+      },
+      "电气配管": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 194.4,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 12.0,
+        "wire_length_m": 583.2,
+        "steel_mass_kg": 0.0,
+        "count_elements": 12
+      },
+      "电缆桥架": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 207.6,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 17.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 17
+      },
+      "砌体墙": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 671.76,
+        "rebar_kg": 0.0,
+        "masonry_m3": 67.176,
+        "length_m": 111.9,
+        "area_m2": 335.88,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 26
+      },
+      "空调水管道": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 156.6,
+        "area_m2": 0.0,
+        "surface_m2": 34.268,
+        "weight_kg": 772.218,
+        "count": 13.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 772.218,
+        "count_elements": 13
+      },
+      "空调风管": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 72.0,
+        "area_m2": 181.44,
+        "surface_m2": 181.44,
+        "weight_kg": 1068.228,
+        "count": 8.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 1068.228,
+        "count_elements": 8
+      },
+      "窗": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 57.06,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 22.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 22
+      },
+      "筏板基础": {
+        "concrete_m3": 15.0,
+        "formwork_m2": 11.0,
+        "rebar_kg": 360.057,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 360.057,
+        "count_elements": 1
+      },
+      "给水管道": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 152.4,
+        "area_m2": 0.0,
+        "surface_m2": 22.073,
+        "weight_kg": 485.96,
+        "count": 14.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 485.96,
+        "count_elements": 14
+      },
+      "给水设备": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 1.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 1
+      },
+      "过梁": {
+        "concrete_m3": 1.008,
+        "formwork_m2": 13.44,
+        "rebar_kg": 198.685,
+        "masonry_m3": 0.0,
+        "length_m": 16.8,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 198.685,
+        "count_elements": 4
+      },
+      "连梁": {
+        "concrete_m3": 4.032,
+        "formwork_m2": 47.04,
+        "rebar_kg": 1164.68,
+        "masonry_m3": 0.0,
+        "length_m": 33.6,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 1164.68,
+        "count_elements": 8
+      },
+      "通风风管": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 54.0,
+        "area_m2": 129.6,
+        "surface_m2": 129.6,
+        "weight_kg": 763.02,
+        "count": 4.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 763.02,
+        "count_elements": 4
+      },
+      "配电箱": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 8.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 8
+      },
+      "门": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 30.66,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 13.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 13
+      },
+      "阀门": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 0.0,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 2.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 0.0,
+        "count_elements": 2
+      },
+      "防排烟风管": {
+        "concrete_m3": 0.0,
+        "formwork_m2": 0.0,
+        "rebar_kg": 0.0,
+        "masonry_m3": 0.0,
+        "length_m": 72.0,
+        "area_m2": 216.0,
+        "surface_m2": 216.0,
+        "weight_kg": 1271.7,
+        "count": 4.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 1271.7,
+        "count_elements": 4
+      },
+      "非框架梁": {
+        "concrete_m3": 9.57,
+        "formwork_m2": 93.96,
+        "rebar_kg": 1810.93,
+        "masonry_m3": 0.0,
+        "length_m": 69.6,
+        "area_m2": 0.0,
+        "surface_m2": 0.0,
+        "weight_kg": 0.0,
+        "count": 0.0,
+        "wire_length_m": 0.0,
+        "steel_mass_kg": 1810.93,
+        "count_elements": 16
+      }
+    }
+  },
+  "files": {
+    "cad_drawing_for_glodon": "/tmp/complex_out_v22/glodon_cad_import.dxf",
+    "gtj_components_csv": "/tmp/complex_out_v22/glodon/gtj_components.csv",
+    "gqi_components_csv": "/tmp/complex_out_v22/glodon/gqi_components.csv",
+    "rebar_schedule_csv": "/tmp/complex_out_v22/glodon/rebar_schedule.csv",
+    "model_elements_csv": "/tmp/complex_out_v22/glodon/model_elements.csv",
+    "excel_workbook": "/tmp/complex_out_v22/glodon/glodon_workbook.xlsx",
+    "revit_ifc": "revit_handoff/revit_import.ifc",
+    "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
+    "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
+    "glodon_recognition_check": "glodon/glodon_recognition_check.md",
+    "glodon_cad_dir": "glodon_cad/",
+    "glodon_cad_package_json": "glodon_cad/glodon_cad_package.json",
+    "gtj_cad_files": [
+      "GTJ-BASE.dxf",
+      "GTJ-F1.dxf",
+      "GTJ-F2.dxf",
+      "GTJ-F3.dxf",
+      "GTJ-F4.dxf",
+      "GTJ-RF.dxf"
+    ],
+    "gqi_cad_files": [
+      "GQI-F1-给排水.dxf",
+      "GQI-F1-暖通.dxf",
+      "GQI-F1-电气.dxf",
+      "GQI-F1-消防.dxf",
+      "GQI-F1-消防电.dxf",
+      "GQI-F2-给排水.dxf",
+      "GQI-F2-暖通.dxf",
+      "GQI-F2-电气.dxf",
+      "GQI-F2-消防.dxf",
+      "GQI-F2-消防电.dxf",
+      "GQI-F3-给排水.dxf",
+      "GQI-F3-暖通.dxf",
+      "GQI-F3-电气.dxf",
+      "GQI-F3-消防.dxf",
+      "GQI-F3-消防电.dxf",
+      "GQI-F4-给排水.dxf",
+      "GQI-F4-暖通.dxf",
+      "GQI-F4-电气.dxf",
+      "GQI-F4-消防.dxf",
+      "GQI-F4-消防电.dxf"
+    ],
+    "revit_ifc_class_map_csv": "revit_handoff/revit_ifc_class_map.csv",
+    "revit_ifc_check": "revit_handoff/revit_ifc_check.md",
+    "glodon_recognition_check_json": "glodon/glodon_recognition_check.json"
+  },
+  "glodon_import_paths": {
+    "gtj_from_cad": "GTJ 对应楼层「添加图纸」导入 glodon_cad/GTJ-<楼层>.dxf → 提取轴网 → 识别柱/墙/门窗/梁/板/基础；全层汇总见 glodon_cad_import.dxf",
+    "gtj_from_revit_ifc": "revit_handoff/revit_import.ifc → Revit 文件→打开→IFC → 另存 .rvt → 广联达BIM算量插件导出 GFC → GTJ 左上角 T→导入→导入 GFC",
+    "gqi_from_cad": "GQI 对应楼层、对应专业「添加图纸」导入 glodon_cad/GQI-<楼层>-<专业>.dxf → 定位到轴网 (0,0) → 分专业识别；全层汇总见 glodon_cad_import.dxf",
+    "gqi_from_gtj": "GTJ 左上角 T → 导出 gshmd → GQI「导入土建模型」选择 .gshmd",
+    "gqi_from_revit": "Revit 安装 Revit to GFC for GQI → 导出安装计量文件(.gfc) → GQI 导入Revit三维实体 / 导入GFC",
+    "not_supported": [
+      "插件不直接写 .GTJ/.GQI/.gfc2/.gshmd 二进制工程文件（闭源格式，且本机未安装广联达无法验证）"
+    ]
+  },
+  "native_binary_written": false,
+  "verification": {
+    "ifc_validated_with": "ifcopenshell (unit test optional)",
+    "glodon_desktop_tested": false,
+    "note": "本机 Linux 环境无广联达 Windows 客户端；DXF 用 ezdxf 检查图层/实体，IFC 用 ifcopenshell 校验；最终导入请在 Windows GTJ/GQI 中复测。"
+  },
+  "revit_handoff": {
+    "tool": "cad-building-modeler/revit-bridge",
+    "version": "2.2.0",
+    "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
+    "files": {
+      "revit_ifc": "revit_handoff/revit_import.ifc",
+      "type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
+      "ifc_class_map_csv": "revit_handoff/revit_ifc_class_map.csv",
+      "guide": "revit_handoff/revit_glodon_import_guide.md",
+      "check_report": "revit_handoff/revit_ifc_check.md"
+    },
+    "counts": {
+      "elements": 480,
+      "structure_architecture": 361,
+      "mep": 119,
+      "storeys": 6,
+      "ifc_entities": 34657
+    },
+    "ifc_check": {
+      "ifcopenshell": true,
+      "schema": "IFC4",
+      "entity_count": 34657,
+      "validation_errors": [],
+      "counts": {
+        "IfcProject": 1,
+        "IfcSite": 1,
+        "IfcBuilding": 1,
+        "IfcBuildingStorey": 6,
+        "IfcColumn": 84,
+        "IfcBeam": 134,
+        "IfcSlab": 49,
+        "IfcWall": 35,
+        "IfcFooting": 17,
+        "IfcDoor": 13,
+        "IfcWindow": 22,
+        "IfcStair": 5,
+        "IfcPipeSegment": 47,
+        "IfcDuctSegment": 16,
+        "IfcCableCarrierSegment": 29,
+        "IfcValve": 2,
+        "IfcFan": 4,
+        "IfcElectricDistributionBoard": 16,
+        "IfcBuildingElementProxy": 5,
+        "IfcOpeningElement": 35,
+        "IfcRelVoidsElement": 35,
+        "IfcDistributionSystem": 11,
+        "IfcMaterial": 6,
+        "IfcReinforcingBar": 1552,
+        "IfcPropertySet": 480,
+        "IfcElementQuantity": 480
+      },
+      "required_ok": true,
+      "chinese_escaped": true,
+      "warnings": []
+    },
+    "ifc_class_counts": {
+      "IfcWall": 35,
+      "IfcDoor": 13,
+      "IfcWindow": 22,
+      "IfcStair": 5,
+      "IfcFooting": 17,
+      "IfcPile": 2,
+      "IfcBeam": 134,
+      "IfcColumn": 84,
+      "IfcSlab": 49,
+      "IfcPipeSegment": 47,
+      "IfcBuildingElementProxy": 5,
+      "IfcValve": 2,
+      "IfcDuctSegment": 16,
+      "IfcFan": 4,
+      "IfcCableCarrierSegment": 29,
+      "IfcElectricDistributionBoard": 16
+    },
+    "naming": {
+      "checked": 480,
+      "passed": 480,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "ready_for_revit": true,
+    "native_glodon_test": false,
+    "native_glodon_note": "本机（Linux 云主机）无 Windows Revit/GTJ/GQI，未在客户端实测；导入步骤见 revit_glodon_import_guide.md。",
+    "workflow": [
+      "Revit：文件 → 打开 → IFC → 选择 revit_handoff/revit_import.ifc → 另存为 .rvt",
+      "GTJ：Revit 广联达BIM算量选项卡 → 登录 → 工程设置 → 构件转化 → 导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC",
+      "GQI：Revit to GFC for GQI → 导出安装计量文件(.gfc) → GQI 导入Revit三维实体/导入GFC"
+    ]
+  },
+  "glodon_cad_package": [
+    {
+      "file": "GTJ-BASE.dxf",
+      "software": "GTJ",
+      "storey": "基础层",
+      "storey_id": "BASE",
+      "professional": "土建",
+      "elements": 25,
+      "layers": [
+        "GTJ-基础",
+        "GTJ-基础梁"
+      ]
+    },
+    {
+      "file": "GTJ-F1.dxf",
+      "software": "GTJ",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "土建",
+      "elements": 80,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-楼梯",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F1-给排水.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "给排水",
+      "elements": 11,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水",
+        "GQI-设备",
+        "GQI-阀门"
+      ]
+    },
+    {
+      "file": "GQI-F1-暖通.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "暖通",
+      "elements": 9,
+      "layers": [
+        "GQI-空调水",
+        "GQI-空调风",
+        "GQI-设备",
+        "GQI-通风",
+        "GQI-防排烟"
+      ]
+    },
+    {
+      "file": "GQI-F1-电气.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "电气",
+      "elements": 9,
+      "layers": [
+        "GQI-弱电",
+        "GQI-弱电配管",
+        "GQI-强电",
+        "GQI-设备",
+        "GQI-配管"
+      ]
+    },
+    {
+      "file": "GQI-F1-消防.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "消防",
+      "elements": 5,
+      "layers": [
+        "GQI-消防",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GQI-F1-消防电.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "消防电",
+      "elements": 3,
+      "layers": [
+        "GQI-火灾报警",
+        "GQI-火灾报警配管",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GTJ-F2.dxf",
+      "software": "GTJ",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "土建",
+      "elements": 80,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-楼梯",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F2-给排水.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "给排水",
+      "elements": 6,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水",
+        "GQI-阀门"
+      ]
+    },
+    {
+      "file": "GQI-F2-暖通.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "暖通",
+      "elements": 8,
+      "layers": [
+        "GQI-空调水",
+        "GQI-空调风",
+        "GQI-设备",
+        "GQI-通风",
+        "GQI-防排烟"
+      ]
+    },
+    {
+      "file": "GQI-F2-电气.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "电气",
+      "elements": 8,
+      "layers": [
+        "GQI-弱电",
+        "GQI-弱电配管",
+        "GQI-强电",
+        "GQI-设备",
+        "GQI-配管"
+      ]
+    },
+    {
+      "file": "GQI-F2-消防.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "消防",
+      "elements": 3,
+      "layers": [
+        "GQI-消防",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GQI-F2-消防电.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "消防电",
+      "elements": 3,
+      "layers": [
+        "GQI-火灾报警",
+        "GQI-火灾报警配管",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GTJ-F3.dxf",
+      "software": "GTJ",
+      "storey": "三层",
+      "storey_id": "F3",
+      "professional": "土建",
+      "elements": 80,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-楼梯",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F3-给排水.dxf",
+      "software": "GQI",
+      "storey": "三层",
+      "storey_id": "F3",
+      "professional": "给排水",
+      "elements": 5,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水"
+      ]
+    },
+    {
+      "file": "GQI-F3-暖通.dxf",
+      "software": "GQI",
+      "storey": "三层",
+      "storey_id": "F3",
+      "professional": "暖通",
+      "elements": 8,
+      "layers": [
+        "GQI-空调水",
+        "GQI-空调风",
+        "GQI-设备",
+        "GQI-通风",
+        "GQI-防排烟"
+      ]
+    },
+    {
+      "file": "GQI-F3-电气.dxf",
+      "software": "GQI",
+      "storey": "三层",
+      "storey_id": "F3",
+      "professional": "电气",
+      "elements": 8,
+      "layers": [
+        "GQI-弱电",
+        "GQI-弱电配管",
+        "GQI-强电",
+        "GQI-设备",
+        "GQI-配管"
+      ]
+    },
+    {
+      "file": "GQI-F3-消防.dxf",
+      "software": "GQI",
+      "storey": "三层",
+      "storey_id": "F3",
+      "professional": "消防",
+      "elements": 3,
+      "layers": [
+        "GQI-消防",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GQI-F3-消防电.dxf",
+      "software": "GQI",
+      "storey": "三层",
+      "storey_id": "F3",
+      "professional": "消防电",
+      "elements": 3,
+      "layers": [
+        "GQI-火灾报警",
+        "GQI-火灾报警配管",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GTJ-F4.dxf",
+      "software": "GTJ",
+      "storey": "四层",
+      "storey_id": "F4",
+      "professional": "土建",
+      "elements": 80,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-楼梯",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F4-给排水.dxf",
+      "software": "GQI",
+      "storey": "四层",
+      "storey_id": "F4",
+      "professional": "给排水",
+      "elements": 5,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水"
+      ]
+    },
+    {
+      "file": "GQI-F4-暖通.dxf",
+      "software": "GQI",
+      "storey": "四层",
+      "storey_id": "F4",
+      "professional": "暖通",
+      "elements": 8,
+      "layers": [
+        "GQI-空调水",
+        "GQI-空调风",
+        "GQI-设备",
+        "GQI-通风",
+        "GQI-防排烟"
+      ]
+    },
+    {
+      "file": "GQI-F4-电气.dxf",
+      "software": "GQI",
+      "storey": "四层",
+      "storey_id": "F4",
+      "professional": "电气",
+      "elements": 8,
+      "layers": [
+        "GQI-弱电",
+        "GQI-弱电配管",
+        "GQI-强电",
+        "GQI-设备",
+        "GQI-配管"
+      ]
+    },
+    {
+      "file": "GQI-F4-消防.dxf",
+      "software": "GQI",
+      "storey": "四层",
+      "storey_id": "F4",
+      "professional": "消防",
+      "elements": 3,
+      "layers": [
+        "GQI-消防",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GQI-F4-消防电.dxf",
+      "software": "GQI",
+      "storey": "四层",
+      "storey_id": "F4",
+      "professional": "消防电",
+      "elements": 3,
+      "layers": [
+        "GQI-火灾报警",
+        "GQI-火灾报警配管",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GTJ-RF.dxf",
+      "software": "GTJ",
+      "storey": "屋面层",
+      "storey_id": "RF",
+      "professional": "土建",
+      "elements": 16,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-楼梯",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    }
+  ],
+  "glodon_recognition_audit": {
+    "ok": true,
+    "client_tested": false,
+    "failures": [],
+    "stats": {
+      "gate_plan_dxf_files": 6,
+      "gate_dxf_audit_errors": 0,
+      "gate_beam_concentrated_labels": 134,
+      "gate_beam_missing": 0,
+      "gqi_plan_dxf_files": 20,
+      "gqi_dxf_audit_errors": 0,
+      "gqi_elements_checked": 119,
+      "gqi_missing_labels": 0,
+      "professional_files": {
+        "给排水": 4,
+        "暖通": 4,
+        "电气": 4,
+        "消防": 4,
+        "消防电": 4
+      },
+      "gtj_storey_files": [
+        "GTJ-BASE.dxf",
+        "GTJ-F1.dxf",
+        "GTJ-F2.dxf",
+        "GTJ-F3.dxf",
+        "GTJ-F4.dxf",
+        "GTJ-RF.dxf"
+      ],
+      "gqi_storey_professional_files": {
+        "BASE": {},
+        "F1": {
+          "给排水": "GQI-F1-给排水.dxf",
+          "暖通": "GQI-F1-暖通.dxf",
+          "电气": "GQI-F1-电气.dxf",
+          "消防": "GQI-F1-消防.dxf",
+          "消防电": "GQI-F1-消防电.dxf"
+        },
+        "F2": {
+          "给排水": "GQI-F2-给排水.dxf",
+          "暖通": "GQI-F2-暖通.dxf",
+          "电气": "GQI-F2-电气.dxf",
+          "消防": "GQI-F2-消防.dxf",
+          "消防电": "GQI-F2-消防电.dxf"
+        },
+        "F3": {
+          "给排水": "GQI-F3-给排水.dxf",
+          "暖通": "GQI-F3-暖通.dxf",
+          "电气": "GQI-F3-电气.dxf",
+          "消防": "GQI-F3-消防.dxf",
+          "消防电": "GQI-F3-消防电.dxf"
+        },
+        "F4": {
+          "给排水": "GQI-F4-给排水.dxf",
+          "暖通": "GQI-F4-暖通.dxf",
+          "电气": "GQI-F4-电气.dxf",
+          "消防": "GQI-F4-消防.dxf",
+          "消防电": "GQI-F4-消防电.dxf"
+        },
+        "RF": {}
+      }
+    },
+    "report": "glodon/glodon_recognition_check.md"
+  }
+}

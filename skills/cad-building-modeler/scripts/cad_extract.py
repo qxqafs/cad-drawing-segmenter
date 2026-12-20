@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.1.0）
+cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.2.0）
 
 输入：cad_segmenter.py 的输出目录（result.json + segments/*.dxf）
 能力：按标准标注语法识别 柱/基础/基础梁/梁/板/墙/门窗/楼梯 + 给排水/消防/暖通/电气 管道风管桥架配管设备，
@@ -44,7 +44,9 @@ RE_MEP_LINEAR = re.compile(r"^(\S+)\s+(.+?)\s+([A-Za-z]\d+)\(([-\d.]+)\)-([A-Za-
 RE_EQUIP = re.compile(r"^(\S+)\s+(\S+)\s+(\d+)×(\d+)×(\d+)\s+@([A-Za-z]\d+)(?:\s+z=([-\d.]+))?$")
 RE_VALVE = re.compile(r"^(\S+)\s+DN(\d+)\s+@([A-Za-z]\d+)(?:\s+z=([-\d.]+))?$")
 
-ALL_STOREYS = [("F1", "一层", 0.0, 3.6), ("F2", "二层", 3.6, 3.6)]
+CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+CN_FLOOR_NAME = {1: "一层", 2: "二层", 3: "三层", 4: "四层", 5: "五层", 6: "六层",
+                 7: "七层", 8: "八层", 9: "九层", 10: "十层"}
 
 
 def _text_value(e) -> str:
@@ -64,13 +66,82 @@ def _text_pos(e) -> Tuple[float, float]:
     return float(ins[0]), float(ins[1])
 
 
-def _infer_storey(title: str, floor: str = "") -> str:
-    t = (title or "") + " " + (floor or "")
-    if "二层" in t or "2层" in t:
-        return "F2"
-    if "三层" in t or "3层" in t:
-        return "F3"
-    return "F1"
+def floor_key_from_text(text: str) -> Optional[str]:
+    """把“二层 / 2层 / 屋面层 / 基础层”归一为楼层键：'1'..'n' 或 'RF'。
+    基础层/基础平面返回 'BASE'（作为独立基础层建模，符合 GTJ 基础构件放基础层的习惯）；无法判断返回 None。
+    """
+    t = str(text or "")
+    if not t:
+        return None
+    if "屋面" in t or "屋顶" in t:
+        return "RF"
+    if "基础" in t:
+        return "BASE"
+    m = re.search(r"(?:第)?(\d{1,2})\s*层", t)
+    if m and 1 <= int(m.group(1)) <= 30:
+        return str(int(m.group(1)))
+    m = re.search(r"(?:第)?([一二三四五六七八九十]+)层", t)
+    if m:
+        n = CN_NUM.get(m.group(1))
+        if n:
+            return str(n)
+    return None
+
+
+def build_storey_defs(sheet_docs: List[Tuple[Dict[str, Any], Any]]) -> Tuple[List[Dict[str, Any]], Dict[str, Tuple[str, str, float, float]], bool]:
+    """由分割图纸的 floor/title 与墙标注高度动态推断楼层表。"""
+    keys: List[str] = []
+    wall_heights: Dict[str, List[float]] = {}
+    for sh, doc in sheet_docs:
+        cls = sh.get("classification") or {}
+        title = cls.get("title", "")
+        key = floor_key_from_text(cls.get("floor", "")) or floor_key_from_text(title) or "1"
+        keys.append(key)
+        for ent in doc.modelspace().query("TEXT MTEXT"):
+            if str(ent.dxf.get("layer", "")) != "GTJ-墙":
+                continue
+            m = RE_WALL.match(_text_value(ent))
+            if m:
+                try:
+                    hv = float(m.group(3))
+                    if 1.5 <= hv <= 20:
+                        wall_heights.setdefault(key, []).append(hv)
+                except Exception:
+                    pass
+    nums = sorted({int(k) for k in keys if k.isdigit()}) or [1]
+    max_n = max(nums)
+    has_roof = "RF" in keys
+    has_base = "BASE" in keys
+
+    def _modal_h(key: str, default: float) -> float:
+        vals = wall_heights.get(key) or []
+        if not vals:
+            return default
+        return max(set(vals), key=lambda v: (vals.count(v), v))
+
+    storeys: List[Dict[str, Any]] = []
+    defs: Dict[str, Tuple[str, str, float, float]] = {}
+    elev = 0.0
+    if has_base:
+        base_h = round(_modal_h("BASE", 1.8), 3)
+        storeys.append({"id": "BASE", "name": "基础层", "elevation": round(-base_h, 3), "height": base_h,
+                        "convention": "基础底面标高"})
+        defs["BASE"] = ("BASE", "基础层", round(-base_h, 3), base_h)
+    for n in range(1, max_n + 1):
+        h = round(_modal_h(str(n), 3.6), 3)
+        sid = f"F{n}"; name = CN_FLOOR_NAME.get(n, f"{n}层")
+        storeys.append({"id": sid, "name": name, "elevation": round(elev, 3), "height": h})
+        defs[sid] = (sid, name, round(elev, 3), h)
+        elev += h
+    if has_roof:
+        h = round(_modal_h("RF", 3.0), 3)
+        storeys.append({"id": "RF", "name": "屋面层", "elevation": round(elev, 3), "height": h})
+        defs["RF"] = ("RF", "屋面层", round(elev, 3), h)
+    return storeys, defs, has_roof
+
+
+def _infer_storey_key(title: str, floor: str = "") -> str:
+    return floor_key_from_text(floor) or floor_key_from_text(title) or "1"
 
 
 def _parse_grid_from_sheet(msp) -> Dict[str, Tuple[float, float]]:
@@ -101,10 +172,9 @@ def _grid_axes(grid: Dict[str, Tuple[float, float]]) -> Dict[str, Dict[str, floa
     return {"x": dict(sorted(xs.items(), key=lambda kv: kv[1])), "y": dict(sorted(ys.items(), key=lambda kv: kv[1]))}
 
 
-def _storey_info(sid: str):
-    for s in ALL_STOREYS:
-        if s[0] == sid:
-            return s
+def _storey_info(sid: str, defs: Optional[Dict[str, Tuple[str, str, float, float]]] = None):
+    if defs and sid in defs:
+        return defs[sid]
     return ("F1", "一层", 0.0, 3.6)
 
 
@@ -181,13 +251,14 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
     seg = Path(seg_dir)
     result = json.loads((seg / "result.json").read_text(encoding="utf-8"))
     sheets = result.get("sheets", [])
-    # 1) 全局网格：取第一张含 >=2 个轴网交点的图纸
-    grid: Dict[str, Tuple[float, float]] = {}
+    sheet_docs: List[Tuple[Dict[str, Any], Any]] = []
     for sh in sheets:
         fp = seg / (sh.get("export_file") or "")
-        if not fp.exists():
-            continue
-        doc = ezdxf.readfile(str(fp))
+        if fp.exists():
+            sheet_docs.append((sh, ezdxf.readfile(str(fp))))
+    # 1) 全局网格：取第一张含 >=2 个轴网交点的图纸
+    grid: Dict[str, Tuple[float, float]] = {}
+    for sh, doc in sheet_docs:
         g = _parse_grid_from_sheet(doc.modelspace())
         if len(g) >= 2:
             grid = g
@@ -195,6 +266,9 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
     if not grid:
         raise ValueError("未能在分割图纸中找到轴网交点标注（图层含“轴网/轴线”的 A1/B2 形式文字）")
     axes = _grid_axes(grid)
+    # 2) 动态楼层表：从各张图的 floor/title 与墙高标注推导楼层数、层高、标高
+    storeys, storey_defs, has_roof = build_storey_defs(sheet_docs)
+    max_floor = max([int(k[1:]) for k in storey_defs if k.startswith("F") and k[1:].isdigit()] or [1])
 
     elements: List[Dict[str, Any]] = []
     counters: Dict[str, int] = {}
@@ -218,18 +292,16 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
         elements.append(el)
         parsed += 1
 
-    for sh in sheets:
+    for sh, doc in sheet_docs:
         cls = sh.get("classification") or {}
         title = cls.get("title", "")
         no = cls.get("drawing_no") or sh.get("sheet_no", "")
-        fp = seg / (sh.get("export_file") or "")
-        if not fp.exists():
-            continue
-        doc = ezdxf.readfile(str(fp))
         msp = doc.modelspace()
         sheet_grid = _parse_grid_from_sheet(msp) or grid
-        storey = _infer_storey(title, cls.get("floor", ""))
-        _, sname, elev, height = _storey_info(storey)
+        skey = _infer_storey_key(title, cls.get("floor", ""))
+        sid_candidate = skey if skey in {"BASE", "RF"} else f"F{int(skey)}"
+        storey = sid_candidate if sid_candidate in storey_defs else "F1"
+        _, sname, elev, height = _storey_info(storey, storey_defs)
         top_z = elev + height
         # 该层墙缓存，供门窗找宿主
         walls_here = [e for e in elements if e["kind"] == "wall" and e["storey"] == storey]
@@ -263,7 +335,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                         if gname in sheet_grid:
                             x, y = sheet_grid[gname]
                             add({"kind": "pile", "category": "桩", "discipline": "structure", "storey": storey, "name": name,
-                                 "geometry": {"x": x, "y": y, "z": 0.0, "width": dia / 1000.0, "depth": dia / 1000.0,
+                                 "geometry": {"x": x, "y": y, "z": round(elev - L / 1000.0, 3), "width": dia / 1000.0, "depth": dia / 1000.0,
                                               "height": L / 1000.0, "diameter": dia / 1000.0},
                                  "concrete_grade": "C35", "source": source, "confidence": 0.95})
                         continue
@@ -281,8 +353,9 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                     else: cat = "独立基础"
                     kind = "pile_cap" if cat == "承台" else "footing"
                     rebar = {"bottom": rest.strip()} if rest.strip() else {}
+                    fz = elev if storey == "BASE" else round(elev - h / 1000.0, 3)
                     add({"kind": kind, "category": cat, "discipline": "structure", "storey": storey, "name": name,
-                         "geometry": {"x": x, "y": y, "z": 0.0, "width": w / 1000.0, "depth": d / 1000.0, "height": h / 1000.0},
+                         "geometry": {"x": x, "y": y, "z": fz, "width": w / 1000.0, "depth": d / 1000.0, "height": h / 1000.0},
                          "rebar": rebar, "concrete_grade": "C30", "source": source, "confidence": 0.94})
                 elif layer in ("GTJ-梁", "GTJ-基础梁"):
                     m = RE_BEAM.match(txt)
@@ -301,7 +374,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                     elif up.startswith("QL"): cat = "圈梁"
                     elif up.startswith("GL"): cat = "过梁"
                     else: cat = "非框架梁"
-                    z1 = 0.0 if cat == "基础梁" else top_z
+                    z1 = (elev + height) if (cat == "基础梁" and storey == "BASE") else (elev if cat == "基础梁" else top_z)
                     add({"kind": "beam", "category": cat, "discipline": "structure", "storey": storey, "name": name,
                          "geometry": {"x1": x1, "y1": y1, "z1": z1, "x2": x2, "y2": y2, "z2": z1, "width": w / 1000.0, "height": h / 1000.0},
                          "rebar": {"top": rb.get("top", ""), "bottom": rb.get("bottom", ""), "stirrup": rb.get("stirrup", ""), "side": rb.get("side", "")},
@@ -405,11 +478,13 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                     z = float(ztxt) if ztxt is not None else elev
                     if "配电箱" in label: cat = "配电箱"
                     elif "弱电" in label or name.upper().startswith("RD"): cat = "弱电设备"
+                    elif "消防控制" in label or "火灾报警" in label or name.upper().startswith("FAS"): cat = "消防电设备"
                     elif "排烟" in label or "消防" in label: cat = "消防设备"
                     elif "泵" in label: cat = "给水设备"
                     elif "空调" in label or "机组" in label or "新风" in label: cat = "暖通设备"
                     else: cat = "其他"
-                    sysmap = {"给水设备": "给水", "消防设备": "消防", "配电箱": "强电", "弱电设备": "弱电", "暖通设备": "空调", "其他": "其他"}
+                    sysmap = {"给水设备": "给水", "消防设备": "消防", "消防电设备": "火灾报警", "配电箱": "强电",
+                              "弱电设备": "弱电", "暖通设备": "空调", "其他": "其他"}
                     add({"kind": "equipment", "category": cat, "discipline": "mep", "system": sysmap[cat], "storey": storey, "name": name,
                          "tags": [label],
                          "geometry": {"x": x, "y": y, "z": z, "width": w / 1000.0, "depth": d / 1000.0, "height": h / 1000.0},
@@ -477,18 +552,24 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
         if e["geometry"].get("host_id") is None:
             e["geometry"].pop("host_id", None)
 
+    if max_floor == 2 and not has_roof:
+        project = "两层框架建筑（CAD 自动提取）"
+    elif max_floor == 4 and has_roof:
+        project = "四层框架-剪力墙综合楼（CAD 自动提取）"
+    else:
+        project = f"{max_floor}层建筑{'（含屋面层）' if has_roof else ''}（CAD 自动提取）"
     spec = {
         "meta": {
             "tool": "cad-building-modeler/extract",
             "version": VERSION,
-            "project": "两层框架建筑（CAD 自动提取）",
+            "project": project,
             "generated_at": "2026-12-21",
             "source_segment_dir": str(seg_dir),
             "extraction": {"sheets": len(sheets), "elements": len(elements), "parsed_labels": parsed,
                            "unmatched_count": len(unmatched), "unmatched": unmatched[:60]},
         },
         "settings": dict(DEFAULT_SETTINGS),
-        "storeys": [{"id": sid, "name": sname, "elevation": elev, "height": h} for sid, sname, elev, h in ALL_STOREYS],
+        "storeys": storeys,
         "grids": axes,
         "elements": elements,
     }

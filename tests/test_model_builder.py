@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""cad-building-modeler v2.1.0 单元测试：演示图纸→分割→提取→建模→IFC/广联达桥接包。"""
+"""cad-building-modeler v2.2.0 单元测试：演示图纸→分割→提取→建模→IFC/广联达桥接包。"""
 import json
 import sys
 import tempfile
@@ -132,7 +132,7 @@ class TestBuildingModel(unittest.TestCase):
         self.assertEqual(counts["IfcFooting"], 12)
         self.assertEqual(counts["IfcSlab"], 12)
         self.assertEqual(counts["IfcStair"], 2)
-        self.assertEqual(counts["IfcBuildingStorey"], 2)
+        self.assertEqual(counts["IfcBuildingStorey"], 3)  # BASE + F1 + F2
         self.assertGreater(counts["IfcReinforcingBar"], 100)
         vol = sum(q.VolumeValue or 0 for q in f.by_type("IfcQuantityVolume"))
         rebar = sum(q.WeightValue or 0 for q in f.by_type("IfcQuantityWeight") if q.Name == "RebarWeight")
@@ -147,7 +147,8 @@ class TestBuildingModel(unittest.TestCase):
         self.assertEqual(len(f.by_type("IfcDuctSegment")), 4)
         self.assertEqual(len(f.by_type("IfcCableCarrierSegment")), 8)
         self.assertEqual(len(f.by_type("IfcValve")), 1)
-        self.assertEqual(len(f.by_type("IfcElectricDistributionBoard")), 1)
+        self.assertEqual(len(f.by_type("IfcElectricDistributionBoard")), 2)  # AL1 配电箱 + RD1 弱电设备
+        self.assertEqual(len(f.by_type("IfcFan")), 1)  # 排烟风机 PYF1
         self.assertEqual(len(f.by_type("IfcGeometricRepresentationSubContext")), 1)
         wall_names = {w.Name for w in f.by_type("IfcWall")}
         self.assertIn("剪力墙 Q1", wall_names)
@@ -194,6 +195,23 @@ class TestBuildingModel(unittest.TestCase):
         d3 = ezdxf.readfile(str(out / "model_3d.dxf"))
         self.assertEqual(len(d3.audit().errors), 0)
         self.assertIn("IFC-钢筋", {e.dxf.layer for e in d3.modelspace()})
+        # v2.2：逐层 GTJ + 逐层逐专业 GQI DXF 包与静态识别自检
+        pkg = out / "glodon_cad"
+        self.assertTrue((pkg / "GTJ-F1.dxf").exists())
+        self.assertTrue((pkg / "GTJ-F2.dxf").exists())
+        self.assertTrue((pkg / "GQI-F1-给排水.dxf").exists())
+        pkgj = json.loads((pkg / "glodon_cad_package.json").read_text(encoding="utf-8"))
+        self.assertEqual(pkgj["gtj_file_count"], 3)  # BASE/F1/F2
+        self.assertGreaterEqual(pkgj["gqi_file_count"], 6)
+        audit = json.loads((out / "glodon/glodon_recognition_check.json").read_text(encoding="utf-8"))
+        self.assertTrue(audit["ok"], audit["failures"][:5])
+        self.assertEqual(audit["stats"]["gate_beam_concentrated_labels"], 39)
+        # 单层 GTJ 梁标注为平法集中标注多行格式
+        dg = ezdxf.readfile(str(pkg / "GTJ-F1.dxf"))
+        beam_texts = [e.dxf.text for e in dg.modelspace().query("TEXT") if e.dxf.layer == "GTJ-梁标注"]
+        self.assertTrue(any(t.startswith("KL1(1) 300×700") for t in beam_texts))
+        self.assertTrue(any("C8@100/200(2)" == t for t in beam_texts))
+        self.assertTrue(any(";" in t and "C" in t for t in beam_texts))
 
     def test_revit_handoff_package(self):
         hd = self.out / "revit_handoff"

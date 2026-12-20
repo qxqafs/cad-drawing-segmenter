@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/revit-bridge",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "project": "两层框架建筑（CAD 自动提取）",
   "files": {
     "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -13,19 +13,19 @@
     "elements": 150,
     "structure_architecture": 109,
     "mep": 41,
-    "storeys": 2,
-    "ifc_entities": 10633
+    "storeys": 3,
+    "ifc_entities": 10640
   },
   "ifc_check": {
     "ifcopenshell": true,
     "schema": "IFC4",
-    "entity_count": 10633,
+    "entity_count": 10640,
     "validation_errors": [],
     "counts": {
       "IfcProject": 1,
       "IfcSite": 1,
       "IfcBuilding": 1,
-      "IfcBuildingStorey": 2,
+      "IfcBuildingStorey": 3,
       "IfcColumn": 24,
       "IfcBeam": 39,
       "IfcSlab": 12,
@@ -38,9 +38,9 @@
       "IfcDuctSegment": 4,
       "IfcCableCarrierSegment": 8,
       "IfcValve": 1,
-      "IfcFan": 0,
-      "IfcElectricDistributionBoard": 1,
-      "IfcBuildingElementProxy": 4,
+      "IfcFan": 1,
+      "IfcElectricDistributionBoard": 2,
+      "IfcBuildingElementProxy": 2,
       "IfcOpeningElement": 10,
       "IfcRelVoidsElement": 10,
       "IfcDistributionSystem": 9,
@@ -64,10 +64,11 @@
     "IfcSlab": 12,
     "IfcPipeSegment": 23,
     "IfcValve": 1,
-    "IfcElectricDistributionBoard": 1,
+    "IfcElectricDistributionBoard": 2,
     "IfcCableCarrierSegment": 8,
-    "IfcBuildingElementProxy": 4,
-    "IfcDuctSegment": 4
+    "IfcBuildingElementProxy": 2,
+    "IfcDuctSegment": 4,
+    "IfcFan": 1
   },
   "naming": {
     "checked": 150,

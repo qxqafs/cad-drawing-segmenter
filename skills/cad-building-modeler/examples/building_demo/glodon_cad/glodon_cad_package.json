@@ -1,0 +1,163 @@
+{
+  "version": "2.2.0",
+  "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。",
+  "files": [
+    {
+      "file": "GTJ-BASE.dxf",
+      "software": "GTJ",
+      "storey": "基础层",
+      "storey_id": "BASE",
+      "professional": "土建",
+      "elements": 17,
+      "layers": [
+        "GTJ-基础",
+        "GTJ-基础梁"
+      ]
+    },
+    {
+      "file": "GTJ-F1.dxf",
+      "software": "GTJ",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "土建",
+      "elements": 46,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-楼梯",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F1-给排水.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "给排水",
+      "elements": 8,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水",
+        "GQI-阀门"
+      ]
+    },
+    {
+      "file": "GQI-F1-暖通.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "暖通",
+      "elements": 9,
+      "layers": [
+        "GQI-空调水",
+        "GQI-空调风",
+        "GQI-设备",
+        "GQI-防排烟"
+      ]
+    },
+    {
+      "file": "GQI-F1-电气.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "电气",
+      "elements": 7,
+      "layers": [
+        "GQI-弱电",
+        "GQI-强电",
+        "GQI-设备",
+        "GQI-配管"
+      ]
+    },
+    {
+      "file": "GQI-F1-消防.dxf",
+      "software": "GQI",
+      "storey": "一层",
+      "storey_id": "F1",
+      "professional": "消防",
+      "elements": 4,
+      "layers": [
+        "GQI-消防",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GTJ-F2.dxf",
+      "software": "GTJ",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "土建",
+      "elements": 46,
+      "layers": [
+        "GTJ-墙标注",
+        "GTJ-墙边线",
+        "GTJ-板标注",
+        "GTJ-板边线",
+        "GTJ-柱标注",
+        "GTJ-柱边线",
+        "GTJ-梁标注",
+        "GTJ-梁边线",
+        "GTJ-楼梯",
+        "GTJ-窗",
+        "GTJ-门"
+      ]
+    },
+    {
+      "file": "GQI-F2-给排水.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "给排水",
+      "elements": 5,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水"
+      ]
+    },
+    {
+      "file": "GQI-F2-暖通.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "暖通",
+      "elements": 3,
+      "layers": [
+        "GQI-空调水",
+        "GQI-空调风",
+        "GQI-设备"
+      ]
+    },
+    {
+      "file": "GQI-F2-电气.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "电气",
+      "elements": 3,
+      "layers": [
+        "GQI-强电",
+        "GQI-配管"
+      ]
+    },
+    {
+      "file": "GQI-F2-消防.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "消防",
+      "elements": 2,
+      "layers": [
+        "GQI-消防"
+      ]
+    }
+  ],
+  "gtj_file_count": 3,
+  "gqi_file_count": 8
+}

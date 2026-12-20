@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 export_dxf.py — 导出广联达 GTJ/GQI 友好的分层二维 DXF（glodon_cad_import.dxf）
-                 与三维线框/实体示意 DXF（model_3d.dxf），v2.1.0
+                 与三维线框/实体示意 DXF（model_3d.dxf），v2.2.0
 
 广联达导入定位：
   - glodon_cad_import.dxf 是给 GTJ/GQI “添加图纸 / 导入图纸”的二维 CAD：
@@ -14,7 +14,9 @@ export_dxf.py — 导出广联达 GTJ/GQI 友好的分层二维 DXF（glodon_cad
 """
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import ezdxf
@@ -29,6 +31,7 @@ LAYER_COLORS = {
     "GQI-给水": 5, "GQI-排水": 4, "GQI-消防": 1, "GQI-空调水": 3,
     "GQI-空调风": 2, "GQI-防排烟": 1, "GQI-通风": 2,
     "GQI-强电": 1, "GQI-弱电": 6, "GQI-火灾报警": 1, "GQI-配管": 4,
+    "GQI-弱电配管": 6, "GQI-火灾报警配管": 1,
     "GQI-设备": 7, "GQI-阀门": 7,
     "IFC-建筑": 8, "IFC-结构": 3, "IFC-给排水": 5, "IFC-电气": 1, "IFC-暖通": 2,
     "IFC-钢筋": 1,
@@ -70,7 +73,7 @@ def _mep_layer(e: Dict[str, Any]) -> str:
     sys = e.get("system", "其他")
     k = e["kind"]
     if k == "conduit":
-        return "GQI-配管"
+        return {"弱电": "GQI-弱电配管", "火灾报警": "GQI-火灾报警配管"}.get(sys, "GQI-配管")
     if k == "valve":
         return "GQI-阀门"
     if k == "equipment":
@@ -84,128 +87,227 @@ def _mep_layer(e: Dict[str, Any]) -> str:
     return "GQI-设备"
 
 
-def export_glodon_dxf(model: Dict[str, Any], path: str) -> None:
-    """每层一张 1:100 平面图（1m=1000 图纸单位），按 GTJ/GQI 图层命名。"""
+def _new_glodon_doc():
     doc = ezdxf.new("R2010", setup=True)
-    msp = doc.modelspace()
+    doc.header["$INSUNITS"] = 4  # mm
     _ensure_layers(doc, list(LAYER_COLORS))
+    return doc
+
+
+def _beam_annotation_lines(e: Dict[str, Any]) -> List[str]:
+    """生成 GTJ 可提取的平法集中标注（按官方帮助：名称(跨数) 截面 / 箍筋 / 上下通长筋 / 侧面筋）。"""
+    g = e["geometry"]
+    rb = e.get("rebar") or {}
+    b = g["width"] * 1000.0
+    h = g["height"] * 1000.0
+    lines = [f"{e['name']}(1) {b:.0f}×{h:.0f}"]
+    stir = rb.get("stirrup") or ""
+    if stir:
+        lines.append(str(stir))
+    top = rb.get("top") or rb.get("main") or ""
+    bottom = rb.get("bottom") or ""
+    if top or bottom:
+        lines.append(f"{top};{bottom}".strip(";"))
+    side = str(rb.get("side") or "").strip()
+    if side:
+        lines.append(side if side[0] in "GN" else f"G{side}")
+    return lines
+
+
+def _draw_storey_plan(msp, model: Dict[str, Any], elements: List[Dict[str, Any]], s: Dict[str, Any],
+                      ox: float, oy: float, sub_label: str = "") -> None:
+    """在 (ox, oy) 处绘制一个楼层的广联达识别底图。P(x,y) 以楼层左下轴交点为原点，1m=1000 单位。"""
     xs, ys = _grid_axes(model)
-    storeys = model["storeys"]
     span_x = (max([x for _, x in xs], default=0.0) - min([x for _, x in xs], default=0.0)) or 12.0
-    offset_x = 0.0
-    for idx, s in enumerate(storeys):
-        ox = offset_x + (idx * (max(span_x, 12.0) + 6.0)) * 1000.0
-        oy = 0.0
-        P = lambda x, y: (ox + x * 1000.0, oy + y * 1000.0)
-        # 标题
-        _text(msp, f"楼层：{s['name']}  标高 {s.get('elevation', 0.0):.3f}m  层高 {s.get('height', 3.6):.3f}m",
-              ox + 6000, oy + 14000, 450, "GTJ-轴网", TextEntityAlignment.LEFT)
-        _text(msp, f"广联达 GTJ/GQI 算量导入底图 — {s['name']}（单位：mm，比例 1:100）",
-              ox + 6000, oy + 13200, 320, "GTJ-轴网", TextEntityAlignment.LEFT)
-        # 轴网
-        gx0, gx1 = (xs[0][1] if xs else 0.0), (xs[-1][1] if xs else span_x)
-        gy0, gy1 = (ys[0][1] if ys else 0.0), (ys[-1][1] if ys else 8.0)
-        for name, x in xs:
-            msp.add_line(P(x, gy0 - 0.8), P(x, gy1 + 0.8), dxfattribs={"layer": "GTJ-轴网"})
-            _text(msp, name, P(x, gy0 - 1.1)[0], P(x, gy0 - 1.1)[1], 300, "GTJ-轴网")
-        for name, y in ys:
-            msp.add_line(P(gx0 - 0.8, y), P(gx1 + 0.8, y), dxfattribs={"layer": "GTJ-轴网"})
-            _text(msp, name, P(gx0 - 1.1, y)[0], P(gx0 - 1.1, y)[1], 300, "GTJ-轴网")
-        for name, x in xs:
-            for n2, y in ys:
-                _text(msp, f"{name}{n2}", P(x, y)[0] + 120, P(x, y)[1] + 120, 160, "GTJ-轴网", TextEntityAlignment.LEFT)
-        # 构件
-        for e in model["elements"]:
-            if e["storey"] != s["id"]:
+    P = lambda x, y: (ox + x * 1000.0, oy + y * 1000.0)
+    suffix = f"  [{sub_label}]" if sub_label else ""
+    _text(msp, f"楼层：{s['name']}  标高 {s.get('elevation', 0.0):.3f}m  层高 {s.get('height', 3.6):.3f}m{suffix}",
+          ox + 6000, oy + 14000, 450, "GTJ-轴网", TextEntityAlignment.LEFT)
+    _text(msp, f"广联达 GTJ/GQI 算量识别底图 — {s['name']}{suffix}（单位：mm，比例 1:100）",
+          ox + 6000, oy + 13200, 320, "GTJ-轴网", TextEntityAlignment.LEFT)
+    # 轴网
+    gx0, gx1 = (xs[0][1] if xs else 0.0), (xs[-1][1] if xs else span_x)
+    gy0, gy1 = (ys[0][1] if ys else 0.0), (ys[-1][1] if ys else 8.0)
+    for name, x in xs:
+        msp.add_line(P(x, gy0 - 0.8), P(x, gy1 + 0.8), dxfattribs={"layer": "GTJ-轴网"})
+        _text(msp, name, P(x, gy0 - 1.1)[0], P(x, gy0 - 1.1)[1], 300, "GTJ-轴网")
+    for name, y in ys:
+        msp.add_line(P(gx0 - 0.8, y), P(gx1 + 0.8, y), dxfattribs={"layer": "GTJ-轴网"})
+        _text(msp, name, P(gx0 - 1.1, y)[0], P(gx0 - 1.1, y)[1], 300, "GTJ-轴网")
+    for name, x in xs:
+        for n2, y in ys:
+            _text(msp, f"{name}{n2}", P(x, y)[0] + 120, P(x, y)[1] + 120, 160, "GTJ-轴网", TextEntityAlignment.LEFT)
+    by_id = {e["id"]: e for e in model["elements"]}
+    for e in elements:
+        g = e["geometry"]
+        k = e["kind"]
+        if k == "column":
+            w, d = g["width"], g["depth"]
+            _add_rect(msp, P(g["x"] - w / 2, g["y"] - d / 2)[0], P(g["x"] - w / 2, g["y"] - d / 2)[1], w * 1000, d * 1000, "GTJ-柱边线")
+            _text(msp, f"{e['name']} {w*1000:.0f}×{d*1000:.0f}", P(g["x"], g["y"] + d / 2 + 0.35)[0], P(g["x"], g["y"] + d / 2 + 0.35)[1],
+                  200, "GTJ-柱标注")
+        elif k in {"footing", "pile_cap"}:
+            w, d = g["width"], g["depth"]
+            _add_rect(msp, P(g["x"] - w / 2, g["y"] - d / 2)[0], P(g["x"] - w / 2, g["y"] - d / 2)[1], w * 1000, d * 1000, "GTJ-基础")
+            _text(msp, f"{e['name']} {w*1000:.0f}×{d*1000:.0f}×{g['height']*1000:.0f}", P(g["x"], g["y"] + d / 2 + 0.35)[0], P(g["x"], g["y"] + d / 2 + 0.35)[1], 200, "GTJ-基础")
+        elif k == "pile":
+            dia = g.get("diameter", g.get("width", 0.5))
+            msp.add_circle(P(g["x"], g["y"]), dia / 2 * 1000, dxfattribs={"layer": "GTJ-基础"})
+            _text(msp, f"{e['name']} D{dia*1000:.0f} L{g['height']*1000:.0f}", P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], 160, "GTJ-基础")
+        elif k == "beam":
+            L = segment_length_2d(g)
+            b = g["width"]
+            dx, dy = (g["x2"] - g["x1"]) / L, (g["y2"] - g["y1"]) / L
+            nx, ny = -dy * b / 2, dx * b / 2
+            pts = [P(g["x1"] + nx, g["y1"] + ny), P(g["x2"] + nx, g["y2"] + ny),
+                   P(g["x2"] - nx, g["y2"] - ny), P(g["x1"] - nx, g["y1"] - ny)]
+            layer_edge = "GTJ-基础梁" if e["category"] == "基础梁" else "GTJ-梁边线"
+            layer_txt = "GTJ-基础梁" if e["category"] == "基础梁" else "GTJ-梁标注"
+            msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": layer_edge})
+            mx, my = (g["x1"] + g["x2"]) / 2 + nx * 2.0, (g["y1"] + g["y2"]) / 2 + ny * 2.0
+            # 多行平法集中标注：沿梁法向依次排布，GTJ「提取集中标注」可整组提取
+            for li, line in enumerate(_beam_annotation_lines(e)):
+                _text(msp, line, P(mx, my)[0], P(mx, my)[1] - li * 260.0, 185, layer_txt, TextEntityAlignment.MIDDLE_CENTER)
+        elif k == "slab":
+            _add_rect(msp, P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], g["width"] * 1000, g["depth"] * 1000, "GTJ-板边线")
+            _text(msp, f"{e['name']} h={g['thickness']*1000:.0f}", P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[0],
+                  P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[1], 200, "GTJ-板标注")
+        elif k == "stair":
+            _add_rect(msp, P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], g["width"] * 1000, g["depth"] * 1000, "GTJ-楼梯")
+            _text(msp, f"{e['name']} 楼梯 {g['width']*1000:.0f}×{g['depth']*1000:.0f}",
+                  P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[0],
+                  P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[1], 200, "GTJ-楼梯")
+        elif k == "wall":
+            L = segment_length_2d(g)
+            t = g.get("thickness", 0.2)
+            if L < 1e-9:
                 continue
-            g = e["geometry"]
-            k = e["kind"]
-            if k == "column":
-                w, d = g["width"], g["depth"]
-                _add_rect(msp, P(g["x"] - w / 2, g["y"] - d / 2)[0], P(g["x"] - w / 2, g["y"] - d / 2)[1], w * 1000, d * 1000, "GTJ-柱边线")
-                _text(msp, f"{e['name']} {w*1000:.0f}×{d*1000:.0f}", P(g["x"], g["y"] + d / 2 + 0.35)[0], P(g["x"], g["y"] + d / 2 + 0.35)[1],
-                      200, "GTJ-柱标注")
-            elif k in {"footing", "pile_cap"}:
-                w, d = g["width"], g["depth"]
-                _add_rect(msp, P(g["x"] - w / 2, g["y"] - d / 2)[0], P(g["x"] - w / 2, g["y"] - d / 2)[1], w * 1000, d * 1000, "GTJ-基础")
-                _text(msp, f"{e['name']} {w*1000:.0f}×{d*1000:.0f}×{g['height']*1000:.0f}", P(g["x"], g["y"] + d / 2 + 0.35)[0], P(g["x"], g["y"] + d / 2 + 0.35)[1], 200, "GTJ-基础")
-            elif k == "pile":
-                dia = g.get("diameter", g.get("width", 0.5))
-                msp.add_circle(P(g["x"], g["y"]), dia / 2 * 1000, dxfattribs={"layer": "GTJ-基础"})
-                _text(msp, f"{e['name']} D{dia*1000:.0f}", P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], 160, "GTJ-基础")
-            elif k == "beam":
-                L = segment_length_2d(g)
-                b = g["width"]
+            dx, dy = (g["x2"] - g["x1"]) / L, (g["y2"] - g["y1"]) / L
+            nx, ny = -dy * t / 2, dx * t / 2
+            pts = [P(g["x1"] + nx, g["y1"] + ny), P(g["x2"] + nx, g["y2"] + ny),
+                   P(g["x2"] - nx, g["y2"] - ny), P(g["x1"] - nx, g["y1"] - ny)]
+            msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": "GTJ-墙边线"})
+            mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
+            _text(msp, f"{e['name']} {t*1000:.0f} {e['category']}", P(mx, my + t / 2 + 0.25)[0], P(mx, my + t / 2 + 0.25)[1], 170, "GTJ-墙标注")
+        elif k in {"door", "window"}:
+            layer = "GTJ-门" if k == "door" else "GTJ-窗"
+            w = g["width"]
+            host = by_id.get(g.get("host_id") or "")
+            th = float((host or {}).get("geometry", {}).get("thickness", 0.2) or 0.2)
+            ang = math.radians(g.get("angle_deg", 0.0))
+            cx, cy = math.cos(ang), math.sin(ang)
+            x1, y1 = g["x"] - cx * w / 2, g["y"] - cy * w / 2
+            x2, y2 = g["x"] + cx * w / 2, g["y"] + cy * w / 2
+            nx, ny = -cy * th / 2, cx * th / 2
+            pts = [P(x1 + nx, y1 + ny), P(x2 + nx, y2 + ny), P(x2 - nx, y2 - ny), P(x1 - nx, y1 - ny)]
+            msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": layer})
+            _text(msp, f"{e['name']} {w*1000:.0f}×{g['height']*1000:.0f}", P(g["x"], g["y"] + 0.3)[0], P(g["x"], g["y"] + 0.3)[1], 150, layer)
+        elif k in {"pipe", "conduit"}:
+            layer = _mep_layer(e)
+            p1, p2 = P(g["x1"], g["y1"]), P(g["x2"], g["y2"])
+            if math.dist(p1, p2) < 1.0:  # 立管：小圆
+                msp.add_circle(p1, 80, dxfattribs={"layer": layer})
+            else:
+                msp.add_line(p1, p2, dxfattribs={"layer": layer})
+            spec = f"DN{g.get('diameter_mm', 100):g}" if k == "pipe" else f"PC{g.get('diameter_mm', 20):g}"
+            mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
+            _text(msp, f"{e['name']} {spec}", P(mx, my + 0.18)[0], P(mx, my + 0.18)[1], 160, layer)
+        elif k in {"duct", "cable_tray"}:
+            layer = _mep_layer(e)
+            L = segment_length_2d(g)
+            wm = (g.get("width_mm", 800.0) if k == "duct" else g.get("width_mm", 300.0)) / 1000.0
+            if L < 1e-9:
+                msp.add_circle(P(g["x1"], g["y1"]), max(wm * 500, 50.0), dxfattribs={"layer": layer})
+            else:
                 dx, dy = (g["x2"] - g["x1"]) / L, (g["y2"] - g["y1"]) / L
-                nx, ny = -dy * b / 2, dx * b / 2
+                nx, ny = -dy * wm / 2, dx * wm / 2
                 pts = [P(g["x1"] + nx, g["y1"] + ny), P(g["x2"] + nx, g["y2"] + ny),
                        P(g["x2"] - nx, g["y2"] - ny), P(g["x1"] - nx, g["y1"] - ny)]
-                msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": "GTJ-基础梁" if e["category"] == "基础梁" else "GTJ-梁边线"})
-                mx, my = (g["x1"] + g["x2"]) / 2 + nx * 1.6, (g["y1"] + g["y2"]) / 2 + ny * 1.6
-                _text(msp, f"{e['name']} {b*1000:.0f}×{g['height']*1000:.0f} {e['category']}", P(mx, my)[0], P(mx, my)[1], 190,
-                      "GTJ-基础梁" if e["category"] == "基础梁" else "GTJ-梁标注")
-            elif k == "slab":
-                _add_rect(msp, P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], g["width"] * 1000, g["depth"] * 1000, "GTJ-板边线")
-                _text(msp, f"{e['name']} h={g['thickness']*1000:.0f} {e['category']}", P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[0],
-                      P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[1], 200, "GTJ-板标注")
-            elif k == "stair":
-                _add_rect(msp, P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], g["width"] * 1000, g["depth"] * 1000, "GTJ-楼梯")
-                _text(msp, f"{e['name']} 楼梯", P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[0], P(g["x"] + g["width"] / 2, g["y"] + g["depth"] / 2)[1], 200, "GTJ-楼梯")
-            elif k == "wall":
-                L = segment_length_2d(g)
-                t = g.get("thickness", 0.2)
-                if L < 1e-9:
-                    continue
-                dx, dy = (g["x2"] - g["x1"]) / L, (g["y2"] - g["y1"]) / L
-                nx, ny = -dy * t / 2, dx * t / 2
-                pts = [P(g["x1"] + nx, g["y1"] + ny), P(g["x2"] + nx, g["y2"] + ny),
-                       P(g["x2"] - nx, g["y2"] - ny), P(g["x1"] - nx, g["y1"] - ny)]
-                msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": "GTJ-墙边线"})
-                mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
-                _text(msp, f"{e['name']} {t*1000:.0f} {e['category']}", P(mx, my + t / 2 + 0.25)[0], P(mx, my + t / 2 + 0.25)[1], 170, "GTJ-墙标注")
-            elif k in {"door", "window"}:
-                layer = "GTJ-门" if k == "door" else "GTJ-窗"
-                w = g["width"]
-                ang = math.radians(g.get("angle_deg", 0.0))
-                x1, y1 = g["x"] - math.cos(ang) * w / 2, g["y"] - math.sin(ang) * w / 2
-                x2, y2 = g["x"] + math.cos(ang) * w / 2, g["y"] + math.sin(ang) * w / 2
-                msp.add_line(P(x1, y1), P(x2, y2), dxfattribs={"layer": layer})
-                _text(msp, e["name"], P(g["x"], g["y"] + 0.25)[0], P(g["x"], g["y"] + 0.25)[1], 150, layer)
-            elif k in {"pipe", "conduit"}:
-                layer = _mep_layer(e)
-                p1, p2 = P(g["x1"], g["y1"]), P(g["x2"], g["y2"])
-                if math.dist(p1, p2) < 1.0:  # 立管：小圆
-                    msp.add_circle(p1, 80, dxfattribs={"layer": layer})
-                else:
-                    msp.add_line(p1, p2, dxfattribs={"layer": layer})
-                spec = f"DN{g.get('diameter_mm', 100):g}" if k == "pipe" else f"PC{g.get('diameter_mm', 20):g}"
-                mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
-                _text(msp, f"{e['name']} {spec} {e.get('system', '')}", P(mx, my + 0.18)[0], P(mx, my + 0.18)[1], 160, layer)
-            elif k in {"duct", "cable_tray"}:
-                layer = _mep_layer(e)
-                L = segment_length_2d(g)
-                wm = (g.get("width_mm", 800.0) if k == "duct" else g.get("width_mm", 300.0)) / 1000.0
-                if L < 1e-9:
-                    wm = wm
-                    msp.add_circle(P(g["x1"], g["y1"]), wm * 500, dxfattribs={"layer": layer})
-                else:
-                    dx, dy = (g["x2"] - g["x1"]) / L, (g["y2"] - g["y1"]) / L
-                    nx, ny = -dy * wm / 2, dx * wm / 2
-                    pts = [P(g["x1"] + nx, g["y1"] + ny), P(g["x2"] + nx, g["y2"] + ny),
-                           P(g["x2"] - nx, g["y2"] - ny), P(g["x1"] - nx, g["y1"] - ny)]
-                    msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": layer})
-                spec = f"{g.get('width_mm', 0):g}×{g.get('height_mm', 0):g}" if k == "duct" else f"{g.get('width_mm', 0):g}×{g.get('height_mm', 0):g}"
-                mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
-                _text(msp, f"{e['name']} {spec}", P(mx, my)[0], P(mx, my)[1], 160, layer)
-            elif k == "equipment":
-                layer = _mep_layer(e)
-                w, d = g.get("width", 0.8), g.get("depth", 0.6)
-                _add_rect(msp, P(g["x"] - w / 2, g["y"] - d / 2)[0], P(g["x"] - w / 2, g["y"] - d / 2)[1], w * 1000, d * 1000, layer)
-                _text(msp, f"{e['name']} {e['category']}", P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], 150, layer)
-            elif k == "valve":
-                layer = _mep_layer(e)
-                msp.add_circle(P(g["x"], g["y"]), 120, dxfattribs={"layer": layer})
+                msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": layer})
+            spec = f"{g.get('width_mm', 0):g}×{g.get('height_mm', 0):g}"
+            mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
+            _text(msp, f"{e['name']} {spec}", P(mx, my)[0], P(mx, my)[1], 160, layer)
+        elif k == "equipment":
+            layer = _mep_layer(e)
+            w, d = g.get("width", 0.8), g.get("depth", 0.6)
+            _add_rect(msp, P(g["x"] - w / 2, g["y"] - d / 2)[0], P(g["x"] - w / 2, g["y"] - d / 2)[1], w * 1000, d * 1000, layer)
+            _text(msp, f"{e['name']} {e['category']} {w*1000:.0f}×{d*1000:.0f}×{g.get('height', 0)*1000:.0f}",
+                  P(g["x"], g["y"])[0], P(g["x"], g["y"])[1], 150, layer)
+        elif k == "valve":
+            layer = _mep_layer(e)
+            msp.add_circle(P(g["x"], g["y"]), 120, dxfattribs={"layer": layer})
+            dn = g.get("diameter_mm")
+            _text(msp, f"{e['name']} " + (f"DN{dn:g}" if dn else "阀门"), P(g["x"], g["y"] + 0.25)[0], P(g["x"], g["y"] + 0.25)[1], 150, layer)
+
+
+def export_glodon_dxf(model: Dict[str, Any], path: str) -> None:
+    """全部楼层汇总的 GTJ/GQI 识别底图（每层一张平面，左右排布；另推荐 glodon_cad/ 单层单专业文件）。"""
+    doc = _new_glodon_doc()
+    msp = doc.modelspace()
+    xs, _ = _grid_axes(model)
+    span_x = (max([x for _, x in xs], default=0.0) - min([x for _, x in xs], default=0.0)) or 12.0
+    for idx, s in enumerate(model["storeys"]):
+        ox = (idx * (max(span_x, 12.0) + 6.0)) * 1000.0
+        els = [e for e in model["elements"] if e["storey"] == s["id"]]
+        _draw_storey_plan(msp, model, els, s, ox, 0.0)
     doc.saveas(path)
+
+
+def gqi_professional_group(e: Dict[str, Any]) -> Optional[str]:
+    """把安装构件映射到 GQI 专业分组；用于输出 GQI-楼层-专业.dxf。"""
+    if e.get("discipline") != "mep":
+        return None
+    sysn = str(e.get("system", "") or "")
+    if sysn in {"给水", "排水"}:
+        return "给排水"
+    if sysn == "消防":
+        return "消防"
+    if sysn in {"空调", "空调水", "空调风", "防排烟", "通风"}:
+        return "暖通"
+    if sysn in {"强电", "弱电"}:
+        return "电气"
+    if sysn == "火灾报警":
+        return "消防电"
+    return "其他"
+
+
+def export_glodon_package(model: Dict[str, Any], out_dir: str) -> List[Dict[str, Any]]:
+    """按「单层 GTJ + 单层单专业 GQI」拆分导出 DXF，符合广联达按层拆图、逐层定位识别的习惯。"""
+    root = Path(out_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    info: List[Dict[str, Any]] = []
+    order = ["给排水", "暖通", "电气", "消防", "消防电", "其他"]
+    for s in model["storeys"]:
+        sid = s["id"]
+        gtj_els = [e for e in model["elements"] if e["storey"] == sid and e["discipline"] in {"structure", "architecture"}]
+        if gtj_els:
+            doc = _new_glodon_doc()
+            _draw_storey_plan(doc.modelspace(), model, gtj_els, s, 0.0, 0.0, sub_label="GTJ 土建")
+            fn = f"GTJ-{sid}.dxf"
+            doc.saveas(str(root / fn))
+            info.append({"file": fn, "software": "GTJ", "storey": s["name"], "storey_id": sid,
+                         "professional": "土建", "elements": len(gtj_els),
+                         "layers": sorted({e.dxf.layer for e in doc.modelspace() if e.dxf.layer != "GTJ-轴网" and e.dxf.layer != "0"})})
+        for grp in order:
+            els = [e for e in model["elements"] if e["storey"] == sid and gqi_professional_group(e) == grp]
+            if not els:
+                continue
+            doc = _new_glodon_doc()
+            _draw_storey_plan(doc.modelspace(), model, els, s, 0.0, 0.0, sub_label=f"GQI {grp}")
+            fn = f"GQI-{sid}-{grp}.dxf"
+            doc.saveas(str(root / fn))
+            info.append({"file": fn, "software": "GQI", "storey": s["name"], "storey_id": sid,
+                         "professional": grp, "elements": len(els),
+                         "layers": sorted({e.dxf.layer for e in doc.modelspace() if e.dxf.layer != "GTJ-轴网" and e.dxf.layer != "0"})})
+    pkg = {
+        "version": "2.2.0",
+        "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。",
+        "files": info,
+        "gtj_file_count": sum(1 for i in info if i["software"] == "GTJ"),
+        "gqi_file_count": sum(1 for i in info if i["software"] == "GQI"),
+    }
+    (root / "glodon_cad_package.json").write_text(json.dumps(pkg, ensure_ascii=False, indent=2), encoding="utf-8")
+    return info
 
 
 # ----------------------------- 3D DXF 示意 -----------------------------
