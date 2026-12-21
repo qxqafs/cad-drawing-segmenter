@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-glodon_audit.py — 对逐层逐专业广联达 DXF 包做“识别前格式自检”（v2.7.0）
+glodon_audit.py — 对逐层逐专业广联达 DXF 包做“识别前格式自检”（v2.8.0）
 
 说明：本机无 Windows 版 GTJ/GQI，无法做真实客户端识别；本审计只验证：
   1. 每个 DXF 能被 ezdxf 正常读取（audit 0 错误），$INSUNITS=mm；
@@ -134,6 +134,16 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
         "gqi_system_dxf_files": 0,
         "gqi_system_dxf_errors": 0,
         "gqi_system_label_missing": 0,
+        # v2.8 土建柱墙钢筋/混凝土专项统计
+        "gtj_components_checked": 0,
+        "gtj_civil_field_missing": 0,
+        "gtj_column_rebar_rows": 0,
+        "gtj_column_rebar_missing": 0,
+        "gtj_wall_rebar_rows": 0,
+        "gtj_wall_rebar_missing": 0,
+        "gtj_concrete_grade_rows": 0,
+        "gtj_concrete_grade_missing": 0,
+        "gtj_civil_workbook_sheets_ok": False,
         "layer_counts": {},
         "professional_files": {},
         "gtj_storey_files": [],
@@ -421,6 +431,134 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
         except Exception as exc:  # pragma: no cover
             warnings.append(f"gqi_mep_workbook.xlsx 无法读取校对：{exc}")
 
+    # ---- v2.8 土建柱墙钢筋 / 混凝土专项表自检 ----
+    gtj_csv_path = out / "gtj_components.csv"
+    gtj_rows = _read_csv_rows(gtj_csv_path)
+    struct_els = [e for e in model.get("elements", []) if e.get("discipline") in {"structure", "architecture"}]
+    if len(gtj_rows) != len(struct_els):
+        failures.append(f"gtj_components.csv 行数 {len(gtj_rows)} ≠ 土建/建筑构件数 {len(struct_els)}")
+    gtj_by_id = {e["id"]: e for e in struct_els}
+    for r in gtj_rows:
+        stats["gtj_components_checked"] += 1
+        e = gtj_by_id.get(r.get("构件ID", ""))
+        if not e:
+            continue
+        miss = []
+        if e["kind"] == "column":
+            rb = e.get("rebar") or {}
+            need_cols = ["混凝土强度等级", "保护层(mm)", "构件结构子类"]
+            if rb.get("main") or rb.get("stirrup"):
+                need_cols.append("配筋信息")
+            if rb.get("main"):
+                need_cols.append("纵筋牌号")
+            if rb.get("stirrup"):
+                need_cols += ["箍筋", "箍筋类型/肢数", "箍筋牌号"]
+            if rb.get("tie"):
+                need_cols.append("柱拉筋")
+            for col in need_cols:
+                if not str(r.get(col, "")).strip():
+                    miss.append(col)
+        elif e["kind"] == "wall" and e["category"] == "剪力墙":
+            for col in ["混凝土强度等级", "保护层(mm)", "配筋信息", "墙水平分布筋", "墙竖向分布筋"]:
+                if not str(r.get(col, "")).strip():
+                    miss.append(col)
+            if (e.get("rebar") or {}).get("tie"):
+                for col in ["墙拉筋", "拉筋布置方式"]:
+                    if not str(r.get(col, "")).strip():
+                        miss.append(col)
+        elif e["kind"] in {"beam", "slab", "stair", "footing", "pile_cap"}:
+            if not str(r.get("混凝土强度等级", "")).strip():
+                miss.append("混凝土强度等级")
+        if miss:
+            stats["gtj_civil_field_missing"] += len(miss)
+            failures.append(f"gtj_components.csv {e['name']}（{e['kind']}）缺 v2.8 列值：{'、'.join(miss)}")
+
+    col_els = [e for e in model.get("elements", []) if e["kind"] == "column"]
+    col_rows = _read_csv_rows(out / "gtj_column_rebar_table.csv")
+    stats["gtj_column_rebar_rows"] = len(col_rows)
+    if len(col_rows) != len(col_els):
+        failures.append(f"gtj_column_rebar_table.csv 行数 {len(col_rows)} ≠ 柱构件数 {len(col_els)}")
+    col_by_name = {e["name"]: e for e in col_els}
+    for r in col_rows:
+        e = col_by_name.get(r.get("柱号", ""))
+        if not e:
+            continue
+        rb = e.get("rebar") or {}
+        need_c = ["楼层", "构件类别", "柱号", "截面(mm)", "混凝土强度等级", "保护层(mm)"]
+        if rb.get("main") or rb.get("stirrup"):
+            need_c.append("配筋摘要")
+        if rb.get("main"):
+            need_c += ["纵筋汇总", "纵筋牌号"]
+        if rb.get("stirrup"):
+            need_c += ["箍筋", "箍筋牌号"]
+        miss = [c for c in need_c if not str(r.get(c, "")).strip()]
+        if rb.get("corner") and not str(r.get("角筋", "")).strip():
+            miss.append("角筋")
+        if rb.get("b_side") and not str(r.get("B边一侧中部筋", "")).strip():
+            miss.append("B边一侧中部筋")
+        if rb.get("h_side") and not str(r.get("H边一侧中部筋", "")).strip():
+            miss.append("H边一侧中部筋")
+        if rb.get("joint_stirrup") and not str(r.get("节点区箍筋", "")).strip():
+            miss.append("节点区箍筋")
+        if rb.get("tie") and not str(r.get("柱拉筋", "")).strip():
+            miss.append("柱拉筋")
+        if miss:
+            stats["gtj_column_rebar_missing"] += len(miss)
+            failures.append(f"gtj_column_rebar_table.csv 柱 {e['name']} 缺列值：{'、'.join(miss)}")
+
+    wall_els = [e for e in model.get("elements", []) if e["kind"] == "wall" and e["category"] == "剪力墙"]
+    wall_rows = _read_csv_rows(out / "gtj_wall_rebar_table.csv")
+    stats["gtj_wall_rebar_rows"] = len(wall_rows)
+    if len(wall_rows) != len(wall_els):
+        failures.append(f"gtj_wall_rebar_table.csv 行数 {len(wall_rows)} ≠ 剪力墙构件数 {len(wall_els)}")
+    wall_by_name = {e["name"]: e for e in wall_els}
+    for r in wall_rows:
+        e = wall_by_name.get(r.get("墙号", ""))
+        if not e:
+            continue
+        miss = [c for c in ["楼层", "墙号", "墙厚(mm)", "墙高(mm)", "混凝土强度等级", "保护层(mm)", "水平分布筋", "竖向分布筋", "分布筋排数", "配筋摘要"] if not str(r.get(c, "")).strip()]
+        rb = e.get("rebar") or {}
+        if rb.get("tie"):
+            for c in ["拉筋", "拉筋布置方式", "拉筋间距X(mm)", "拉筋间距Y(mm)"]:
+                if not str(r.get(c, "")).strip():
+                    miss.append(c)
+        if miss:
+            stats["gtj_wall_rebar_missing"] += len(miss)
+            failures.append(f"gtj_wall_rebar_table.csv 墙 {e['name']} 缺列值：{'、'.join(miss)}")
+
+    cg_rows = _read_csv_rows(out / "gtj_concrete_grades.csv")
+    stats["gtj_concrete_grade_rows"] = len(cg_rows)
+    if not cg_rows:
+        failures.append("缺少 gtj_concrete_grades.csv 或为空")
+    for r in cg_rows:
+        miss = [c for c in ["楼层范围", "构件/构件组", "混凝土强度等级", "混凝土种类", "识别依据"] if not str(r.get(c, "")).strip()]
+        if miss:
+            stats["gtj_concrete_grade_missing"] += len(miss)
+            failures.append(f"gtj_concrete_grades.csv 缺列值：{'、'.join(miss)}（{r.get('构件/构件组', '?')}）")
+    if not (out / "gtj_concrete_summary.csv").exists():
+        failures.append("缺少 gtj_concrete_summary.csv")
+    if not (out / "gtj_column_rebar_table.csv").exists():
+        failures.append("缺少 gtj_column_rebar_table.csv")
+    if not (out / "gtj_wall_rebar_table.csv").exists():
+        failures.append("缺少 gtj_wall_rebar_table.csv")
+    if not (out / "gtj_civil_rules.csv").exists():
+        failures.append("缺少 gtj_civil_rules.csv")
+    civil_wb = out / "gtj_civil_workbook.xlsx"
+    if not civil_wb.exists():
+        failures.append("缺少 gtj_civil_workbook.xlsx")
+    else:
+        try:
+            from openpyxl import load_workbook
+            wb = load_workbook(civil_wb, read_only=True)
+            exp_sheets = ["GTJ混凝土强度等级表", "GTJ混凝土工程量汇总", "GTJ柱配筋表", "GTJ剪力墙配筋表", "GTJ钢筋牌号汇总", "GTJ土建规则依据"]
+            if wb.sheetnames == exp_sheets:
+                stats["gtj_civil_workbook_sheets_ok"] = True
+            else:
+                failures.append(f"gtj_civil_workbook.xlsx 工作表名 {wb.sheetnames} ≠ {exp_sheets}")
+            wb.close()
+        except Exception as exc:  # pragma: no cover
+            warnings.append(f"gtj_civil_workbook.xlsx 无法读取校对：{exc}")
+
     # 汇总专业文件
     for grp in ["给排水", "暖通", "电气", "消防", "消防电"]:
         n = sum(1 for i in pkg.get("files", []) if i["software"] == "GQI" and i["professional"] == grp)
@@ -429,7 +567,7 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
     result = {
         "version": VERSION,
         "ok": ok,
-        "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐 + 安装管径/管材/连接方式/立管专项表）；不等于 Windows GTJ/GQI 客户端实测",
+        "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐 + 安装管径/管材/连接方式/立管专项表 + v2.8 土建柱墙配筋/混凝土专项表）；不等于 Windows GTJ/GQI 客户端实测",
         "client_tested": False,
         "failures": failures,
         "warnings": warnings,
@@ -445,6 +583,7 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
         "- 性质：静态 DXF 格式自检（ezdxf audit + 图层/标注/逐构件对齐 + 安装专项表字段核对），**不是** Windows GTJ/GQI 客户端实测。",
         f"- 自检文件：GTJ 单层 {stats['gate_plan_dxf_files']} 个；GQI 单层单专业 {stats['gqi_plan_dxf_files']} 个；GQI 系统示意图 {stats['gqi_system_dxf_files']} 个；GQI 构件标签核对 {stats['gqi_elements_checked']} 次；缺标签 {stats['gqi_missing_labels']} 个。",
         f"- 安装专项：立管 {stats['gqi_risers_checked']} 根（平面+系统图合并 {stats['gqi_risers_merged']} 根，仅平面 {stats['gqi_risers_plan_only']}，仅系统图 {stats['gqi_risers_system_only']}）；立管表 {stats['gqi_riser_table_rows']} 行；管道规格表 {stats['gqi_pipe_schedule_rows']} 行；设计说明建议 {stats['gqi_design_note_rows']} 行；安装属性缺失 {stats['gqi_pipe_attr_missing']} 项；缺平面圆 {stats['gqi_riser_missing_circle']} 根；系统图标注缺失 {stats['gqi_system_label_missing']} 处。",
+        f"- 土建 v2.8：GTJ 构件列核对 {stats['gtj_components_checked']} 行（专项列缺失 {stats['gtj_civil_field_missing']} 项）；柱配筋表 {stats['gtj_column_rebar_rows']} 行（缺失 {stats['gtj_column_rebar_missing']} 项）；剪力墙配筋表 {stats['gtj_wall_rebar_rows']} 行（缺失 {stats['gtj_wall_rebar_missing']} 项）；混凝土强度等级表 {stats['gtj_concrete_grade_rows']} 行（缺失 {stats['gtj_concrete_grade_missing']} 项）；土建专项工作簿 6 表 {'一致' if stats['gtj_civil_workbook_sheets_ok'] else '未通过'}。",
         f"- 梁集中标注：覆盖 {stats['gate_beam_concentrated_labels']} 根梁（首行缺失 {stats['gate_beam_missing']}）。",
         f"- DXF audit 错误：GTJ {stats['gate_dxf_audit_errors']}；GQI {stats['gqi_dxf_audit_errors']}；GQI 系统示意图 {stats['gqi_system_dxf_errors']}。",
         "",
@@ -464,6 +603,14 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
         "- **管材与连接**：`gqi_design_notes.csv` 列出系统-材质-管径条件-连接方式（给水 PP-R 热熔、排水 PVC-U 胶粘、消防镀锌钢管 ≤DN100 螺纹/>DN100 沟槽、空调水焊接钢管 ≤DN32 螺纹/>DN32 焊接），在 GQI「设计说明信息」中逐行设置。",
         "- **专项表**：`gqi_riser_table.csv`（立管表）、`gqi_pipe_schedule.csv`（按系统-材质-管径-连接汇总水平/立管长度）、`gqi_components.csv`（逐构件管材/连接/管径/标高/服务楼层）、`gqi_mep_workbook.xlsx`（4 个工作表）。",
         "- 其他：桥架：强电 `GQI-强电`、弱电 `GQI-弱电`、火灾报警 `GQI-火灾报警`；设备 `GQI-设备` 带名称+类别+外形尺寸；消防电单独文件便于「报警管线提量」。",
+        "",
+        "## v2.8 土建柱墙钢筋/混凝土专项约定",
+        "",
+        "- `gtj_components.csv` 的结构柱/剪力墙行新增：混凝土种类、强度等级、抗渗/抗冻、混凝土拌制、混凝土等级依据、保护层(mm)、角筋、B边一侧中部筋、H边一侧中部筋、箍筋、箍筋类型/肢数、节点区箍筋、柱拉筋、墙水平分布筋、墙竖向分布筋、墙拉筋、拉筋布置方式、纵筋牌号、箍筋牌号。",
+        "- `gtj_column_rebar_table.csv`：逐柱对应 GTJ 柱属性（全部纵筋/角筋/B边一侧中部筋/H边一侧中部筋/箍筋/肢数/节点区箍筋/拉筋）+ 加密区长度 + 纵筋/箍筋/拉筋分项重量。",
+        "- `gtj_wall_rebar_table.csv`：逐墙对应 GTJ 剪力墙属性（水平分布筋/垂直分布筋/拉筋/拉筋布置方式/排数）+ 同层边缘构件（YBZ 约束边缘构件、GBZ 构造边缘构件、AZ 非暗柱、DZ 端柱）+ 拉筋根数估算。",
+        "- `gtj_concrete_grades.csv` / `gtj_concrete_summary.csv`：结构说明混凝土强度等级规则表 + 按强度等级汇总工程量；`gtj_civil_rules.csv`：22G101-1 / GB50010 lab/laE/保护层/加密区/复合箍/拉筋依据；`gtj_civil_workbook.xlsx` 6 个工作表。",
+        "- 以上仍为静态格式自检，不等于 Windows GTJ/GQI 客户端实测；最终以广联达内置规则复核。",
         "",
         "## 逐文件统计",
         "",

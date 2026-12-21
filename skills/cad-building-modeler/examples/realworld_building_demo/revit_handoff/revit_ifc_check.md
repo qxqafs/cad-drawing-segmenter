@@ -1,8 +1,8 @@
-# Revit / IFC 预检报告（v2.7.0）
+# Revit / IFC 预检报告（v2.8.0）
 
 - 项目：2层建筑（含屋面层）（CAD 自动提取）
-- IFC 文件：`revit_import.ifc`（110328 字节）
-- schema：`IFC4`；实体总数：1724
+- IFC 文件：`revit_import.ifc`（189041 字节）
+- schema：`IFC4`；实体总数：2862
 - 校验模式：`express+basic`（`express_rules_checked=True`，缓存命中 `None`）
 - 校验错误：**0** 条（EXPRESS 规则）
 - 空间层级（Project/Site/Building/Storey）：完整
@@ -26,12 +26,12 @@
 | IfcElementQuantity | 26 |
 | IfcFan | 0 |
 | IfcFooting | 2 |
-| IfcMaterial | 6 |
+| IfcMaterial | 7 |
 | IfcOpeningElement | 2 |
 | IfcPipeSegment | 2 |
 | IfcProject | 1 |
 | IfcPropertySet | 26 |
-| IfcReinforcingBar | 61 |
+| IfcReinforcingBar | 140 |
 | IfcRelVoidsElement | 2 |
 | IfcSite | 1 |
 | IfcSlab | 3 |

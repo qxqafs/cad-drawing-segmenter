@@ -1,6 +1,6 @@
 # CAD 识图知识库理解底稿（cad-building-modeler kb_bridge）
 
-> 工具：kb_bridge v2.7.0｜生成日期：2026-12-21｜来源：/tmp/v27_examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite
+> 工具：kb_bridge v2.8.0｜生成日期：2026-12-21｜来源：/tmp/regen_examples/kb_bridge_demo/kb_source/kb_source/cad_knowledge.sqlite
 
 ## 一、识图概况
 
@@ -8,7 +8,7 @@
 - 扫描数据表：3 个；候选构件表：elements
 - 候选构件行：13 行；成功映射为可建模构件：**11** 个；待补全：**2** 行
 - 楼层：F1、F2
-- 图纸/来源数：8；图层数：9；Wiki 文件：1 个
+- 图纸/来源数：8；图层数：9；Wiki 文件：2 个
 
 ## 二、已识别构件类别
 
@@ -38,6 +38,9 @@
 
 ## 四、Markdown Wiki 索引
 
+- **comprehension.md**（1546 字）
+  - 标题：CAD 识图知识库理解底稿（cad-building-modeler kb_bridge） / 一、识图概况 / 二、已识别构件类别 / 三、图纸/文件线索 / 四、Markdown Wiki 索引 / 五、待补全 / 未拦截记录（不编造几何） / 六、假设与注意事项 / 七、如何接到建模
+  - 摘要：> 工具：kb_bridge v2.8.0｜生成日期：2026-12-21｜来源：/tmp/regen_examples/kb_bridge_demo/kb_source/kb_source/cad_knowledge.sqlite
 - **结构说明.md**（187 字）
   - 标题：一层结构施工图说明 / 混凝土强度与钢筋 / 建模注意
   - 摘要：- 柱混凝土强度等级 C30，梁板 C30；钢筋 HRB400（C）。

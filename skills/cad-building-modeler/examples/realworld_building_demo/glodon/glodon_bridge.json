@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/glodon-bridge",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "project": "2层建筑（含屋面层）（CAD 自动提取）",
   "storeys": [
     {
@@ -39,6 +39,10 @@
     "gqi_risers": 0,
     "gqi_pipe_schedule_rows": 2,
     "gqi_design_note_rows": 2,
+    "gtj_concrete_grade_rows": 1,
+    "gtj_column_rebar_rows": 7,
+    "gtj_wall_rebar_rows": 1,
+    "gtj_civil_rule_rows": 33,
     "by_category": {
       "剪力墙": {
         "concrete_m3": 4.5,
@@ -127,7 +131,7 @@
       "暗柱": {
         "concrete_m3": 1.692,
         "formwork_m2": 18.54,
-        "rebar_kg": 230.183,
+        "rebar_kg": 230.481,
         "masonry_m3": 0.0,
         "length_m": 12.6,
         "area_m2": 0.0,
@@ -135,13 +139,13 @@
         "weight_kg": 0.0,
         "count": 0.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 230.183,
+        "steel_mass_kg": 230.481,
         "count_elements": 3
       },
       "构造柱": {
         "concrete_m3": 0.324,
         "formwork_m2": 4.32,
-        "rebar_kg": 28.247,
+        "rebar_kg": 28.501,
         "masonry_m3": 0.0,
         "length_m": 3.6,
         "area_m2": 0.0,
@@ -149,7 +153,7 @@
         "weight_kg": 0.0,
         "count": 0.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 28.247,
+        "steel_mass_kg": 28.501,
         "count_elements": 1
       },
       "框架柱": {
@@ -309,17 +313,23 @@
     }
   },
   "files": {
-    "cad_drawing_for_glodon": "/tmp/v27_examples/realworld_building_demo/model_out/glodon_cad_import.dxf",
-    "gtj_components_csv": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/gtj_components.csv",
-    "gqi_components_csv": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/gqi_components.csv",
-    "gqi_riser_table_csv": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/gqi_riser_table.csv",
-    "gqi_pipe_schedule_csv": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/gqi_pipe_schedule.csv",
-    "gqi_design_notes_csv": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/gqi_design_notes.csv",
-    "gqi_mep_rules_csv": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/gqi_mep_rules.csv",
-    "gqi_mep_workbook": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/gqi_mep_workbook.xlsx",
-    "rebar_schedule_csv": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/rebar_schedule.csv",
-    "model_elements_csv": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/model_elements.csv",
-    "excel_workbook": "/tmp/v27_examples/realworld_building_demo/model_out/glodon/glodon_workbook.xlsx",
+    "cad_drawing_for_glodon": "/tmp/regen_examples/realworld_building_demo_out/glodon_cad_import.dxf",
+    "gtj_components_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gtj_components.csv",
+    "gqi_components_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gqi_components.csv",
+    "gqi_riser_table_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gqi_riser_table.csv",
+    "gqi_pipe_schedule_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gqi_pipe_schedule.csv",
+    "gqi_design_notes_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gqi_design_notes.csv",
+    "gqi_mep_rules_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gqi_mep_rules.csv",
+    "gqi_mep_workbook": "/tmp/regen_examples/realworld_building_demo_out/glodon/gqi_mep_workbook.xlsx",
+    "gtj_concrete_grades_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gtj_concrete_grades.csv",
+    "gtj_concrete_summary_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gtj_concrete_summary.csv",
+    "gtj_column_rebar_table_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gtj_column_rebar_table.csv",
+    "gtj_wall_rebar_table_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gtj_wall_rebar_table.csv",
+    "gtj_civil_rules_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/gtj_civil_rules.csv",
+    "gtj_civil_workbook": "/tmp/regen_examples/realworld_building_demo_out/glodon/gtj_civil_workbook.xlsx",
+    "rebar_schedule_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/rebar_schedule.csv",
+    "model_elements_csv": "/tmp/regen_examples/realworld_building_demo_out/glodon/model_elements.csv",
+    "excel_workbook": "/tmp/regen_examples/realworld_building_demo_out/glodon/glodon_workbook.xlsx",
     "revit_ifc": "revit_handoff/revit_import.ifc",
     "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
     "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
@@ -405,6 +415,108 @@
       "gqi_mep_rules.csv"
     ]
   },
+  "civil_summary": {
+    "concrete_by_grade": {
+      "C30": {
+        "grade": "C30",
+        "durability": "",
+        "concrete_m3": 39.372,
+        "formwork_m2": 265.2,
+        "count_elements": 19,
+        "durabilities": [],
+        "concrete_types": [
+          "现浇混凝土"
+        ],
+        "mixes": [],
+        "categories": [
+          "剪力墙",
+          "基础梁",
+          "屋面框架梁",
+          "悬挑板",
+          "承台",
+          "暗柱",
+          "构造柱",
+          "框架柱",
+          "框架梁",
+          "独立基础",
+          "现浇板",
+          "端柱",
+          "非框架梁"
+        ]
+      },
+      "C35": {
+        "grade": "C35",
+        "durability": "",
+        "concrete_m3": 3.393,
+        "formwork_m2": 0.0,
+        "count_elements": 1,
+        "durabilities": [],
+        "concrete_types": [
+          "现浇混凝土"
+        ],
+        "mixes": [],
+        "categories": [
+          "桩"
+        ]
+      }
+    },
+    "rebar_by_grade": {
+      "HRB400": {
+        "grade": "HRB400",
+        "weight_kg": 2674.312,
+        "items": 47,
+        "by_role": {
+          "分布筋": 204.896,
+          "纵筋/主筋": 2200.307,
+          "箍筋": 269.109
+        }
+      }
+    },
+    "rebar_by_role": {
+      "分布筋": {
+        "role": "分布筋",
+        "weight_kg": 204.896,
+        "items": 2
+      },
+      "纵筋/主筋": {
+        "role": "纵筋/主筋",
+        "weight_kg": 2200.307,
+        "items": 32
+      },
+      "箍筋": {
+        "role": "箍筋",
+        "weight_kg": 269.109,
+        "items": 13
+      }
+    },
+    "civil": {
+      "concrete_grades": [
+        "C30",
+        "C35"
+      ],
+      "rebar_grades": [
+        "HRB400"
+      ],
+      "column_count": 7,
+      "shear_wall_count": 1,
+      "columns_with_layout_rebar": 7,
+      "columns_with_tie": 0,
+      "walls_with_tie": 0,
+      "edge_members": 2,
+      "code_basis": "22G101-1 / GB50010-2010(2015年版) / 广联达GTJ公开帮助"
+    },
+    "columns": 7,
+    "shear_walls": 1,
+    "files": [
+      "gtj_concrete_grades.csv",
+      "gtj_concrete_summary.csv",
+      "gtj_column_rebar_table.csv",
+      "gtj_wall_rebar_table.csv",
+      "gtj_civil_rules.csv",
+      "gtj_civil_workbook.xlsx"
+    ],
+    "code_basis": "22G101-1 / GB50010-2010(2015年版) / 广联达GTJ公开帮助"
+  },
   "native_binary_written": false,
   "verification": {
     "ifc_validated_with": "ifcopenshell (unit test optional)",
@@ -413,7 +525,7 @@
   },
   "revit_handoff": {
     "tool": "cad-building-modeler/revit-bridge",
-    "version": "2.7.0",
+    "version": "2.8.0",
     "project": "2层建筑（含屋面层）（CAD 自动提取）",
     "files": {
       "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -427,12 +539,12 @@
       "structure_architecture": 24,
       "mep": 2,
       "storeys": 4,
-      "ifc_entities": 1724
+      "ifc_entities": 2862
     },
     "ifc_check": {
       "ifcopenshell": true,
       "schema": "IFC4",
-      "entity_count": 1724,
+      "entity_count": 2862,
       "validation_errors": [],
       "counts": {
         "IfcProject": 1,
@@ -457,8 +569,8 @@
         "IfcOpeningElement": 2,
         "IfcRelVoidsElement": 2,
         "IfcDistributionSystem": 2,
-        "IfcMaterial": 6,
-        "IfcReinforcingBar": 61,
+        "IfcMaterial": 7,
+        "IfcReinforcingBar": 140,
         "IfcPropertySet": 26,
         "IfcElementQuantity": 26
       },
@@ -468,7 +580,7 @@
       "express_rules_checked": true,
       "validation_mode": "express+basic",
       "cache_hit": null,
-      "ifc_sha256": "4c7aa8d40a7b34fb877f9f0216b80d6f7ae16bac374f86812628c9bb6af4cb65",
+      "ifc_sha256": "ee1831268c39447ad9670a8c89f99f7a9b0a01989d284fa77f7d5825c923ba53",
       "basic_errors": [],
       "express_errors": []
     },
@@ -600,6 +712,15 @@
       "gqi_system_dxf_files": 0,
       "gqi_system_dxf_errors": 0,
       "gqi_system_label_missing": 0,
+      "gtj_components_checked": 24,
+      "gtj_civil_field_missing": 0,
+      "gtj_column_rebar_rows": 7,
+      "gtj_column_rebar_missing": 0,
+      "gtj_wall_rebar_rows": 1,
+      "gtj_wall_rebar_missing": 0,
+      "gtj_concrete_grade_rows": 1,
+      "gtj_concrete_grade_missing": 0,
+      "gtj_civil_workbook_sheets_ok": true,
       "professional_files": {
         "给排水": 1,
         "暖通": 0,

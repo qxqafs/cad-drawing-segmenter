@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-kb_bridge.py — 把 CAD 识图/知识库（SQLite + Markdown Wiki）接入 cad-building-modeler（v2.7.0）
+kb_bridge.py — 把 CAD 识图/知识库（SQLite + Markdown Wiki）接入 cad-building-modeler（v2.8.0）
 
 定位：CAD Knowledge Base 类技能负责“看懂图”（DWG/DXF → 构件条目 + SQLite 知识库 + Markdown Wiki）；
 本脚本负责把知识库里的构件条目无损转成 cad-building-modeler 可建模的 model_spec，

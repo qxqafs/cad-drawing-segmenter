@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_schema.py — 建筑算量模型的数据结构、构件分类与广联达映射（v2.7.0）
+model_schema.py — 建筑算量模型的数据结构、构件分类与广联达映射（v2.8.0）
 
 模型中间文件 model.json 是 CAD 识别与三维导出/算量之间的唯一真值：
   meta / settings / storeys / grids / elements
@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import mep_rules
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 
 # 构件大类（kind）→ 中文名
 KIND_CN: Dict[str, str] = {
@@ -94,7 +94,7 @@ CATEGORY_MAP: Dict[str, Dict[str, Any]] = {
 }
 
 # 材质默认强度/密度
-CONCRETE_GRADES = {"C15", "C20", "C25", "C30", "C35", "C40", "C45", "C50", "C55", "C60"}
+CONCRETE_GRADES = {"C15", "C20", "C25", "C30", "C35", "C40", "C45", "C50", "C55", "C60", "C65", "C70", "C75", "C80"}
 MATERIAL_DENSITY = {
     "concrete": 2500.0,       # kg/m3
     "reinforced_concrete": 2500.0,
@@ -106,7 +106,10 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     "units": "m",
     "concrete_cover_mm": 25,
     "stirrup_hook_factor": 11.9,     # 箍筋弯钩增加长度 = 11.9d
-    "bar_anchor_factor": 35,         # 纵筋锚固 = 35d
+    "bar_anchor_factor": 35,         # 兼容旧口径：bar_anchor_mode=fixed 时使用的固定锚固系数
+    "bar_anchor_mode": "code_table",  # v2.8：默认按 22G101-1 混凝土等级/钢筋牌号/抗震等级查表
+    "seismic_level": "",              # 抗震等级：特一级/一级/二级/三级/四级（空=非抗震 lab）
+    "civil_rules_version": "2.8.0",
     "rebar_kg_per_m_factor": 0.00617,  # d^2 × 0.00617 kg/m
     "dense_zone_min_m": 0.5,
     "dense_zone_height_factor": 1.5,  # 梁端加密区 ≥ 1.5hb
@@ -167,6 +170,11 @@ def normalize_element(raw: Dict[str, Any], storeys: List[str], settings: Dict[st
             e["material"] = "steel"
     if e["material"] == "reinforced_concrete" or e["material"] == "concrete":
         e.setdefault("concrete_grade", "C30")
+        e.setdefault("concrete_durability", "")
+        e.setdefault("concrete_type", "现浇混凝土")
+        e.setdefault("concrete_mix", "")
+        e.setdefault("concrete_grade_source", "model_schema 默认 C30（需复核）")
+        e.setdefault("concrete_cover_mm", int(settings.get("concrete_cover_mm", 25)))
     e.setdefault("rebar", {})
     e.setdefault("source", {})
     e.setdefault("confidence", 1.0)

@@ -1,12 +1,12 @@
 {
   "meta": {
     "tool": "cad-building-modeler/kb-bridge",
-    "version": "2.7.0",
-    "project": "CAD 识图知识库桥接演示（合成数据）",
+    "version": "2.8.0",
+    "project": "CAD 知识库导入（cad_knowledge.sqlite）",
     "generated_at": "2026-12-21",
     "knowledge_base": {
       "source_type": "sqlite",
-      "source": "/tmp/v27_examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite",
+      "source": "/tmp/regen_examples/kb_bridge_demo/kb_source/kb_source/cad_knowledge.sqlite",
       "tables": [
         "elements"
       ],
@@ -47,6 +47,7 @@
         "配电箱": 1
       },
       "wiki_files": [
+        "comprehension.md",
         "结构说明.md"
       ],
       "warnings": [
@@ -145,6 +146,9 @@
     "concrete_cover_mm": 25,
     "stirrup_hook_factor": 11.9,
     "bar_anchor_factor": 35,
+    "bar_anchor_mode": "code_table",
+    "seismic_level": "",
+    "civil_rules_version": "2.8.0",
     "rebar_kg_per_m_factor": 0.00617,
     "dense_zone_min_m": 0.5,
     "dense_zone_height_factor": 1.5,

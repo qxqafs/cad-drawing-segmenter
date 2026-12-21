@@ -1,0 +1,1177 @@
+{
+  "meta": {
+    "tool": "cad-drawing-segmenter",
+    "version": "1.3.0",
+    "generated_at": "2026-12-21 13:43:17",
+    "file_name": "realworld_building_demo.dxf",
+    "input_path": "/tmp/regen_examples/realworld_building_demo.dxf",
+    "dxf_version": "AC1024",
+    "insunits": 4,
+    "sheet_count": 11,
+    "method_summary": "frame:rectangle×11"
+  },
+  "sheets": [
+    {
+      "sheet_id": 1,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        0.0,
+        0.0,
+        60000.0,
+        40000.0
+      ],
+      "entity_count": 35,
+      "text_count": 17,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "S-说明",
+        "S-楼层表"
+      ],
+      "blocks": [],
+      "export_file": "segments/01_结构_通用（不区分楼层）_结构设计总说明.dxf",
+      "classification": {
+        "discipline": "结构",
+        "title": "结构设计总说明",
+        "drawing_type": "结构设计总说明",
+        "drawing_type_code": "struct_general_notes",
+        "element": "总说明",
+        "floor": "通用（不区分楼层）",
+        "floor_key": "通用",
+        "floor_kind": "universal",
+        "floor_source": "规则推断",
+        "floor_sort": 200,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "结施-00",
+        "scale": "1:100",
+        "elevations": [
+          "-1.800",
+          "1.800"
+        ],
+        "fields": {
+          "图名": "结构设计总说明",
+          "图号": "结施-00",
+          "专业": "结构",
+          "比例": "1:100",
+          "层数": "表"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='结构设计总说明'，图号='结施-00'，专业='结构'，比例='1:100'，层数='表'",
+          "② 图名判定：图签字段“图名”='结构设计总说明'（最高优先级）",
+          "③ 专业判定：结构（得分 16.8；图签专业字段='结构'(+5)；图号前缀 '结施-00' 命中 结构(+4)；图名关键词 ['结构', '结构设计'](+6)；正文关键词 ['结构', '结施', '结构设计'](+1.8)）",
+          "④ 图种规则：图名/正文命中 struct_general_notes（匹配 '结构设计总说明'，来源=图名，加权分 90.0）→ 结构设计总说明，构件=总说明",
+          "⑤ 楼层判定：总说明/通用详图，不区分楼层 → 通用",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 35,
+          "texts": 17,
+          "layers": 7,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "S-说明",
+            1
+          ],
+          [
+            "S-楼层表",
+            1
+          ]
+        ],
+        "bbox": [
+          0.0,
+          0.0,
+          60000.0,
+          40000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 2,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        68000.0,
+        0.0,
+        128000.0,
+        40000.0
+      ],
+      "entity_count": 34,
+      "text_count": 16,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "A-墙体标注",
+        "A-门窗标注"
+      ],
+      "blocks": [],
+      "export_file": "segments/02_建筑_1层_建筑平面图.dxf",
+      "classification": {
+        "discipline": "建筑",
+        "title": "一层平面图",
+        "drawing_type": "建筑平面图",
+        "drawing_type_code": "arch_floor_plan",
+        "element": "平面",
+        "floor": "1层",
+        "floor_key": "1",
+        "floor_kind": "explicit",
+        "floor_source": "图名",
+        "floor_sort": 1.0,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "建施-01",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "一层平面图",
+          "图号": "建施-01",
+          "专业": "建筑",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='一层平面图'，图号='建施-01'，专业='建筑'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='一层平面图'（最高优先级）",
+          "③ 专业判定：建筑（得分 10.2；图签专业字段='建筑'(+5)；图号前缀 '建施-01' 命中 建筑(+4)；正文关键词 ['建筑', '建施'](+1.2)）",
+          "④ 图种规则：图名/正文命中 arch_floor_plan（匹配 '平面图'，来源=图名，加权分 50.0）→ 建筑平面图，构件=平面",
+          "⑤ 楼层判定：'一层' → 1层（来源：图名；类型：explicit）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 34,
+          "texts": 16,
+          "layers": 7,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "A-墙体标注",
+            1
+          ],
+          [
+            "A-门窗标注",
+            1
+          ]
+        ],
+        "bbox": [
+          68000.0,
+          0.0,
+          128000.0,
+          40000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 3,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        136000.0,
+        0.0,
+        196000.0,
+        40000.0
+      ],
+      "entity_count": 34,
+      "text_count": 16,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "S-柱平法标注"
+      ],
+      "blocks": [],
+      "export_file": "segments/03_结构_1层_柱平法施工图（柱配筋图）.dxf",
+      "classification": {
+        "discipline": "结构",
+        "title": "一层柱平法施工图",
+        "drawing_type": "柱平法施工图（柱配筋图）",
+        "drawing_type_code": "struct_column_plan",
+        "element": "柱",
+        "floor": "1层",
+        "floor_key": "1",
+        "floor_kind": "explicit",
+        "floor_source": "图名",
+        "floor_sort": 1.0,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "结施-02",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "一层柱平法施工图",
+          "图号": "结施-02",
+          "专业": "结构",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='一层柱平法施工图'，图号='结施-02'，专业='结构'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='一层柱平法施工图'（最高优先级）",
+          "③ 专业判定：结构（得分 20.5；图签专业字段='结构'(+5)；图号前缀 '结施-02' 命中 结构(+4)；图名关键词 ['平法', '柱平法'](+6)；正文关键词 ['结构', '结施', '平法', '柱平法', 'KZ', 'YBZ'](+2.4)；图层/块名关键词 ['平法', '柱平法'](+1.6)；平法/配筋标注特征 3 处(+1.5)）",
+          "④ 图种规则：图名/正文命中 struct_column_plan（匹配 '柱平法施工图'，来源=图名，加权分 90.0）→ 柱平法施工图（柱配筋图），构件=柱",
+          "⑤ 楼层判定：'一层' → 1层（来源：图名；类型：explicit）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 34,
+          "texts": 16,
+          "layers": 6,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "S-柱平法标注",
+            1
+          ]
+        ],
+        "bbox": [
+          136000.0,
+          0.0,
+          196000.0,
+          40000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 4,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        0.0,
+        -48000.0,
+        60000.0,
+        -8000.0
+      ],
+      "entity_count": 37,
+      "text_count": 19,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "S-梁集中标注",
+        "S-梁原位标注"
+      ],
+      "blocks": [],
+      "export_file": "segments/04_结构_1层_梁配筋图（梁平法施工图）.dxf",
+      "classification": {
+        "discipline": "结构",
+        "title": "一层梁平法施工图",
+        "drawing_type": "梁配筋图（梁平法施工图）",
+        "drawing_type_code": "struct_beam_plan",
+        "element": "梁",
+        "floor": "1层",
+        "floor_key": "1",
+        "floor_kind": "explicit",
+        "floor_source": "图名",
+        "floor_sort": 1.0,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "结施-03",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "一层梁平法施工图",
+          "图号": "结施-03",
+          "专业": "结构",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='一层梁平法施工图'，图号='结施-03'，专业='结构'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='一层梁平法施工图'（最高优先级）",
+          "③ 专业判定：结构（得分 18.4；图签专业字段='结构'(+5)；图号前缀 '结施-03' 命中 结构(+4)；图名关键词 ['平法', '梁平法'](+6)；正文关键词 ['结构', '结施', '平法', '梁平法', 'KL'](+2.4)；平法/配筋标注特征 2 处(+1.0)）",
+          "④ 图种规则：图名/正文命中 struct_beam_plan（匹配 '梁平法施工图'，来源=图名，加权分 88.0）→ 梁配筋图（梁平法施工图），构件=梁",
+          "⑤ 楼层判定：'一层' → 1层（来源：图名；类型：explicit）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 37,
+          "texts": 19,
+          "layers": 7,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "S-梁集中标注",
+            1
+          ],
+          [
+            "S-梁原位标注",
+            1
+          ]
+        ],
+        "bbox": [
+          0.0,
+          -48000.0,
+          60000.0,
+          -8000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 5,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        68000.0,
+        -48000.0,
+        128000.0,
+        -8000.0
+      ],
+      "entity_count": 31,
+      "text_count": 13,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "S-板平法标注"
+      ],
+      "blocks": [],
+      "export_file": "segments/05_结构_1层_板配筋图（板平法施工图）.dxf",
+      "classification": {
+        "discipline": "结构",
+        "title": "一层板平法施工图",
+        "drawing_type": "板配筋图（板平法施工图）",
+        "drawing_type_code": "struct_slab_plan",
+        "element": "板",
+        "floor": "1层",
+        "floor_key": "1",
+        "floor_kind": "explicit",
+        "floor_source": "图名",
+        "floor_sort": 1.0,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "结施-04",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "一层板平法施工图",
+          "图号": "结施-04",
+          "专业": "结构",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='一层板平法施工图'，图号='结施-04'，专业='结构'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='一层板平法施工图'（最高优先级）",
+          "③ 专业判定：结构（得分 19.5；图签专业字段='结构'(+5)；图号前缀 '结施-04' 命中 结构(+4)；图名关键词 ['平法', '板平法'](+6)；正文关键词 ['结构', '结施', '平法', '板平法'](+2.4)；图层/块名关键词 ['平法', '板平法'](+1.6)；平法/配筋标注特征 1 处(+0.5)）",
+          "④ 图种规则：图名/正文命中 struct_slab_plan（匹配 '板平法施工图'，来源=图名，加权分 87.0）→ 板配筋图（板平法施工图），构件=板",
+          "⑤ 楼层判定：'一层' → 1层（来源：图名；类型：explicit）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 31,
+          "texts": 13,
+          "layers": 6,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "S-板平法标注",
+            1
+          ]
+        ],
+        "bbox": [
+          68000.0,
+          -48000.0,
+          128000.0,
+          -8000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 6,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        136000.0,
+        -48000.0,
+        196000.0,
+        -8000.0
+      ],
+      "entity_count": 31,
+      "text_count": 13,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "S-柱平法标注"
+      ],
+      "blocks": [],
+      "export_file": "segments/06_结构_2层_柱平法施工图（柱配筋图）.dxf",
+      "classification": {
+        "discipline": "结构",
+        "title": "二层柱平法施工图",
+        "drawing_type": "柱平法施工图（柱配筋图）",
+        "drawing_type_code": "struct_column_plan",
+        "element": "柱",
+        "floor": "2层",
+        "floor_key": "2",
+        "floor_kind": "explicit",
+        "floor_source": "图名",
+        "floor_sort": 2.0,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "结施-05",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "二层柱平法施工图",
+          "图号": "结施-05",
+          "专业": "结构",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='二层柱平法施工图'，图号='结施-05'，专业='结构'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='二层柱平法施工图'（最高优先级）",
+          "③ 专业判定：结构（得分 19.0；图签专业字段='结构'(+5)；图号前缀 '结施-05' 命中 结构(+4)；图名关键词 ['平法', '柱平法'](+6)；正文关键词 ['结构', '结施', '平法', '柱平法'](+2.4)；图层/块名关键词 ['平法', '柱平法'](+1.6)）",
+          "④ 图种规则：图名/正文命中 struct_column_plan（匹配 '柱平法施工图'，来源=图名，加权分 90.0）→ 柱平法施工图（柱配筋图），构件=柱",
+          "⑤ 楼层判定：'二层' → 2层（来源：图名；类型：explicit）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 31,
+          "texts": 13,
+          "layers": 6,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "S-柱平法标注",
+            1
+          ]
+        ],
+        "bbox": [
+          136000.0,
+          -48000.0,
+          196000.0,
+          -8000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 7,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        0.0,
+        -96000.0,
+        60000.0,
+        -56000.0
+      ],
+      "entity_count": 30,
+      "text_count": 12,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "S-梁集中标注"
+      ],
+      "blocks": [],
+      "export_file": "segments/07_结构_2层_梁配筋图（梁平法施工图）.dxf",
+      "classification": {
+        "discipline": "结构",
+        "title": "二层梁平法施工图",
+        "drawing_type": "梁配筋图（梁平法施工图）",
+        "drawing_type_code": "struct_beam_plan",
+        "element": "梁",
+        "floor": "2层",
+        "floor_key": "2",
+        "floor_kind": "explicit",
+        "floor_source": "图名",
+        "floor_sort": 2.0,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "结施-06",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "二层梁平法施工图",
+          "图号": "结施-06",
+          "专业": "结构",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='二层梁平法施工图'，图号='结施-06'，专业='结构'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='二层梁平法施工图'（最高优先级）",
+          "③ 专业判定：结构（得分 17.4；图签专业字段='结构'(+5)；图号前缀 '结施-06' 命中 结构(+4)；图名关键词 ['平法', '梁平法'](+6)；正文关键词 ['结构', '结施', '平法', '梁平法'](+2.4)）",
+          "④ 图种规则：图名/正文命中 struct_beam_plan（匹配 '梁平法施工图'，来源=图名，加权分 88.0）→ 梁配筋图（梁平法施工图），构件=梁",
+          "⑤ 楼层判定：'二层' → 2层（来源：图名；类型：explicit）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 30,
+          "texts": 12,
+          "layers": 6,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "S-梁集中标注",
+            1
+          ]
+        ],
+        "bbox": [
+          0.0,
+          -96000.0,
+          60000.0,
+          -56000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 8,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        68000.0,
+        -96000.0,
+        128000.0,
+        -56000.0
+      ],
+      "entity_count": 30,
+      "text_count": 12,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "S-梁集中标注"
+      ],
+      "blocks": [],
+      "export_file": "segments/08_结构_屋面层_梁配筋图（梁平法施工图）.dxf",
+      "classification": {
+        "discipline": "结构",
+        "title": "屋面层梁平法施工图",
+        "drawing_type": "梁配筋图（梁平法施工图）",
+        "drawing_type_code": "struct_beam_plan",
+        "element": "梁",
+        "floor": "屋面层",
+        "floor_key": "屋面层",
+        "floor_kind": "roof",
+        "floor_source": "图名",
+        "floor_sort": 100,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "结施-07",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "屋面层梁平法施工图",
+          "图号": "结施-07",
+          "专业": "结构",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='屋面层梁平法施工图'，图号='结施-07'，专业='结构'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='屋面层梁平法施工图'（最高优先级）",
+          "③ 专业判定：结构（得分 17.9；图签专业字段='结构'(+5)；图号前缀 '结施-07' 命中 结构(+4)；图名关键词 ['平法', '梁平法'](+6)；正文关键词 ['结构', '结施', '平法', '梁平法', 'KL', 'WKL'](+2.4)；平法/配筋标注特征 1 处(+0.5)）",
+          "④ 图种规则：图名/正文命中 struct_beam_plan（匹配 '梁平法施工图'，来源=图名，加权分 88.0）→ 梁配筋图（梁平法施工图），构件=梁",
+          "⑤ 楼层判定：'屋面层' → 屋面层（来源：图名；类型：roof）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 30,
+          "texts": 12,
+          "layers": 6,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "S-梁集中标注",
+            1
+          ]
+        ],
+        "bbox": [
+          68000.0,
+          -96000.0,
+          128000.0,
+          -56000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 9,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        136000.0,
+        -96000.0,
+        196000.0,
+        -56000.0
+      ],
+      "entity_count": 30,
+      "text_count": 12,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "S-板平法标注"
+      ],
+      "blocks": [],
+      "export_file": "segments/09_结构_屋面层_板配筋图（板平法施工图）.dxf",
+      "classification": {
+        "discipline": "结构",
+        "title": "屋面层板平法施工图",
+        "drawing_type": "板配筋图（板平法施工图）",
+        "drawing_type_code": "struct_slab_plan",
+        "element": "板",
+        "floor": "屋面层",
+        "floor_key": "屋面层",
+        "floor_kind": "roof",
+        "floor_source": "图名",
+        "floor_sort": 100,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "结施-08",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "屋面层板平法施工图",
+          "图号": "结施-08",
+          "专业": "结构",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='屋面层板平法施工图'，图号='结施-08'，专业='结构'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='屋面层板平法施工图'（最高优先级）",
+          "③ 专业判定：结构（得分 19.0；图签专业字段='结构'(+5)；图号前缀 '结施-08' 命中 结构(+4)；图名关键词 ['平法', '板平法'](+6)；正文关键词 ['结构', '结施', '平法', '板平法'](+2.4)；图层/块名关键词 ['平法', '板平法'](+1.6)）",
+          "④ 图种规则：图名/正文命中 struct_slab_plan（匹配 '板平法施工图'，来源=图名，加权分 87.0）→ 板配筋图（板平法施工图），构件=板",
+          "⑤ 楼层判定：'屋面层' → 屋面层（来源：图名；类型：roof）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 30,
+          "texts": 12,
+          "layers": 6,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "S-板平法标注",
+            1
+          ]
+        ],
+        "bbox": [
+          136000.0,
+          -96000.0,
+          196000.0,
+          -56000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 10,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        0.0,
+        -144000.0,
+        60000.0,
+        -104000.0
+      ],
+      "entity_count": 35,
+      "text_count": 17,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "S-基础标注",
+        "S-基础梁标注"
+      ],
+      "blocks": [],
+      "export_file": "segments/10_结构_基础层_基础平面布置图.dxf",
+      "classification": {
+        "discipline": "结构",
+        "title": "基础平面布置图",
+        "drawing_type": "基础平面布置图",
+        "drawing_type_code": "struct_foundation_plan",
+        "element": "基础",
+        "floor": "基础层",
+        "floor_key": "基础层",
+        "floor_kind": "foundation",
+        "floor_source": "图名",
+        "floor_sort": -99,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "结施-09",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "基础平面布置图",
+          "图号": "结施-09",
+          "专业": "结构",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='基础平面布置图'，图号='结施-09'，专业='结构'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='基础平面布置图'（最高优先级）",
+          "③ 专业判定：结构（得分 13.8；图签专业字段='结构'(+5)；图号前缀 '结施-09' 命中 结构(+4)；图名关键词 ['基础平面'](+3)；正文关键词 ['结构', '结施', '基础平面'](+1.8)）",
+          "④ 图种规则：图名/正文命中 struct_foundation_plan（匹配 '基础平面布置图'，来源=图名，加权分 85.0）→ 基础平面布置图，构件=基础",
+          "⑤ 楼层判定：'基础' → 基础层（来源：图名；类型：foundation）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 35,
+          "texts": 17,
+          "layers": 7,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "S-基础标注",
+            1
+          ],
+          [
+            "S-基础梁标注",
+            1
+          ]
+        ],
+        "bbox": [
+          0.0,
+          -144000.0,
+          60000.0,
+          -104000.0
+        ]
+      }
+    },
+    {
+      "sheet_id": 11,
+      "source": "modelspace",
+      "method": "frame:rectangle",
+      "layout_name": "",
+      "in_frame": true,
+      "bbox": [
+        68000.0,
+        -144000.0,
+        128000.0,
+        -104000.0
+      ],
+      "entity_count": 31,
+      "text_count": 13,
+      "layers": [
+        "图框",
+        "图签",
+        "轴网",
+        "图名",
+        "S-轴网",
+        "P-给水管道",
+        "P-排水管道"
+      ],
+      "blocks": [],
+      "export_file": "segments/11_给排水_1层_给排水平面图.dxf",
+      "classification": {
+        "discipline": "给排水",
+        "title": "一层给排水平面图",
+        "drawing_type": "给排水平面图",
+        "drawing_type_code": "plumb_dynamic",
+        "element": "给排水",
+        "floor": "1层",
+        "floor_key": "1",
+        "floor_kind": "explicit",
+        "floor_source": "图名",
+        "floor_sort": 1.0,
+        "floor_standard_range": null,
+        "building": null,
+        "drawing_no": "水施-01",
+        "scale": "1:100",
+        "elevations": [],
+        "fields": {
+          "图名": "一层给排水平面图",
+          "图号": "水施-01",
+          "专业": "给排水",
+          "比例": "1:100"
+        },
+        "confidence": 0.95,
+        "needs_review": false,
+        "conflicts": [],
+        "reasoning": [
+          "① 图签字段抽取：图名='一层给排水平面图'，图号='水施-01'，专业='给排水'，比例='1:100'",
+          "② 图名判定：图签字段“图名”='一层给排水平面图'（最高优先级）",
+          "③ 专业判定：给排水（得分 18.4；图签专业字段='给排水'(+5)；图号前缀 '水施-01' 命中 给排水(+4)；图名关键词 ['给排水', '排水'](+6)；正文关键词 ['给排水', '排水', '水施'](+1.8)；图层/块名关键词 ['给水', '排水'](+1.6)）",
+          "④ 图种规则：图名/正文命中 plumb_dynamic（匹配 '给排水平面图'，来源=图名，加权分 70.0）→ 给排水平面图，构件=给排水",
+          "⑤ 楼层判定：'一层' → 1层（来源：图名；类型：explicit）",
+          "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
+        ],
+        "source": "frame:rectangle",
+        "stats": {
+          "entities": 31,
+          "texts": 13,
+          "layers": 7,
+          "blocks": 0
+        },
+        "layers_top": [
+          [
+            "图框",
+            1
+          ],
+          [
+            "图签",
+            1
+          ],
+          [
+            "轴网",
+            1
+          ],
+          [
+            "图名",
+            1
+          ],
+          [
+            "S-轴网",
+            1
+          ],
+          [
+            "P-给水管道",
+            1
+          ],
+          [
+            "P-排水管道",
+            1
+          ]
+        ],
+        "bbox": [
+          68000.0,
+          -144000.0,
+          128000.0,
+          -104000.0
+        ]
+      }
+    }
+  ],
+  "relations": {
+    "summary": {
+      "links": {},
+      "link_total": 0,
+      "weak_links": 0,
+      "missing": 1,
+      "missing_warn": 0,
+      "consistency": {
+        "pass": 0,
+        "mismatch": 0,
+        "unverified": 0,
+        "total": 0
+      },
+      "install": {
+        "system_sheets": 0,
+        "detail_sheets": 0,
+        "plan_sheets": 1,
+        "links": {
+          "system_plan": 0,
+          "install_detail_plan": 0,
+          "system_detail": 0
+        },
+        "chains": 0,
+        "complete": 0,
+        "partial": 0
+      }
+    },
+    "links": [],
+    "missing": [
+      {
+        "type": "system_missing",
+        "severity": "info",
+        "sheet_id": 11,
+        "expected": "给排水系统图",
+        "evidence": "“#11 一层给排水平面图”为给排水平面图，但整套图纸中未找到给排水系统图/原理图"
+      }
+    ],
+    "consistency": [],
+    "install": {
+      "summary": {
+        "system_sheets": 0,
+        "detail_sheets": 0,
+        "plan_sheets": 1,
+        "links": {
+          "system_plan": 0,
+          "install_detail_plan": 0,
+          "system_detail": 0
+        },
+        "chains": 0,
+        "complete": 0,
+        "partial": 0
+      },
+      "chains": []
+    }
+  }
+}

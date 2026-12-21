@@ -1,4 +1,4 @@
-# cad-building-modeler 模型 Schema（v2.7.0）
+# cad-building-modeler 模型 Schema（v2.8.0）
 
 单位统一：长度 **米(m)**、标高 **米(m)**、角度 **度(°)**、截面/直径标注 **毫米(mm)**（写进字段名，如 `width_mm`、`diameter_mm`）。坐标：X 向右、Y 向上（平面），Z 向上；`z`/`z1` 为绝对标高。
 
@@ -6,7 +6,7 @@
 
 ```json
 {
-  "meta": {"tool": "cad-building-modeler/extract", "version": "2.7.0", "project": "项目名", "generated_at": "2026-12-21"},
+  "meta": {"tool": "cad-building-modeler/extract", "version": "2.8.0", "project": "项目名", "generated_at": "2026-12-21"},
   "settings": {"region": "江西", "quota_basis": "江西省2024清单计价规范、江西省2017定额",
                "concrete_cover_mm": 25, "stirrup_hook_factor": 11.9, "bar_anchor_factor": 35,
                "rebar_kg_per_m_factor": 0.00617, "dense_zone_min_m": 0.5,
@@ -107,15 +107,22 @@
 
 | 构件 | 字段 | 示例 |
 |---|---|---|
-| 柱 | `main`、`stirrup` | `4C25`、`C8@100/200(2)`（KZ2 可 `8C25`、`C10@100/200(3)`） |
+| 柱 | `main`、`stirrup`；v2.8 另 `layout`（`corner/b_side/h_side`）、`joint_stirrup`、`tie` | `4C25`、`C8@100/200(2)`；`KZ2` 可 `角筋4C25 B边2C22 H边2C22 箍筋C10@100/200(4×4) 节点区C12@100(4×4) 拉筋C6@400` |
 | 梁 | `top`、`bottom`、`stirrup`、`side` | `4C25`、`6C25`、`C8@100/200(2)`、`G4C12` 或 `N2C16` |
 | 板/楼梯 | `bottom_x`、`bottom_y`、`top_x`、`top_y`（或 `bottom`/`top` 同向简写） | `C8@150` |
 | 基础/承台 | `bottom_x`、`bottom_y`（或 `bottom`） | `C12@150` |
-| 剪力墙 | `vertical`、`horizontal`、`faces`（默认 2） | `C10@200`、`C8@200` |
+| 剪力墙 | `vertical`、`horizontal`、`faces`（默认 2）；v2.8 另 `tie`、`tie_spacing_x_mm/tie_spacing_y_mm`、`tie_layout` | `C10@200`、`C8@200`、`C6@600×600(梅花)` |
 
 钢筋符号：`A/Φ`→HPB300，`B`→HRB335，`C`→HRB400，`D`→HRB500；`4C25+2C20` 可解析为两组。v2.3 归一化会把 `%%130/%%131/%%132/%%133`、`Φ/φ/Ф/Ø/ø/⌀` 统一为 `A/B/C/D`，把 `*`/`x`（数字间）统一为 `×`。
 
 **v2.3 梁原位标注**：梁 `rebar.original` 为字符串数组（如 `["4C25"]`），来自单独“原位标注”图层、按文字到梁中心线距离≤1.5m 挂到最近梁；**不覆盖**集中标注的 `top/bottom/stirrup/side`。梁可带 `span_count`（如 `KL1(2A)`→2）与 `cantilever`（悬挑跨数，`A`=1、`B`=2）；柱别名映射：`GZ`→构造柱、`AZ/AZZ/GHJ/YBZ/GBZ`→暗柱、`DZ`→端柱，其余→框架柱。`parse_main_bars()` 与 `parse_stirrup()` 见 `scripts/quantities.py`。
+
+**v2.8.0 土建柱/墙配筋与混凝土字段**（`cad_extract.py` 写入，`civil_rules.py` 解析）：
+- 柱 `rebar`：`layout`（`corner` 角筋、`b_side` B 边每侧中部筋、`h_side` H 边每侧中部筋，或 `main` 全部纵筋）、`main` 汇总字符串（如 `4C25+8C20`）、`stirrup`、`stirrup_legs_b/stirrup_legs_h`（复合箍肢数，如 4×4）、`stirrup_type`（2肢/复合箍）、`stirrup_dense_mm/stirrup_normal_mm`、`joint_stirrup`（节点区箍筋）、`tie`（拉筋）、`grade`、`stirrup_grade`、`tie_grade`；柱另有 `wall_member_type`（`约束边缘构件`/`构造边缘构件`/`端柱`/`非边缘暗柱`）。
+- 剪力墙 `rebar`：`horizontal`、`vertical`、`faces`、`tie`、`tie_spacing_x_mm/tie_spacing_y_mm`、`tie_layout`（`梅花布置`/`矩形/双向布置`/`未注明（默认按矩形/双向，需按图纸核对）`）、`grade`、`tie_grade`。
+- 混凝土/保护层：`concrete_grade`（C15~C80）、`concrete_durability`（P8/F 等）、`concrete_type`（现浇混凝土/预制混凝土）、`concrete_mix`（预拌混凝土（商品混凝土）/现场搅拌混凝土）、`concrete_cover_mm`、`concrete_grade_source`（命中规则依据）、`seismic_level`。
+- `meta.civil_notes`：`concrete_rules[]`（楼层范围/构件组/等级/抗渗/种类/拌制/依据）、`cover_rules[]`、`default_concrete_grade`、`seismic_level`、`concrete_mix`、`table_rows[]`；`settings` 新增 `bar_anchor_mode="code_table"`、`seismic_level`、`civil_rules_version="2.8.0"`。
+- 工程量：`civil_summary.concrete_grades` 仅纯强度等级；`concrete_by_grade["C35 P8"]` 存 `grade="C35"`、`durability="P8"`、`categories[]`、`concrete_m3`；`rebar_by_grade[牌号]` 与 `rebar_by_role` 汇总纵筋/主筋、箍筋、拉筋、分布筋。
 
 ## 5. 算量公式（写入 `quantities.json`）
 
@@ -140,7 +147,7 @@
 
 可配置项均在 `settings`，`quantities.json.meta.settings` 原样回写，`note` 说明“参数化估算口径，最终以广联达内置规则及地方定额为准”。
 
-## 6. IFC 导出约定（`export_ifc.py`，v2.7.0 Revit 友好）
+## 6. IFC 导出约定（`export_ifc.py`，v2.8.0 Revit 友好）
 
 - `FILE_SCHEMA(('IFC4'))`，单位：m、m²、m³、kg、rad；Body 使用 `IfcGeometricRepresentationSubContext`（`Body/Model/MODEL_VIEW`）。
 - STEP 字符串中的中文等非 ASCII 字符按 ISO-10303-21 转义为 `\X2\...\X0\`，保证 Revit 正确显示中文类型名。
@@ -151,7 +158,7 @@
 - 门窗洞口：门窗 `geometry.host_id` 指向同层 `wall` 时生成 `IfcOpeningElement(.OPENING.)` + `IfcRelVoidsElement`，Revit 打开 IFC 后墙体真实开洞；墙体工程量仍按尺寸扣洞口。
 - 机电系统：按 `system` 生成 `IfcDistributionSystem`（给水 `.DOMESTICCOLDWATER.`、排水 `.DRAINAGE.`、消防 `.FIREPROTECTION.`、空调水 `.CHILLEDWATER.`（当前导出仅匹配“空调水”，采暖等未匹配系统落到 `.NOTDEFINED.`）、热水 `.DOMESTICHOTWATER.`、中水 `.DOMESTICCOLDWATER.`（当前导出与给水同用冷水枚举）、空调风/通风 `.VENTILATION.`、防排烟 `.EXHAUST.`、弱电 `.COMMUNICATION.`、强电 `.ELECTRICAL.`）并用 `IfcRelAssignsToGroup` 分组；`PredefinedType` 按系统映射需以 `export_ifc.py` 实际写出为准。
 - 几何：由 `IfcRectangleProfileDef`/`IfcCircleProfileDef` + `IfcExtrudedAreaSolid` 或 `IfcSweptDiskSolid` 构成；竖向定位按第 3 节约定；风管/桥架截面围绕中心线；v2.7 管道扫掠半径用真实外径/2（无外径时退回 `diameter_mm/2`），立管为 `z1→z2` 竖向圆柱（高度=立管高度）。
-- 属性：每个构件一个 `Pset_Glodon`（`GlodonCategory/GlodonDiscipline/GlodonSystem/RevitTypeName/StoreyId/StoreyName/ConcreteGrade/Material/RebarSummary/SourceSheet/SourceTitle/Confidence/ExportNote`）；v2.7 管道/配管/阀门额外写入 `Subsystem/PipeType/Connection/DiameterLabel/DN_mm/OuterDiameter_mm/WallThickness_mm/IsRiser/RiserBaseZ/RiserTopZ/RiserHeight_m/SpansStoreys/ConduitType/Wires`（空值不写或写空串，以 `export_ifc.py` 为准）；另有一个 `IfcElementQuantity`（`NetVolume/FormworkArea/RebarWeight/Length/SurfaceArea/Weight/Count`，只写非零项）。
-- 钢筋：柱主筋（按截面周边均布，最多 12 根）、梁顶/底主筋（最多各 6 根）生成物理 `IfcReinforcingBar`（`IfcSweptDiskSolid` 圆柱）；其余钢筋以 `RebarSummary`/`RebarWeight` 表达，完整明细在 `rebar_schedule.csv`。
+- 属性：每个构件一个 `Pset_Glodon`（`GlodonCategory/GlodonDiscipline/GlodonSystem/RevitTypeName/StoreyId/StoreyName/ConcreteGrade/Material/RebarSummary/SourceSheet/SourceTitle/Confidence/ExportNote`）；v2.8 增 `ConcreteDurability/ConcreteType/ConcreteMix/ConcreteGradeSource/ConcreteCover_mm/WallMemberType/RebarLongitudinalGrade/RebarStirrupGrade/RebarTieGrade/RebarSummary`；v2.7 管道/配管/阀门额外写入 `Subsystem/PipeType/Connection/DiameterLabel/DN_mm/OuterDiameter_mm/WallThickness_mm/IsRiser/RiserBaseZ/RiserTopZ/RiserHeight_m/SpansStoreys/ConduitType/Wires`（空值不写或写空串，以 `export_ifc.py` 为准）；另有一个 `IfcElementQuantity`（`NetVolume/FormworkArea/RebarWeight/Length/SurfaceArea/Weight/Count`，只写非零项）。
+- 钢筋（v2.8）：`IfcReinforcingBar.PredefinedType` 区分 `.MAIN.`（柱角筋/B边/H边或全部纵筋汇总、梁纵筋）、`.RING.`（柱箍筋、节点区箍筋）、`.SHEAR.`（剪力墙双面竖向/水平分布筋）、`.LIGATURE.`（柱拉筋、墙梅花/双向拉筋）；复杂综合楼共 3270 个（MAIN 2088 / RING 444 / SHEAR 396 / LIGATURE 342），代表性根数按抽样可视化，完整数量以工程量表为准。钢筋材质按牌号生成（`HRB400 钢筋` 等），混凝土材质按 `强度等级 + 抗渗` 生成（`C35 P8 混凝土`、`C40 混凝土` 等）；其余钢筋以 `RebarSummary`/`RebarWeight` 表达，完整明细在 `rebar_schedule.csv`。
 - Revit 桥接：`export_revit_bridge.py` 另生成 `revit_handoff/`（`revit_import.ifc`、逐构件映射 CSV、IFC 类映射 CSV、逐步导入指南、预检 JSON/MD）。
 - `GlobalId` 由 `uuid5` 压缩为 22 位 IFC 字符生成，同一构件稳定可复现。

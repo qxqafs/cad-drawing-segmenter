@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.7.0）
+cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.8.0）
 
 输入：cad_segmenter.py 的输出目录（result.json + segments/*.dxf）
 能力：按标准标注语法识别 柱/基础/基础梁/梁/板/墙/门窗/楼梯 + 给排水/消防/暖通/电气 管道风管桥架配管设备，
@@ -32,6 +32,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from model_schema import VERSION, CATEGORY_MAP, DEFAULT_SETTINGS  # noqa: E402
 from quantities import parse_stirrup  # noqa: E402
+import civil_rules  # noqa: E402
 import mep_rules  # noqa: E402
 
 RE_COL = re.compile(r"^([A-Za-z]+\d+)(?:\([^)]*\))?\s+(\d+)×(\d+)\s+(.+?)\s*@([A-Za-z]\d+)$")
@@ -928,6 +929,15 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
 
     # 2) 动态楼层表：标题/墙高推断；若图纸含楼层表/层高表则以其为准
     storeys, storey_defs, has_roof = build_storey_defs(sheet_docs, items_cache)
+    # v2.8：全局扫描结构设计说明/楼层混凝土强度等级表（设计说明图层即使不参与构件提取，文本仍进入 items_cache）
+    _all_note_texts: List[str] = []
+    for _sh, _doc in sheet_docs:
+        for _it in items_cache.get(id(_doc), []):
+            _t = _it.get("txt", "")
+            if _t:
+                _all_note_texts.append(_t)
+    civil_notes = civil_rules.parse_concrete_notes(_all_note_texts, storeys)
+    civil_notes["cover_rules"] = civil_rules.parse_cover_notes(_all_note_texts)
     floor_table = parse_floor_table(sheet_docs, items_cache)
     max_floor = max([int(k[1:]) for k in storey_defs if k.startswith("F") and k[1:].isdigit()] or [1])
 
@@ -1092,7 +1102,8 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
             if not ga or not gb or ga not in sheet_grid or gb not in sheet_grid:
                 return None
             x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
-            rb = _parse_rebar_tokens(rest.upper())
+            clean_rest, cg_beam, cdur_beam = civil_rules.strip_concrete_tokens(rest)
+            rb = _parse_rebar_tokens(clean_rest.upper())
             up = name.upper()
             is_fdn = ("基础梁" in layer) or layer == "foundation_beam" or "基础梁" in title
             if is_fdn or up.startswith(("JCL", "JC")):
@@ -1119,7 +1130,8 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                              "width": w / 1000.0, "height": h / 1000.0},
                 "rebar": {"top": rb.get("top", ""), "bottom": rb.get("bottom", ""),
                           "stirrup": rb.get("stirrup", ""), "side": rb.get("side", "")},
-                "concrete_grade": "C30", "source": src, "confidence": conf,
+                "concrete_grade": cg_beam, "concrete_durability": cdur_beam,
+                "concrete_explicit": bool(cg_beam), "source": src, "confidence": conf,
             }
             span_count, cantilever = _parse_span(f.get("span"))
             if span_count is not None:
@@ -1205,7 +1217,8 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                         if not gp:
                             unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到邻近轴网交点"}); continue
                         x, y = sheet_grid[gp]; method, conf = "inferred_grid_point", 0.82
-                    rb = _parse_rebar_tokens(rest.upper())
+                    clean_rest, cg_col, cdur_col = civil_rules.strip_concrete_tokens(rest)
+                    rb = civil_rules.parse_column_rebar(clean_rest)
                     up = name.upper()
                     if up.startswith("GZ"):
                         cat = "构造柱"
@@ -1215,10 +1228,16 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                         cat = "端柱"
                     else:
                         cat = "框架柱"
-                    add({"kind": "column", "category": cat, "discipline": "structure", "storey": storey, "name": name,
-                         "geometry": {"x": x, "y": y, "z": elev, "width": w / 1000.0, "depth": d / 1000.0, "height": height},
-                         "rebar": {"main": rb.get("main", ""), "stirrup": rb.get("stirrup", "")},
-                         "concrete_grade": "C30", "source": src, "confidence": conf}, method)
+                    col_el = {"kind": "column", "category": cat, "discipline": "structure", "storey": storey, "name": name,
+                              "geometry": {"x": x, "y": y, "z": elev, "width": w / 1000.0, "depth": d / 1000.0, "height": height},
+                              "rebar": rb,
+                              "concrete_grade": cg_col, "concrete_durability": cdur_col,
+                              "concrete_explicit": bool(cg_col), "source": src, "confidence": conf}
+                    if cat in ("暗柱", "端柱"):
+                        wmt = civil_rules.parse_wall_edge_member_type(name)
+                        if wmt:
+                            col_el["wall_member_type"] = wmt
+                    add(col_el, method)
 
                 elif role == "footing":
                     handled = False
@@ -1234,7 +1253,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                                 add({"kind": "pile", "category": "桩", "discipline": "structure", "storey": storey, "name": name,
                                      "geometry": {"x": x, "y": y, "z": round(elev - L / 1000.0, 3), "width": dia / 1000.0,
                                                   "depth": dia / 1000.0, "height": L / 1000.0, "diameter": dia / 1000.0},
-                                     "concrete_grade": "C35", "source": src, "confidence": conf}, method)
+                                     "concrete_grade": "", "fallback_concrete_grade": "C35", "source": src, "confidence": conf}, method)
                                 handled = True
                     elif mp:
                         name, dia, L, gname = mp.group(1), int(mp.group(2)), int(mp.group(3)), mp.group(4).upper()
@@ -1243,7 +1262,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                             add({"kind": "pile", "category": "桩", "discipline": "structure", "storey": storey, "name": name,
                                  "geometry": {"x": x, "y": y, "z": round(elev - L / 1000.0, 3), "width": dia / 1000.0,
                                               "depth": dia / 1000.0, "height": L / 1000.0, "diameter": dia / 1000.0},
-                                 "concrete_grade": "C35", "source": src, "confidence": conf}, method)
+                                 "concrete_grade": "", "fallback_concrete_grade": "C35", "source": src, "confidence": conf}, method)
                         else:
                             unmatched.append({"sheet": no, "layer": layer, "text": txt})
                         handled = True
@@ -1275,11 +1294,13 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                     else:
                         cat = "独立基础"
                     kind = "pile_cap" if cat == "承台" else "footing"
-                    rebar = {"bottom": rest.strip().upper()} if rest.strip() else {}
+                    clean_rest, cg_foot, cdur_foot = civil_rules.strip_concrete_tokens(rest)
+                    rebar = {"bottom": clean_rest.strip().upper()} if clean_rest.strip() else {}
                     fz = elev if storey == "BASE" else round(elev - h / 1000.0, 3)
                     add({"kind": kind, "category": cat, "discipline": "structure", "storey": storey, "name": name,
                          "geometry": {"x": x, "y": y, "z": fz, "width": w / 1000.0, "depth": d / 1000.0, "height": h / 1000.0},
-                         "rebar": rebar, "concrete_grade": "C30", "source": src, "confidence": conf}, method)
+                         "rebar": rebar, "concrete_grade": cg_foot, "concrete_durability": cdur_foot,
+                         "concrete_explicit": bool(cg_foot), "source": src, "confidence": conf}, method)
 
                 elif role in ("beam", "foundation_beam"):
                     f = _parse_beam_fields(txt)
@@ -1319,9 +1340,12 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                     x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
                     x0, y0 = min(x1, x2), min(y1, y2); w, d = abs(x2 - x1), abs(y2 - y1)
                     cat = "悬挑板" if name.upper().startswith("XB") else "现浇板"
+                    clean_rest, cg_slab, cdur_slab = civil_rules.strip_concrete_tokens(rest)
                     add({"kind": "slab", "category": cat, "discipline": "structure", "storey": storey, "name": name,
                          "geometry": {"x": x0, "y": y0, "z": top_z, "width": w, "depth": d, "thickness": h / 1000.0},
-                         "rebar": _slab_rebar(rest.upper()), "concrete_grade": "C30", "source": src, "confidence": conf}, method)
+                         "rebar": _slab_rebar(clean_rest.upper()), "concrete_grade": cg_slab,
+                         "concrete_durability": cdur_slab, "concrete_explicit": bool(cg_slab),
+                         "source": src, "confidence": conf}, method)
 
                 elif role == "wall":
                     m = RE_WALL.match(txt)
@@ -1342,14 +1366,17 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                     x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
                     up = name.upper()
                     cat = "剪力墙" if up.startswith(("Q", "JLQ", "QZ")) and not up.startswith(("QL", "QZ")) else ("剪力墙" if up.startswith(("JLQ", "QZ")) or re.match(r"^Q\d", up) else "砌体墙")
-                    rb: Dict[str, Any] = {}
-                    mv = re.search(r"V:(\S+)", rest); mh = re.search(r"H:(\S+)", rest)
-                    if mv: rb["vertical"] = mv.group(1)
-                    if mh: rb["horizontal"] = mh.group(1)
+                    clean_rest, cg_wall, cdur_wall = civil_rules.strip_concrete_tokens(rest)
+                    rb: Dict[str, Any] = civil_rules.parse_wall_rebar(clean_rest) if cat == "剪力墙" else {}
+                    if rb and not rb.get("faces"):
+                        rb["faces"] = 2
                     el = {"kind": "wall", "category": cat, "discipline": "structure" if cat == "剪力墙" else "architecture",
                           "storey": storey, "name": name,
                           "geometry": {"x1": x1, "y1": y1, "x2": x2, "y2": y2, "z1": elev, "z2": elev, "thickness": t / 1000.0, "height": H, "bottom_z": elev},
-                          "rebar": rb, "concrete_grade": "C30" if cat == "剪力墙" else "", "source": src, "confidence": conf}
+                          "rebar": rb, "concrete_grade": cg_wall if cat == "剪力墙" else "",
+                          "concrete_durability": cdur_wall if cat == "剪力墙" else "",
+                          "concrete_explicit": bool(cg_wall) if cat == "剪力墙" else False,
+                          "source": src, "confidence": conf}
                     if cat == "砌体墙":
                         el["material"] = "masonry"
                     add(el, method)
@@ -1449,7 +1476,8 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                         x, y = sheet_grid[gp]; method, conf = "inferred_grid_point", 0.8
                     add({"kind": "stair", "category": "楼梯", "discipline": "structure", "storey": storey, "name": name,
                          "geometry": {"x": x, "y": y, "z": elev, "width": w / 1000.0, "depth": d / 1000.0, "thickness": t / 1000.0},
-                         "rebar": {"bottom_x": "C10@150", "bottom_y": "C10@150"}, "concrete_grade": "C30", "source": src, "confidence": conf}, method)
+                         "rebar": {"bottom_x": "C10@150", "bottom_y": "C10@150"}, "concrete_grade": "",
+                         "concrete_explicit": False, "source": src, "confidence": conf}, method)
 
                 elif role == "equipment":
                     m = RE_EQUIP.match(txt)
@@ -1825,6 +1853,44 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
             mep_stats["warnings"].append({"id": e.get("id"), "name": e.get("name"), "warning": e.get("riser_note")})
     # 阀门继承仅在存在管道时调整；系统/材质/连接统计在继承后再补一遍阀门不计入管道统计
 
+    # v2.8：按结构说明/楼层强度表解析混凝土强度等级、抗渗等级、混凝土种类与保护层；补全柱墙配筋字段
+    for _e in elements:
+        if _e.get("discipline") not in ("structure", "architecture"):
+            continue
+        if _e.get("kind") in ("door", "window", "equipment", "valve"):
+            continue
+        _cat, _kind = _e.get("category", ""), _e.get("kind", "")
+        _fallback = _e.pop("fallback_concrete_grade", "")
+        if _cat == "砌体墙":
+            _res = civil_rules.resolve_concrete(_cat, _kind, _e.get("storey", ""), "", civil_notes)
+        else:
+            _explicit = _e.get("concrete_grade") if _e.get("concrete_explicit") else ""
+            _res = civil_rules.resolve_concrete(_cat, _kind, _e.get("storey", ""), _explicit, civil_notes,
+                                                _e.get("concrete_durability", "") if _explicit else "")
+            if (not _explicit and _fallback and _res.get("concrete_grade_source", "").startswith("默认值")):
+                _res.update({"concrete_grade": _fallback, "concrete_grade_source": f"默认值（{_cat}常用 {_fallback}，需复核）"})
+        _e.update(_res)
+        _cover, _cover_src = civil_rules.resolve_cover(_cat, _kind, civil_notes, default_mm=int(DEFAULT_SETTINGS.get("concrete_cover_mm", 25)))
+        _e["concrete_cover_mm"] = _cover
+        _e["concrete_cover_source"] = _cover_src
+        _e.pop("concrete_explicit", None)
+        if _kind in ("column", "wall"):
+            # 保证柱墙 rebar 是 dict 且向后兼容 main/stirrup
+            if not isinstance(_e.get("rebar"), dict):
+                _e["rebar"] = {}
+            if _kind == "wall" and _cat == "剪力墙":
+                _e["rebar"].setdefault("faces", 2)
+
+    rec["civil_materials"] = {
+        "concrete_grades": sorted({str(_e.get("concrete_grade")) for _e in elements if _e.get("concrete_grade")}),
+        "concrete_types": sorted({str(_e.get("concrete_type")) for _e in elements if _e.get("concrete_type")}),
+        "columns": sum(1 for _e in elements if _e.get("kind") == "column"),
+        "shear_walls": sum(1 for _e in elements if _e.get("kind") == "wall" and _e.get("category") == "剪力墙"),
+        "edge_members": sum(1 for _e in elements if _e.get("wall_member_type")),
+        "with_column_layout_rebar": sum(1 for _e in elements if _e.get("kind") == "column" and (_e.get("rebar") or {}).get("main_detail")),
+        "with_wall_tie": sum(1 for _e in elements if _e.get("kind") == "wall" and (_e.get("rebar") or {}).get("tie")),
+    }
+
     # 未找到洞口的门窗去掉 None host_id（避免宿主校验失败）
     for e in elements:
         if e["geometry"].get("host_id") is None:
@@ -1846,11 +1912,13 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
             "project": project,
             "generated_at": "2026-12-21",
             "source_segment_dir": str(seg_dir),
+            "civil_notes": civil_notes,
             "extraction": {"sheets": len(sheets), "elements": len(elements), "parsed_labels": parsed,
                            "unmatched_count": len(unmatched), "unmatched": unmatched[:60],
                            "recognition": rec},
         },
-        "settings": dict(DEFAULT_SETTINGS),
+        "settings": {**DEFAULT_SETTINGS, "seismic_level": civil_notes.get("seismic_level", ""),
+                     "bar_anchor_mode": "code_table", "civil_rules_version": civil_rules.RULES_VERSION},
         "storeys": storeys,
         "grids": axes,
         "elements": elements,

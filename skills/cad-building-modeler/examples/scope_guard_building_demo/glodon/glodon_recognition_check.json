@@ -1,7 +1,7 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "ok": true,
-  "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐 + 安装管径/管材/连接方式/立管专项表）；不等于 Windows GTJ/GQI 客户端实测",
+  "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐 + 安装管径/管材/连接方式/立管专项表 + v2.8 土建柱墙配筋/混凝土专项表）；不等于 Windows GTJ/GQI 客户端实测",
   "client_tested": false,
   "failures": [],
   "warnings": [
@@ -29,6 +29,15 @@
     "gqi_system_dxf_files": 1,
     "gqi_system_dxf_errors": 0,
     "gqi_system_label_missing": 0,
+    "gtj_components_checked": 22,
+    "gtj_civil_field_missing": 0,
+    "gtj_column_rebar_rows": 5,
+    "gtj_column_rebar_missing": 0,
+    "gtj_wall_rebar_rows": 2,
+    "gtj_wall_rebar_missing": 0,
+    "gtj_concrete_grade_rows": 1,
+    "gtj_concrete_grade_missing": 0,
+    "gtj_civil_workbook_sheets_ok": true,
     "layer_counts": {
       "GTJ-BASE.dxf": {
         "elements": 4,

@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "cad-building-modeler/quantities",
-    "version": "2.7.0",
+    "version": "2.8.0",
     "basis": "江西省2024清单计价规范、江西省2017定额",
     "region": "江西",
     "settings": {
@@ -9,6 +9,9 @@
       "concrete_cover_mm": 25,
       "stirrup_hook_factor": 11.9,
       "bar_anchor_factor": 35,
+      "bar_anchor_mode": "code_table",
+      "seismic_level": "",
+      "civil_rules_version": "2.8.0",
       "rebar_kg_per_m_factor": 0.00617,
       "dense_zone_min_m": 0.5,
       "dense_zone_height_factor": 1.5,
@@ -18,6 +21,8 @@
       "stairs_rise_m": 0.15,
       "stairs_tread_m": 0.28
     },
+    "civil_rules_version": "2.8.0",
+    "civil_code_basis": "22G101-1 / GB50010-2010(2015年版) / 广联达GTJ公开帮助",
     "note": "参数化估算口径；所有公式见 by_element[id].formulas；结算以广联达内置规则与地方定额为准。"
   },
   "by_element": {
@@ -35,6 +40,11 @@
         "墙砌体 V=(6.000×4.5-洞口面积4.800)×0.2=4.440m³；模板/抹灰面积=2×6.000×4.5-2×4.800=44.400m²；扣减宿主洞口 2 个"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "砌体",
+      "concrete_durability": "",
+      "concrete_grade_source": "砌体墙不适用混凝土强度等级",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
@@ -52,6 +62,11 @@
         "墙砌体 V=(6.000×4.5-洞口面积0.000)×0.2=5.400m³；模板/抹灰面积=2×6.000×4.5-2×0.000=54.000m²"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "砌体",
+      "concrete_durability": "",
+      "concrete_grade_source": "砌体墙不适用混凝土强度等级",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
@@ -67,21 +82,28 @@
       "count": 0.0,
       "formulas": [
         "墙混凝土 V=(5.000×4.5-洞口面积0.000)×0.2=4.500m³；模板/抹灰面积=2×5.000×4.5-2×0.000=45.000m²",
-        "墙竖向分布筋：根数=(floor(5.00/0.200)+1)×2面=52根；单根=5.060m；重=103.90kg",
-        "墙水平分布筋：根数=(floor(4.50/0.200)+1)×2面=46根；单根=5.560m；重=100.99kg"
+        "墙竖向分布筋：根数=(floor(5.00/0.200)+1)×2面=52根；单根=4.50+2×35d=5.060m；重=103.90kg；C30/HRB400 d=8，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "墙水平分布筋：根数=(floor(4.50/0.200)+1)×2面=46根；单根=5.00+2×35d=5.560m；重=100.99kg；C30/HRB400 d=8，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）"
       ],
       "rebar_details": [
         {
           "item": "墙竖向分布筋 HRB400 d=8@200 双面",
           "diameter_mm": 8.0,
-          "weight_kg": 103.901
+          "weight_kg": 103.901,
+          "steel_grade": "HRB400"
         },
         {
           "item": "墙水平分布筋 HRB400 d=8@200 双面",
           "diameter_mm": 8.0,
-          "weight_kg": 100.995
+          "weight_kg": 100.995,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 204.895,
       "unit": "m³"
     },
@@ -99,6 +121,11 @@
         "门 1.0×2.1=2.100m²，1 樘"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "樘"
     },
@@ -116,6 +143,11 @@
         "窗 1.5×1.8=2.700m²，1 樘"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "樘"
     },
@@ -131,21 +163,29 @@
       "count": 0.0,
       "formulas": [
         "柱混凝土 V=0.5×0.5×4.5=1.125m³；模板=(2×(0.5+0.5))×4.5=9.000m²",
-        "柱纵筋 4HRB400 d=25：单根 H+2×35d=6.250m；重=4×6.250×3.8563=96.41kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端0.75m共8根×2 + 中部14根 = 30根；单根=2×(0.450+0.450)+2×11.9d=1.990m；总长=59.712m×0.3949kg/m=23.58kg"
+        "柱纵筋 4HRB400 d=25：单根 H+2×35d=6.250m；重=4×6.250×3.8563=96.41kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "柱箍筋加密区每端=max(0.5, Hn/6=0.750, hc=0.500)=0.750m",
+        "箍筋 HRB400 d=8@100/200（2肢箍：加密区每端0.75m共8根×2 + 中部14根 = 30根；单根=2×(0.450+0.450)+2×11.9d=1.990m；总长=59.712m×0.3949kg/m=23.58kg"
       ],
       "rebar_details": [
         {
           "item": "纵筋 4C25",
           "diameter_mm": 25.0,
-          "weight_kg": 96.406
+          "weight_kg": 96.406,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=8@100/200",
           "diameter_mm": 8.0,
-          "weight_kg": 23.579
+          "weight_kg": 23.579,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 30,
       "unit_weight_kg": 119.985,
       "unit": "m³"
@@ -162,21 +202,29 @@
       "count": 0.0,
       "formulas": [
         "柱混凝土 V=0.6×0.6×4.5=1.620m³；模板=(2×(0.6+0.6))×4.5=10.800m²",
-        "柱纵筋 4HRB400 d=25：单根 H+2×35d=6.250m；重=4×6.250×3.8563=96.41kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端0.75m共8根×2 + 中部14根 = 30根；单根=2×(0.550+0.550)+2×11.9d=2.390m；总长=71.712m×0.3949kg/m=28.32kg"
+        "柱纵筋 4HRB400 d=25：单根 H+2×35d=6.250m；重=4×6.250×3.8563=96.41kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "柱箍筋加密区每端=max(0.5, Hn/6=0.750, hc=0.600)=0.750m",
+        "箍筋 HRB400 d=8@100/200（2肢箍：加密区每端0.75m共8根×2 + 中部14根 = 30根；单根=2×(0.550+0.550)+2×11.9d=2.390m；总长=71.712m×0.3949kg/m=28.32kg"
       ],
       "rebar_details": [
         {
           "item": "纵筋 4C25",
           "diameter_mm": 25.0,
-          "weight_kg": 96.406
+          "weight_kg": 96.406,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=8@100/200",
           "diameter_mm": 8.0,
-          "weight_kg": 28.318
+          "weight_kg": 28.318,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 30,
       "unit_weight_kg": 124.724,
       "unit": "m³"
@@ -193,21 +241,29 @@
       "count": 0.0,
       "formulas": [
         "柱混凝土 V=0.4×0.4×4.5=0.720m³；模板=(2×(0.4+0.4))×4.5=7.200m²",
-        "柱纵筋 6HRB400 d=20：单根 H+2×35d=5.900m；重=6×5.900×2.4680=87.37kg",
-        "箍筋 HRB400 d=8@100/100(2)：加密区每端0.75m共8根×2 + 中部29根 = 45根；单根=2×(0.350+0.350)+2×11.9d=1.590m；总长=71.568m×0.3949kg/m=28.26kg"
+        "柱纵筋 6HRB400 d=20：单根 H+2×35d=5.900m；重=6×5.900×2.4680=87.37kg；C30/HRB400 d=20，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "柱箍筋加密区每端=max(0.5, Hn/6=0.750, hc=0.400)=0.750m",
+        "箍筋 HRB400 d=8@100/100（2肢箍：加密区每端0.75m共8根×2 + 中部29根 = 45根；单根=2×(0.350+0.350)+2×11.9d=1.590m；总长=71.568m×0.3949kg/m=28.26kg"
       ],
       "rebar_details": [
         {
           "item": "纵筋 6C20",
           "diameter_mm": 20.0,
-          "weight_kg": 87.367
+          "weight_kg": 87.367,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=8@100/100",
           "diameter_mm": 8.0,
-          "weight_kg": 28.261
+          "weight_kg": 28.261,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 45,
       "unit_weight_kg": 115.628,
       "unit": "m³"
@@ -224,21 +280,29 @@
       "count": 0.0,
       "formulas": [
         "柱混凝土 V=0.3×0.4×4.5=0.540m³；模板=(2×(0.3+0.4))×4.5=6.300m²",
-        "柱纵筋 4HRB400 d=20：单根 H+2×35d=5.900m；重=4×5.900×2.4680=58.24kg",
-        "箍筋 HRB400 d=8@200/200(2)：加密区每端0.75m共4根×2 + 中部14根 = 22根；单根=2×(0.250+0.350)+2×11.9d=1.390m；总长=30.589m×0.3949kg/m=12.08kg"
+        "柱纵筋 4HRB400 d=20：单根 H+2×35d=5.900m；重=4×5.900×2.4680=58.24kg；C30/HRB400 d=20，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "柱箍筋加密区每端=max(0.5, Hn/6=0.750, hc=0.400)=0.750m",
+        "箍筋 HRB400 d=8@200/200（2肢箍：加密区每端0.75m共4根×2 + 中部14根 = 22根；单根=2×(0.250+0.350)+2×11.9d=1.390m；总长=30.589m×0.3949kg/m=12.08kg"
       ],
       "rebar_details": [
         {
           "item": "纵筋 4C20",
           "diameter_mm": 20.0,
-          "weight_kg": 58.245
+          "weight_kg": 58.245,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=8@200/200",
           "diameter_mm": 8.0,
-          "weight_kg": 12.079
+          "weight_kg": 12.079,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 22,
       "unit_weight_kg": 70.324,
       "unit": "m³"
@@ -255,21 +319,29 @@
       "count": 0.0,
       "formulas": [
         "柱混凝土 V=0.5×0.6×4.5=1.350m³；模板=(2×(0.5+0.6))×4.5=9.900m²",
-        "柱纵筋 6HRB400 d=22：单根 H+2×35d=6.040m；重=6×6.040×2.9863=108.22kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端0.75m共8根×2 + 中部14根 = 30根；单根=2×(0.450+0.550)+2×11.9d=2.190m；总长=65.712m×0.3949kg/m=25.95kg"
+        "柱纵筋 6HRB400 d=22：单根 H+2×35d=6.040m；重=6×6.040×2.9863=108.22kg；C30/HRB400 d=22，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "柱箍筋加密区每端=max(0.5, Hn/6=0.750, hc=0.600)=0.750m",
+        "箍筋 HRB400 d=8@100/200（2肢箍：加密区每端0.75m共8根×2 + 中部14根 = 30根；单根=2×(0.450+0.550)+2×11.9d=2.190m；总长=65.712m×0.3949kg/m=25.95kg"
       ],
       "rebar_details": [
         {
           "item": "纵筋 6C22",
           "diameter_mm": 22.0,
-          "weight_kg": 108.223
+          "weight_kg": 108.223,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=8@100/200",
           "diameter_mm": 8.0,
-          "weight_kg": 25.948
+          "weight_kg": 25.948,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 30,
       "unit_weight_kg": 134.171,
       "unit": "m³"
@@ -286,33 +358,42 @@
       "count": 0.0,
       "formulas": [
         "梁混凝土 V=0.3×0.7×6.000=1.260m³；模板=(2×0.7+0.3)×6.000=10.200m²",
-        "梁上部纵筋 2HRB400 d=25：单根 L+2×35d=7.750m；重=2×7.750×3.8563=59.77kg",
-        "梁下部纵筋 3HRB400 d=25：单根 L+2×35d=7.750m；重=3×7.750×3.8563=89.66kg",
-        "梁侧面筋 4HRB400 d=12：单根 L+2×35d=6.840m；重=4×6.840×0.8885=24.31kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部19根 = 41根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=81.606m×0.3949kg/m=32.22kg"
+        "梁上部纵筋 2HRB400 d=25：单根 L+2×35d=7.750m；重=2×7.750×3.8563=59.77kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "梁下部纵筋 3HRB400 d=25：单根 L+2×35d=7.750m；重=3×7.750×3.8563=89.66kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "梁侧面筋 4HRB400 d=12：单根 L+2×35d=6.840m；重=4×6.840×0.8885=24.31kg；C30/HRB400 d=12，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "箍筋 HRB400 d=8@100/200（2肢箍：加密区每端1.05m共11根×2 + 中部19根 = 41根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=81.606m×0.3949kg/m=32.22kg"
       ],
       "rebar_details": [
         {
           "item": "上部纵筋 2C25",
           "diameter_mm": 25.0,
-          "weight_kg": 59.772
+          "weight_kg": 59.772,
+          "steel_grade": "HRB400"
         },
         {
           "item": "下部纵筋 3C25",
           "diameter_mm": 25.0,
-          "weight_kg": 89.658
+          "weight_kg": 89.658,
+          "steel_grade": "HRB400"
         },
         {
           "item": "侧面筋 4C12",
           "diameter_mm": 12.0,
-          "weight_kg": 24.309
+          "weight_kg": 24.309,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=8@100/200",
           "diameter_mm": 8.0,
-          "weight_kg": 32.225
+          "weight_kg": 32.225,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 41,
       "unit_weight_kg": 205.963,
       "unit": "m³"
@@ -329,27 +410,35 @@
       "count": 0.0,
       "formulas": [
         "梁混凝土 V=0.3×0.7×5.000=1.050m³；模板=(2×0.7+0.3)×5.000=8.500m²",
-        "梁上部纵筋 2HRB400 d=25：单根 L+2×35d=6.750m；重=2×6.750×3.8563=52.06kg",
-        "梁下部纵筋 3HRB400 d=25：单根 L+2×35d=6.750m；重=3×6.750×3.8563=78.09kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部14根 = 36根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=71.654m×0.3949kg/m=28.29kg"
+        "梁上部纵筋 2HRB400 d=25：单根 L+2×35d=6.750m；重=2×6.750×3.8563=52.06kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "梁下部纵筋 3HRB400 d=25：单根 L+2×35d=6.750m；重=3×6.750×3.8563=78.09kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "箍筋 HRB400 d=8@100/200（2肢箍：加密区每端1.05m共11根×2 + 中部14根 = 36根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=71.654m×0.3949kg/m=28.29kg"
       ],
       "rebar_details": [
         {
           "item": "上部纵筋 2C25",
           "diameter_mm": 25.0,
-          "weight_kg": 52.059
+          "weight_kg": 52.059,
+          "steel_grade": "HRB400"
         },
         {
           "item": "下部纵筋 3C25",
           "diameter_mm": 25.0,
-          "weight_kg": 78.089
+          "weight_kg": 78.089,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=8@100/200",
           "diameter_mm": 8.0,
-          "weight_kg": 28.295
+          "weight_kg": 28.295,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 36,
       "unit_weight_kg": 158.443,
       "unit": "m³"
@@ -366,27 +455,35 @@
       "count": 0.0,
       "formulas": [
         "梁混凝土 V=0.25×0.5×6.000=0.750m³；模板=(2×0.5+0.25)×6.000=7.500m²",
-        "梁上部纵筋 2HRB400 d=20：单根 L+2×35d=7.400m；重=2×7.400×2.4680=36.53kg",
-        "梁下部纵筋 2HRB400 d=20：单根 L+2×35d=7.400m；重=2×7.400×2.4680=36.53kg",
-        "箍筋 HRB400 d=6@200/200(2)：加密区每端0.75m共4根×2 + 中部22根 = 30根；单根=2×(0.200+0.450)+2×11.9d=1.443m；总长=43.284m×0.2221kg/m=9.61kg"
+        "梁上部纵筋 2HRB400 d=20：单根 L+2×35d=7.400m；重=2×7.400×2.4680=36.53kg；C30/HRB400 d=20，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "梁下部纵筋 2HRB400 d=20：单根 L+2×35d=7.400m；重=2×7.400×2.4680=36.53kg；C30/HRB400 d=20，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "箍筋 HRB400 d=6@200/200（2肢箍：加密区每端0.75m共4根×2 + 中部22根 = 30根；单根=2×(0.200+0.450)+2×11.9d=1.443m；总长=43.284m×0.2221kg/m=9.61kg"
       ],
       "rebar_details": [
         {
           "item": "上部纵筋 2C20",
           "diameter_mm": 20.0,
-          "weight_kg": 36.526
+          "weight_kg": 36.526,
+          "steel_grade": "HRB400"
         },
         {
           "item": "下部纵筋 2C20",
           "diameter_mm": 20.0,
-          "weight_kg": 36.526
+          "weight_kg": 36.526,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=6@200/200",
           "diameter_mm": 6.0,
-          "weight_kg": 9.614
+          "weight_kg": 9.614,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 30,
       "unit_weight_kg": 82.667,
       "unit": "m³"
@@ -412,24 +509,33 @@
         {
           "item": "板底筋X向 HRB400 d=8@150",
           "diameter_mm": 8.0,
-          "weight_kg": 88.074
+          "weight_kg": 88.074,
+          "steel_grade": "HRB400"
         },
         {
           "item": "板底筋Y向 HRB400 d=8@150",
           "diameter_mm": 8.0,
-          "weight_kg": 90.017
+          "weight_kg": 90.017,
+          "steel_grade": "HRB400"
         },
         {
           "item": "板面筋X向 HRB400 d=8@150",
           "diameter_mm": 8.0,
-          "weight_kg": 88.074
+          "weight_kg": 88.074,
+          "steel_grade": "HRB400"
         },
         {
           "item": "板面筋Y向 HRB400 d=8@150",
           "diameter_mm": 8.0,
-          "weight_kg": 90.017
+          "weight_kg": 90.017,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 356.182,
       "unit": "m³"
     },
@@ -447,13 +553,18 @@
         "板混凝土 V=6.0×5.0×0.1=3.000m³；模板=30.000+2×(6.0+5.0)×0.1=32.200m²"
       ],
       "rebar_details": [],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
     "F2-COL-01": {
       "concrete_m3": 0.324,
       "formwork_m2": 4.32,
-      "rebar_kg": 28.246872064,
+      "rebar_kg": 28.5007108,
       "masonry_m3": 0.0,
       "length_m": 3.6,
       "area_m2": 0.0,
@@ -462,29 +573,37 @@
       "count": 0.0,
       "formulas": [
         "柱混凝土 V=0.3×0.3×3.6=0.324m³；模板=(2×(0.3+0.3))×3.6=4.320m²",
-        "柱纵筋 4HRB400 d=14：单根 H+2×35d=4.580m；重=4×4.580×1.2093=22.15kg",
-        "箍筋 HRB400 d=6@100/200(2)：加密区每端0.60m共6根×2 + 中部12根 = 24根；单根=2×(0.250+0.250)+2×11.9d=1.143m；总长=27.427m×0.2221kg/m=6.09kg"
+        "柱纵筋 4HRB400 d=14：单根 H+2×35d=4.580m；重=4×4.580×1.2093=22.15kg；C30/HRB400 d=14，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "柱箍筋加密区每端=max(0.5, Hn/6=0.600, hc=0.300)=0.600m",
+        "箍筋 HRB400 d=6@100/200（2肢箍：加密区每端0.60m共7根×2 + 中部11根 = 25根；单根=2×(0.250+0.250)+2×11.9d=1.143m；总长=28.570m×0.2221kg/m=6.35kg"
       ],
       "rebar_details": [
         {
           "item": "纵筋 4C14",
           "diameter_mm": 14.0,
-          "weight_kg": 22.155
+          "weight_kg": 22.155,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=6@100/200",
           "diameter_mm": 6.0,
-          "weight_kg": 6.092
+          "weight_kg": 6.346,
+          "steel_grade": "HRB400"
         }
       ],
-      "stirrup_count": 24,
-      "unit_weight_kg": 28.247,
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "stirrup_count": 25,
+      "unit_weight_kg": 28.501,
       "unit": "m³"
     },
     "F2-COL-02": {
       "concrete_m3": 0.432,
       "formwork_m2": 5.04,
-      "rebar_kg": 44.230844448000006,
+      "rebar_kg": 44.529107184000004,
       "masonry_m3": 0.0,
       "length_m": 3.6,
       "area_m2": 0.0,
@@ -493,23 +612,31 @@
       "count": 0.0,
       "formulas": [
         "柱混凝土 V=0.3×0.4×3.6=0.432m³；模板=(2×(0.3+0.4))×3.6=5.040m²",
-        "柱纵筋 4HRB400 d=18：单根 H+2×35d=4.860m；重=4×4.860×1.9991=38.86kg",
-        "箍筋 HRB400 d=6@200/200(2)：加密区每端0.60m共3根×2 + 中部12根 = 18根；单根=2×(0.250+0.350)+2×11.9d=1.343m；总长=24.170m×0.2221kg/m=5.37kg"
+        "柱纵筋 4HRB400 d=18：单根 H+2×35d=4.860m；重=4×4.860×1.9991=38.86kg；C30/HRB400 d=18，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "柱箍筋加密区每端=max(0.5, Hn/6=0.600, hc=0.400)=0.600m",
+        "箍筋 HRB400 d=6@200/200（2肢箍：加密区每端0.60m共4根×2 + 中部11根 = 19根；单根=2×(0.250+0.350)+2×11.9d=1.343m；总长=25.513m×0.2221kg/m=5.67kg"
       ],
       "rebar_details": [
         {
           "item": "纵筋 4C18",
           "diameter_mm": 18.0,
-          "weight_kg": 38.862
+          "weight_kg": 38.862,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=6@200/200",
           "diameter_mm": 6.0,
-          "weight_kg": 5.369
+          "weight_kg": 5.667,
+          "steel_grade": "HRB400"
         }
       ],
-      "stirrup_count": 18,
-      "unit_weight_kg": 44.231,
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "stirrup_count": 19,
+      "unit_weight_kg": 44.529,
       "unit": "m³"
     },
     "F2-BEAM-01": {
@@ -524,27 +651,35 @@
       "count": 0.0,
       "formulas": [
         "梁混凝土 V=0.25×0.55×6.000=0.825m³；模板=(2×0.55+0.25)×6.000=8.100m²",
-        "梁上部纵筋 2HRB400 d=20：单根 L+2×35d=7.400m；重=2×7.400×2.4680=36.53kg",
-        "梁下部纵筋 2HRB400 d=20：单根 L+2×35d=7.400m；重=2×7.400×2.4680=36.53kg",
-        "箍筋 HRB400 d=6@200/200(2)：加密区每端0.83m共5根×2 + 中部21根 = 31根；单根=2×(0.200+0.500)+2×11.9d=1.543m；总长=47.827m×0.2221kg/m=10.62kg"
+        "梁上部纵筋 2HRB400 d=20：单根 L+2×35d=7.400m；重=2×7.400×2.4680=36.53kg；C30/HRB400 d=20，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "梁下部纵筋 2HRB400 d=20：单根 L+2×35d=7.400m；重=2×7.400×2.4680=36.53kg；C30/HRB400 d=20，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "箍筋 HRB400 d=6@200/200（2肢箍：加密区每端0.83m共5根×2 + 中部21根 = 31根；单根=2×(0.200+0.500)+2×11.9d=1.543m；总长=47.827m×0.2221kg/m=10.62kg"
       ],
       "rebar_details": [
         {
           "item": "上部纵筋 2C20",
           "diameter_mm": 20.0,
-          "weight_kg": 36.526
+          "weight_kg": 36.526,
+          "steel_grade": "HRB400"
         },
         {
           "item": "下部纵筋 2C20",
           "diameter_mm": 20.0,
-          "weight_kg": 36.526
+          "weight_kg": 36.526,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=6@200/200",
           "diameter_mm": 6.0,
-          "weight_kg": 10.623
+          "weight_kg": 10.623,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 31,
       "unit_weight_kg": 83.676,
       "unit": "m³"
@@ -561,27 +696,35 @@
       "count": 0.0,
       "formulas": [
         "梁混凝土 V=0.3×0.65×6.000=1.170m³；模板=(2×0.65+0.3)×6.000=9.600m²",
-        "梁上部纵筋 2HRB400 d=25：单根 L+2×35d=7.750m；重=2×7.750×3.8563=59.77kg",
-        "梁下部纵筋 4HRB400 d=25：单根 L+2×35d=7.750m；重=4×7.750×3.8563=119.54kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端0.98m共10根×2 + 中部20根 = 40根；单根=2×(0.250+0.600)+2×11.9d=1.890m；总长=75.616m×0.3949kg/m=29.86kg"
+        "梁上部纵筋 2HRB400 d=25：单根 L+2×35d=7.750m；重=2×7.750×3.8563=59.77kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "梁下部纵筋 4HRB400 d=25：单根 L+2×35d=7.750m；重=4×7.750×3.8563=119.54kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "箍筋 HRB400 d=8@100/200（2肢箍：加密区每端0.98m共10根×2 + 中部20根 = 40根；单根=2×(0.250+0.600)+2×11.9d=1.890m；总长=75.616m×0.3949kg/m=29.86kg"
       ],
       "rebar_details": [
         {
           "item": "上部纵筋 2C25",
           "diameter_mm": 25.0,
-          "weight_kg": 59.772
+          "weight_kg": 59.772,
+          "steel_grade": "HRB400"
         },
         {
           "item": "下部纵筋 4C25",
           "diameter_mm": 25.0,
-          "weight_kg": 119.544
+          "weight_kg": 119.544,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=8@100/200",
           "diameter_mm": 8.0,
-          "weight_kg": 29.859
+          "weight_kg": 29.859,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 40,
       "unit_weight_kg": 209.175,
       "unit": "m³"
@@ -607,24 +750,33 @@
         {
           "item": "板底筋X向 HRB400 d=8@150",
           "diameter_mm": 8.0,
-          "weight_kg": 88.074
+          "weight_kg": 88.074,
+          "steel_grade": "HRB400"
         },
         {
           "item": "板底筋Y向 HRB400 d=8@150",
           "diameter_mm": 8.0,
-          "weight_kg": 90.017
+          "weight_kg": 90.017,
+          "steel_grade": "HRB400"
         },
         {
           "item": "板面筋X向 HRB400 d=8@150",
           "diameter_mm": 8.0,
-          "weight_kg": 88.074
+          "weight_kg": 88.074,
+          "steel_grade": "HRB400"
         },
         {
           "item": "板面筋Y向 HRB400 d=8@150",
           "diameter_mm": 8.0,
-          "weight_kg": 90.017
+          "weight_kg": 90.017,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 356.182,
       "unit": "m³"
     },
@@ -640,27 +792,35 @@
       "count": 0.0,
       "formulas": [
         "梁混凝土 V=0.3×0.7×5.000=1.050m³；模板=(2×0.7+0.3)×5.000=8.500m²",
-        "梁上部纵筋 2HRB400 d=25：单根 L+2×35d=6.750m；重=2×6.750×3.8563=52.06kg",
-        "梁下部纵筋 3HRB400 d=25：单根 L+2×35d=6.750m；重=3×6.750×3.8563=78.09kg",
-        "箍筋 HRB400 d=8@100/200(2)：加密区每端1.05m共11根×2 + 中部14根 = 36根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=71.654m×0.3949kg/m=28.29kg"
+        "梁上部纵筋 2HRB400 d=25：单根 L+2×35d=6.750m；重=2×6.750×3.8563=52.06kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "梁下部纵筋 3HRB400 d=25：单根 L+2×35d=6.750m；重=3×6.750×3.8563=78.09kg；C30/HRB400 d=25，抗震等级“未注明(按非抗震 lab)”，锚固系数=35d（22G101-1 查表）",
+        "箍筋 HRB400 d=8@100/200（2肢箍：加密区每端1.05m共11根×2 + 中部14根 = 36根；单根=2×(0.250+0.650)+2×11.9d=1.990m；总长=71.654m×0.3949kg/m=28.29kg"
       ],
       "rebar_details": [
         {
           "item": "上部纵筋 2C25",
           "diameter_mm": 25.0,
-          "weight_kg": 52.059
+          "weight_kg": 52.059,
+          "steel_grade": "HRB400"
         },
         {
           "item": "下部纵筋 3C25",
           "diameter_mm": 25.0,
-          "weight_kg": 78.089
+          "weight_kg": 78.089,
+          "steel_grade": "HRB400"
         },
         {
           "item": "箍筋 HRB400 d=8@100/200",
           "diameter_mm": 8.0,
-          "weight_kg": 28.295
+          "weight_kg": 28.295,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "stirrup_count": 36,
       "unit_weight_kg": 158.443,
       "unit": "m³"
@@ -684,14 +844,21 @@
         {
           "item": "基础底筋X向 d=12@150",
           "diameter_mm": 12.0,
-          "weight_kg": 35.495
+          "weight_kg": 35.495,
+          "steel_grade": "HRB400"
         },
         {
           "item": "基础底筋Y向 d=12@150",
           "diameter_mm": 12.0,
-          "weight_kg": 35.495
+          "weight_kg": 35.495,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 70.99,
       "unit": "m³"
     },
@@ -714,14 +881,21 @@
         {
           "item": "基础底筋X向 d=14@150",
           "diameter_mm": 14.0,
-          "weight_kg": 74.917
+          "weight_kg": 74.917,
+          "steel_grade": "HRB400"
         },
         {
           "item": "基础底筋Y向 d=14@150",
           "diameter_mm": 14.0,
-          "weight_kg": 74.917
+          "weight_kg": 74.917,
+          "steel_grade": "HRB400"
         }
       ],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 149.835,
       "unit": "m³"
     },
@@ -739,6 +913,11 @@
         "桩混凝土 V=π×(0.6/2)²×12.0=3.393m³（成孔长度 12.0m）"
       ],
       "rebar_details": [],
+      "concrete_grade": "C35",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "默认值（桩常用 C35，需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
@@ -756,6 +935,11 @@
         "给水管道 DN50（给水用PP-R，热熔连接）：长度 L=6.000m；外径D=63mm；表面积 π×0.0630×6.000=1.188m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "pipe_type": "给水用PP-R",
       "connection": "热熔连接",
       "diameter_label": "DN50",
@@ -777,6 +961,11 @@
         "排水管道 DN100（排水用PVC-U，胶粘连接）：长度 L=5.000m；外径D=100mm；表面积 π×0.1000×5.000=1.571m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "pipe_type": "排水用PVC-U",
       "connection": "胶粘连接",
       "diameter_label": "DN100",
@@ -789,7 +978,7 @@
     "totals": {
       "concrete_m3": 42.765,
       "formwork_m2": 363.6,
-      "rebar_kg": 2673.761,
+      "rebar_kg": 2674.313,
       "masonry_m3": 9.84,
       "length_m": 103.7,
       "area_m2": 166.5,
@@ -797,7 +986,7 @@
       "weight_kg": 0.0,
       "count": 4.0,
       "wire_length_m": 0.0,
-      "steel_mass_kg": 2673.761
+      "steel_mass_kg": 2674.313
     },
     "by_storey": {
       "BASE": {
@@ -829,7 +1018,7 @@
       "F2": {
         "concrete_m3": 1.581,
         "formwork_m2": 17.46,
-        "rebar_kg": 156.154,
+        "rebar_kg": 156.706,
         "masonry_m3": 0.0,
         "length_m": 13.2,
         "area_m2": 0.0,
@@ -837,7 +1026,7 @@
         "weight_kg": 0.0,
         "count": 0.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 156.154
+        "steel_mass_kg": 156.706
       },
       "RF": {
         "concrete_m3": 4.77,
@@ -941,7 +1130,7 @@
       "暗柱": {
         "concrete_m3": 1.692,
         "formwork_m2": 18.54,
-        "rebar_kg": 230.183,
+        "rebar_kg": 230.481,
         "masonry_m3": 0.0,
         "length_m": 12.6,
         "area_m2": 0.0,
@@ -949,13 +1138,13 @@
         "weight_kg": 0.0,
         "count": 0.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 230.183,
+        "steel_mass_kg": 230.481,
         "count_elements": 3
       },
       "构造柱": {
         "concrete_m3": 0.324,
         "formwork_m2": 4.32,
-        "rebar_kg": 28.247,
+        "rebar_kg": 28.501,
         "masonry_m3": 0.0,
         "length_m": 3.6,
         "area_m2": 0.0,
@@ -963,7 +1152,7 @@
         "weight_kg": 0.0,
         "count": 0.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 28.247,
+        "steel_mass_kg": 28.501,
         "count_elements": 1
       },
       "框架柱": {
@@ -1153,7 +1342,7 @@
       "structure": {
         "concrete_m3": 42.765,
         "formwork_m2": 265.2,
-        "rebar_kg": 2673.761,
+        "rebar_kg": 2674.313,
         "masonry_m3": 0.0,
         "length_m": 80.7,
         "area_m2": 112.5,
@@ -1161,7 +1350,7 @@
         "weight_kg": 0.0,
         "count": 0.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 2673.761,
+        "steel_mass_kg": 2674.313,
         "count_elements": 20
       }
     },
@@ -1200,6 +1389,95 @@
         "riser_count": 0,
         "riser_length_m": 0.0
       }
+    },
+    "concrete_by_grade": {
+      "C30": {
+        "grade": "C30",
+        "durability": "",
+        "concrete_m3": 39.372,
+        "formwork_m2": 265.2,
+        "count_elements": 19,
+        "durabilities": [],
+        "concrete_types": [
+          "现浇混凝土"
+        ],
+        "mixes": [],
+        "categories": [
+          "剪力墙",
+          "基础梁",
+          "屋面框架梁",
+          "悬挑板",
+          "承台",
+          "暗柱",
+          "构造柱",
+          "框架柱",
+          "框架梁",
+          "独立基础",
+          "现浇板",
+          "端柱",
+          "非框架梁"
+        ]
+      },
+      "C35": {
+        "grade": "C35",
+        "durability": "",
+        "concrete_m3": 3.393,
+        "formwork_m2": 0.0,
+        "count_elements": 1,
+        "durabilities": [],
+        "concrete_types": [
+          "现浇混凝土"
+        ],
+        "mixes": [],
+        "categories": [
+          "桩"
+        ]
+      }
+    },
+    "rebar_by_grade": {
+      "HRB400": {
+        "grade": "HRB400",
+        "weight_kg": 2674.312,
+        "items": 47,
+        "by_role": {
+          "分布筋": 204.896,
+          "纵筋/主筋": 2200.307,
+          "箍筋": 269.109
+        }
+      }
+    },
+    "rebar_by_role": {
+      "分布筋": {
+        "role": "分布筋",
+        "weight_kg": 204.896,
+        "items": 2
+      },
+      "纵筋/主筋": {
+        "role": "纵筋/主筋",
+        "weight_kg": 2200.307,
+        "items": 32
+      },
+      "箍筋": {
+        "role": "箍筋",
+        "weight_kg": 269.109,
+        "items": 13
+      }
+    },
+    "civil_summary": {
+      "concrete_grades": [
+        "C30",
+        "C35"
+      ],
+      "rebar_grades": [
+        "HRB400"
+      ],
+      "column_count": 7,
+      "shear_wall_count": 1,
+      "columns_with_layout_rebar": 7,
+      "columns_with_tie": 0,
+      "walls_with_tie": 0,
+      "edge_members": 2,
+      "code_basis": "22G101-1 / GB50010-2010(2015年版) / 广联达GTJ公开帮助"
     }
   }
 }

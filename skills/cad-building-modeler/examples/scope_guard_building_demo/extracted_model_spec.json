@@ -1,10 +1,22 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.7.0",
+    "version": "2.8.0",
     "project": "两层框架建筑（CAD 自动提取）",
     "generated_at": "2026-12-21",
-    "source_segment_dir": "/tmp/v27_examples/scope_guard_building_demo/seg_out",
+    "source_segment_dir": "/tmp/regen_examples/scope_guard_building_demo_seg",
+    "civil_notes": {
+      "version": "2.8.0",
+      "code_basis": "22G101-1 / GB50010-2010(2015年版) / 广联达GTJ公开帮助",
+      "default_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "mix": "",
+      "seismic_level": "",
+      "rules": [],
+      "table_rows": [],
+      "sources": [],
+      "cover_rules": []
+    },
     "extraction": {
       "sheets": 26,
       "elements": 35,
@@ -641,6 +653,21 @@
             "DN": 3
           },
           "warnings": []
+        },
+        "civil_materials": {
+          "concrete_grades": [
+            "C30",
+            "C35"
+          ],
+          "concrete_types": [
+            "现浇混凝土",
+            "砌体"
+          ],
+          "columns": 5,
+          "shear_walls": 2,
+          "edge_members": 0,
+          "with_column_layout_rebar": 5,
+          "with_wall_tie": 0
         }
       }
     }
@@ -650,6 +677,9 @@
     "concrete_cover_mm": 25,
     "stirrup_hook_factor": 11.9,
     "bar_anchor_factor": 35,
+    "bar_anchor_mode": "code_table",
+    "seismic_level": "",
+    "civil_rules_version": "2.8.0",
     "rebar_kg_per_m_factor": 0.00617,
     "dense_zone_min_m": 0.5,
     "dense_zone_height_factor": 1.5,
@@ -711,6 +741,7 @@
       },
       "rebar": {},
       "concrete_grade": "",
+      "concrete_durability": "",
       "source": {
         "sheet": 2,
         "title": "一层平面图",
@@ -720,7 +751,12 @@
       "confidence": 0.8,
       "material": "masonry",
       "id": "F1-WALL-01",
-      "recognition_method": "inferred_span"
+      "recognition_method": "inferred_span",
+      "concrete_type": "砌体",
+      "concrete_mix": "",
+      "concrete_grade_source": "砌体墙不适用混凝土强度等级",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "wall",
@@ -741,6 +777,7 @@
       },
       "rebar": {},
       "concrete_grade": "",
+      "concrete_durability": "",
       "source": {
         "sheet": 2,
         "title": "一层平面图",
@@ -750,7 +787,12 @@
       "confidence": 0.8,
       "material": "masonry",
       "id": "F1-WALL-02",
-      "recognition_method": "inferred_span"
+      "recognition_method": "inferred_span",
+      "concrete_type": "砌体",
+      "concrete_mix": "",
+      "concrete_grade_source": "砌体墙不适用混凝土强度等级",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "wall",
@@ -770,10 +812,22 @@
         "bottom_z": 0.0
       },
       "rebar": {
+        "faces": 2,
+        "horizontal": "C8@200",
         "vertical": "C8@200",
-        "horizontal": "C8@200"
+        "tie": "",
+        "tie_layout": "",
+        "tie_layout_factor": 1.0,
+        "horizontal_grade": "HRB400",
+        "horizontal_diameter_mm": 8.0,
+        "vertical_grade": "HRB400",
+        "vertical_diameter_mm": 8.0,
+        "bar_grades": [
+          "HRB400"
+        ]
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 2,
         "title": "一层平面图",
@@ -782,7 +836,12 @@
       },
       "confidence": 0.9,
       "id": "F1-WALL-03",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "door",
@@ -859,7 +918,13 @@
       },
       "confidence": 0.9,
       "id": "F1-STAIR-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_durability": "",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "column",
@@ -876,10 +941,54 @@
         "height": 4.2
       },
       "rebar": {
+        "stirrup": "C8@100/200(2)",
+        "stirrup_spec": {
+          "raw": "C8@100/200(2)",
+          "grade": "HRB400",
+          "diameter_mm": 8.0,
+          "spacing_dense_mm": 100.0,
+          "spacing_normal_mm": 200.0,
+          "legs": 2,
+          "legs_b": 2,
+          "legs_h": null,
+          "stirrup_type": "2肢箍筋",
+          "hook_deg": 135
+        },
         "main": "4C25",
-        "stirrup": "C8@100/200(2)"
+        "main_detail": {
+          "all": {
+            "text": "4C25",
+            "groups": [
+              {
+                "count": 4,
+                "diameter_mm": 25.0,
+                "grade": "HRB400",
+                "raw": "4C25"
+              }
+            ]
+          }
+        },
+        "bar_grades": [
+          "HRB400"
+        ],
+        "longitudinal_grade": "HRB400",
+        "stirrup_grade": "HRB400",
+        "stirrup_diameter_mm": 8.0,
+        "stirrup_spacing_dense_mm": 100.0,
+        "stirrup_spacing_normal_mm": 200.0,
+        "stirrup_legs": 2,
+        "stirrup_legs_b": 2,
+        "stirrup_legs_h": null,
+        "stirrup_type": "2肢箍筋",
+        "tie_grade": "",
+        "tie_diameter_mm": null,
+        "tie_spacing_mm": null,
+        "tie_layout": "",
+        "tie": "",
+        "joint_stirrup": ""
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 3,
         "title": "一层柱平法施工图",
@@ -888,7 +997,12 @@
       },
       "confidence": 0.82,
       "id": "F1-COL-01",
-      "recognition_method": "inferred_grid_point"
+      "recognition_method": "inferred_grid_point",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "column",
@@ -905,10 +1019,54 @@
         "height": 4.2
       },
       "rebar": {
+        "stirrup": "C8@100/200(2)",
+        "stirrup_spec": {
+          "raw": "C8@100/200(2)",
+          "grade": "HRB400",
+          "diameter_mm": 8.0,
+          "spacing_dense_mm": 100.0,
+          "spacing_normal_mm": 200.0,
+          "legs": 2,
+          "legs_b": 2,
+          "legs_h": null,
+          "stirrup_type": "2肢箍筋",
+          "hook_deg": 135
+        },
         "main": "4C25",
-        "stirrup": "C8@100/200(2)"
+        "main_detail": {
+          "all": {
+            "text": "4C25",
+            "groups": [
+              {
+                "count": 4,
+                "diameter_mm": 25.0,
+                "grade": "HRB400",
+                "raw": "4C25"
+              }
+            ]
+          }
+        },
+        "bar_grades": [
+          "HRB400"
+        ],
+        "longitudinal_grade": "HRB400",
+        "stirrup_grade": "HRB400",
+        "stirrup_diameter_mm": 8.0,
+        "stirrup_spacing_dense_mm": 100.0,
+        "stirrup_spacing_normal_mm": 200.0,
+        "stirrup_legs": 2,
+        "stirrup_legs_b": 2,
+        "stirrup_legs_h": null,
+        "stirrup_type": "2肢箍筋",
+        "tie_grade": "",
+        "tie_diameter_mm": null,
+        "tie_spacing_mm": null,
+        "tie_layout": "",
+        "tie": "",
+        "joint_stirrup": ""
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 3,
         "title": "一层柱平法施工图",
@@ -917,7 +1075,12 @@
       },
       "confidence": 0.82,
       "id": "F1-COL-02",
-      "recognition_method": "inferred_grid_point"
+      "recognition_method": "inferred_grid_point",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "column",
@@ -934,10 +1097,54 @@
         "height": 4.2
       },
       "rebar": {
+        "stirrup": "C8@200(2)",
+        "stirrup_spec": {
+          "raw": "C8@200(2)",
+          "grade": "HRB400",
+          "diameter_mm": 8.0,
+          "spacing_dense_mm": 200.0,
+          "spacing_normal_mm": 200.0,
+          "legs": 2,
+          "legs_b": 2,
+          "legs_h": null,
+          "stirrup_type": "2肢箍筋",
+          "hook_deg": 135
+        },
         "main": "4C22",
-        "stirrup": "C8@200(2)"
+        "main_detail": {
+          "all": {
+            "text": "4C22",
+            "groups": [
+              {
+                "count": 4,
+                "diameter_mm": 22.0,
+                "grade": "HRB400",
+                "raw": "4C22"
+              }
+            ]
+          }
+        },
+        "bar_grades": [
+          "HRB400"
+        ],
+        "longitudinal_grade": "HRB400",
+        "stirrup_grade": "HRB400",
+        "stirrup_diameter_mm": 8.0,
+        "stirrup_spacing_dense_mm": 200.0,
+        "stirrup_spacing_normal_mm": 200.0,
+        "stirrup_legs": 2,
+        "stirrup_legs_b": 2,
+        "stirrup_legs_h": null,
+        "stirrup_type": "2肢箍筋",
+        "tie_grade": "",
+        "tie_diameter_mm": null,
+        "tie_spacing_mm": null,
+        "tie_layout": "",
+        "tie": "",
+        "joint_stirrup": ""
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 3,
         "title": "一层柱平法施工图",
@@ -946,7 +1153,12 @@
       },
       "confidence": 0.82,
       "id": "F1-COL-03",
-      "recognition_method": "inferred_grid_point"
+      "recognition_method": "inferred_grid_point",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "wall",
@@ -966,10 +1178,22 @@
         "bottom_z": 0.0
       },
       "rebar": {
+        "faces": 2,
+        "horizontal": "C8@200",
         "vertical": "C8@200",
-        "horizontal": "C8@200"
+        "tie": "",
+        "tie_layout": "",
+        "tie_layout_factor": 1.0,
+        "horizontal_grade": "HRB400",
+        "horizontal_diameter_mm": 8.0,
+        "vertical_grade": "HRB400",
+        "vertical_diameter_mm": 8.0,
+        "bar_grades": [
+          "HRB400"
+        ]
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 4,
         "title": "一层墙柱平法施工图",
@@ -978,7 +1202,12 @@
       },
       "confidence": 0.9,
       "id": "F1-WALL-04",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "column",
@@ -995,10 +1224,54 @@
         "height": 4.2
       },
       "rebar": {
+        "stirrup": "C8@200(2)",
+        "stirrup_spec": {
+          "raw": "C8@200(2)",
+          "grade": "HRB400",
+          "diameter_mm": 8.0,
+          "spacing_dense_mm": 200.0,
+          "spacing_normal_mm": 200.0,
+          "legs": 2,
+          "legs_b": 2,
+          "legs_h": null,
+          "stirrup_type": "2肢箍筋",
+          "hook_deg": 135
+        },
         "main": "4C25",
-        "stirrup": "C8@200(2)"
+        "main_detail": {
+          "all": {
+            "text": "4C25",
+            "groups": [
+              {
+                "count": 4,
+                "diameter_mm": 25.0,
+                "grade": "HRB400",
+                "raw": "4C25"
+              }
+            ]
+          }
+        },
+        "bar_grades": [
+          "HRB400"
+        ],
+        "longitudinal_grade": "HRB400",
+        "stirrup_grade": "HRB400",
+        "stirrup_diameter_mm": 8.0,
+        "stirrup_spacing_dense_mm": 200.0,
+        "stirrup_spacing_normal_mm": 200.0,
+        "stirrup_legs": 2,
+        "stirrup_legs_b": 2,
+        "stirrup_legs_h": null,
+        "stirrup_type": "2肢箍筋",
+        "tie_grade": "",
+        "tie_diameter_mm": null,
+        "tie_spacing_mm": null,
+        "tie_layout": "",
+        "tie": "",
+        "joint_stirrup": ""
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 4,
         "title": "一层墙柱平法施工图",
@@ -1007,7 +1280,12 @@
       },
       "confidence": 0.95,
       "id": "F1-COL-04",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "beam",
@@ -1035,6 +1313,7 @@
         ]
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 5,
         "title": "一层梁平法施工图",
@@ -1047,7 +1326,12 @@
       "span_count": 2,
       "cantilever": 0,
       "id": "F1-BEAM-01",
-      "recognition_method": "multiline_concentrated"
+      "recognition_method": "multiline_concentrated",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "beam",
@@ -1072,6 +1356,7 @@
         "side": ""
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 5,
         "title": "一层梁平法施工图",
@@ -1082,7 +1367,12 @@
       "span_count": 1,
       "cantilever": 0,
       "id": "F1-BEAM-02",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "slab",
@@ -1105,6 +1395,7 @@
         "top_y": "C8@150"
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 6,
         "title": "一层板平法施工图",
@@ -1113,7 +1404,12 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "slab",
@@ -1136,6 +1432,7 @@
         "top_y": "C8@150"
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 6,
         "title": "一层板平法施工图",
@@ -1144,7 +1441,12 @@
       },
       "confidence": 0.93,
       "id": "F1-SLAB-02",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "column",
@@ -1161,10 +1463,54 @@
         "height": 3.6
       },
       "rebar": {
+        "stirrup": "C8@100/200(2)",
+        "stirrup_spec": {
+          "raw": "C8@100/200(2)",
+          "grade": "HRB400",
+          "diameter_mm": 8.0,
+          "spacing_dense_mm": 100.0,
+          "spacing_normal_mm": 200.0,
+          "legs": 2,
+          "legs_b": 2,
+          "legs_h": null,
+          "stirrup_type": "2肢箍筋",
+          "hook_deg": 135
+        },
         "main": "4C25",
-        "stirrup": "C8@100/200(2)"
+        "main_detail": {
+          "all": {
+            "text": "4C25",
+            "groups": [
+              {
+                "count": 4,
+                "diameter_mm": 25.0,
+                "grade": "HRB400",
+                "raw": "4C25"
+              }
+            ]
+          }
+        },
+        "bar_grades": [
+          "HRB400"
+        ],
+        "longitudinal_grade": "HRB400",
+        "stirrup_grade": "HRB400",
+        "stirrup_diameter_mm": 8.0,
+        "stirrup_spacing_dense_mm": 100.0,
+        "stirrup_spacing_normal_mm": 200.0,
+        "stirrup_legs": 2,
+        "stirrup_legs_b": 2,
+        "stirrup_legs_h": null,
+        "stirrup_type": "2肢箍筋",
+        "tie_grade": "",
+        "tie_diameter_mm": null,
+        "tie_spacing_mm": null,
+        "tie_layout": "",
+        "tie": "",
+        "joint_stirrup": ""
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 7,
         "title": "二层柱平法施工图",
@@ -1173,7 +1519,12 @@
       },
       "confidence": 0.95,
       "id": "F2-COL-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "beam",
@@ -1198,6 +1549,7 @@
         "side": ""
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 8,
         "title": "二层梁平法施工图",
@@ -1208,7 +1560,12 @@
       "span_count": 1,
       "cantilever": 0,
       "id": "F2-BEAM-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "slab",
@@ -1231,6 +1588,7 @@
         "top_y": "C8@150"
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 9,
         "title": "二层板平法施工图",
@@ -1239,7 +1597,12 @@
       },
       "confidence": 0.93,
       "id": "F2-SLAB-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "beam",
@@ -1264,6 +1627,7 @@
         "side": ""
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 10,
         "title": "基础平面布置图",
@@ -1276,7 +1640,12 @@
       "span_count": 1,
       "cantilever": 0,
       "id": "BASE-BEAM-01",
-      "recognition_method": "multiline_concentrated"
+      "recognition_method": "multiline_concentrated",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "footing",
@@ -1296,6 +1665,7 @@
         "bottom": "C12@150"
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 10,
         "title": "基础平面布置图",
@@ -1304,7 +1674,12 @@
       },
       "confidence": 0.94,
       "id": "BASE-FDN-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "pile_cap",
@@ -1324,6 +1699,7 @@
         "bottom": "C14@150"
       },
       "concrete_grade": "C30",
+      "concrete_durability": "",
       "source": {
         "sheet": 10,
         "title": "基础平面布置图",
@@ -1332,7 +1708,12 @@
       },
       "confidence": 0.94,
       "id": "BASE-CAP-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（图纸未注明具体强度等级，按 C30，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "kind": "pile",
@@ -1358,7 +1739,13 @@
       },
       "confidence": 0.95,
       "id": "BASE-PILE-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "concrete_durability": "",
+      "concrete_type": "现浇混凝土",
+      "concrete_mix": "",
+      "concrete_grade_source": "默认值（桩常用 C35，需复核）",
+      "concrete_cover_mm": 25,
+      "concrete_cover_source": "默认值（设置 concrete_cover_mm，需按结构说明复核）"
     },
     {
       "discipline": "mep",

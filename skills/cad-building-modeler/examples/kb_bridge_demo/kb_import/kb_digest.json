@@ -2,7 +2,7 @@
   "generated_at": "2026-12-21",
   "source": {
     "type": "sqlite",
-    "path": "/tmp/v27_examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite"
+    "path": "/tmp/regen_examples/kb_bridge_demo/kb_source/kb_source/cad_knowledge.sqlite"
   },
   "tables": [
     {
@@ -247,6 +247,21 @@
     "A-幕墙"
   ],
   "wiki_files": [
+    {
+      "file": "comprehension.md",
+      "headings": [
+        "CAD 识图知识库理解底稿（cad-building-modeler kb_bridge）",
+        "一、识图概况",
+        "二、已识别构件类别",
+        "三、图纸/文件线索",
+        "四、Markdown Wiki 索引",
+        "五、待补全 / 未拦截记录（不编造几何）",
+        "六、假设与注意事项",
+        "七、如何接到建模"
+      ],
+      "snippet": "> 工具：kb_bridge v2.8.0｜生成日期：2026-12-21｜来源：/tmp/regen_examples/kb_bridge_demo/kb_source/kb_source/cad_knowledge.sqlite",
+      "chars": 1546
+    },
     {
       "file": "结构说明.md",
       "headings": [

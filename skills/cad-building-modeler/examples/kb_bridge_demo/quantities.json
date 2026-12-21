@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "cad-building-modeler/quantities",
-    "version": "2.7.0",
+    "version": "2.8.0",
     "basis": "江西省2024清单计价规范、江西省2017定额",
     "region": "江西",
     "settings": {
@@ -9,6 +9,9 @@
       "concrete_cover_mm": 25,
       "stirrup_hook_factor": 11.9,
       "bar_anchor_factor": 35,
+      "bar_anchor_mode": "code_table",
+      "seismic_level": "",
+      "civil_rules_version": "2.8.0",
       "rebar_kg_per_m_factor": 0.00617,
       "dense_zone_min_m": 0.5,
       "dense_zone_height_factor": 1.5,
@@ -18,6 +21,8 @@
       "stairs_rise_m": 0.15,
       "stairs_tread_m": 0.28
     },
+    "civil_rules_version": "2.8.0",
+    "civil_code_basis": "22G101-1 / GB50010-2010(2015年版) / 广联达GTJ公开帮助",
     "note": "参数化估算口径；所有公式见 by_element[id].formulas；结算以广联达内置规则与地方定额为准。"
   },
   "by_element": {
@@ -35,6 +40,11 @@
         "柱混凝土 V=0.6×0.6×4.2=1.512m³；模板=(2×(0.6+0.6))×4.2=10.080m²"
       ],
       "rebar_details": [],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "model_schema 默认 C30（需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
@@ -52,6 +62,11 @@
         "柱混凝土 V=0.2×0.2×4.2=0.168m³；模板=(2×(0.2+0.2))×4.2=3.360m²"
       ],
       "rebar_details": [],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "model_schema 默认 C30（需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
@@ -69,6 +84,11 @@
         "柱混凝土 V=0.6×0.6×3.6=1.296m³；模板=(2×(0.6+0.6))×3.6=8.640m²"
       ],
       "rebar_details": [],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "model_schema 默认 C30（需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
@@ -86,6 +106,11 @@
         "梁混凝土 V=0.3×0.7×6.000=1.260m³；模板=(2×0.7+0.3)×6.000=10.200m²"
       ],
       "rebar_details": [],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "model_schema 默认 C30（需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
@@ -103,6 +128,11 @@
         "板混凝土 V=6.0×5.0×0.12=3.600m³；模板=30.000+2×(6.0+5.0)×0.12=32.640m²"
       ],
       "rebar_details": [],
+      "concrete_grade": "C30",
+      "concrete_type": "现浇混凝土",
+      "concrete_durability": "",
+      "concrete_grade_source": "model_schema 默认 C30（需复核）",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
@@ -120,6 +150,11 @@
         "墙砌体 V=(5.000×4.2-洞口面积0.000)×0.2=4.200m³；模板/抹灰面积=2×5.000×4.2-2×0.000=42.000m²"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "m³"
     },
@@ -137,6 +172,11 @@
         "窗 1.5×1.5=2.250m²，1 樘"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "樘"
     },
@@ -154,6 +194,11 @@
         "门 1.0×2.1=2.100m²，1 樘"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "樘"
     },
@@ -171,6 +216,11 @@
         "给水管道 DN100（给水用PP-R，热熔连接）：长度 L=5.000m；外径D=110mm；表面积 π×0.1100×5.000=1.728m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "pipe_type": "给水用PP-R",
       "connection": "热熔连接",
       "diameter_label": "DN100",
@@ -192,6 +242,11 @@
         "通风风管 1000×400×4.000m；展开面积=2×(1.0+0.4)×4.000=11.200m²；钢板重=11.200×0.75mm×7850=65.94kg"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 65.94,
       "unit": "m"
     },
@@ -209,6 +264,11 @@
         "配电箱设备 ZJF1 外形 0.8×0.3×1.2m，1 台/套"
       ],
       "rebar_details": [],
+      "concrete_grade": "",
+      "concrete_type": "",
+      "concrete_durability": "",
+      "concrete_grade_source": "",
+      "concrete_cover_mm": 25,
       "unit_weight_kg": 0.0,
       "unit": "台/个"
     }
@@ -460,6 +520,41 @@
         "riser_count": 0,
         "riser_length_m": 0.0
       }
+    },
+    "concrete_by_grade": {
+      "C30": {
+        "grade": "C30",
+        "durability": "",
+        "concrete_m3": 7.836,
+        "formwork_m2": 64.92,
+        "count_elements": 5,
+        "durabilities": [],
+        "concrete_types": [
+          "现浇混凝土"
+        ],
+        "mixes": [],
+        "categories": [
+          "构造柱",
+          "框架柱",
+          "框架梁",
+          "现浇板"
+        ]
+      }
+    },
+    "rebar_by_grade": {},
+    "rebar_by_role": {},
+    "civil_summary": {
+      "concrete_grades": [
+        "C30"
+      ],
+      "rebar_grades": [],
+      "column_count": 3,
+      "shear_wall_count": 0,
+      "columns_with_layout_rebar": 0,
+      "columns_with_tie": 0,
+      "walls_with_tie": 0,
+      "edge_members": 0,
+      "code_basis": "22G101-1 / GB50010-2010(2015年版) / 广联达GTJ公开帮助"
     }
   }
 }

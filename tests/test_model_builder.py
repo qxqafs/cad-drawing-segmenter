@@ -102,7 +102,7 @@ class TestBuildingModel(unittest.TestCase):
         # 框架柱：10 根 KZ1×2 层×0.9m³ + 2 根 KZ2×2 层×1.296m³ = 18 + 5.184 = 23.184
         self.assertAlmostEqual(t["concrete_m3"], 122.484, places=2)
         self.assertAlmostEqual(self.qall["summary"]["by_category"]["框架柱"]["concrete_m3"], 23.184, places=3)
-        self.assertAlmostEqual(t["rebar_kg"], 15303.774, places=1)
+        self.assertAlmostEqual(t["rebar_kg"], 15326.867, places=1)
         self.assertAlmostEqual(t["masonry_m3"], 47.658, places=2)
         self.assertAlmostEqual(t["length_m"], 572.2, places=1)
         col = next(e for e in self.model["elements"] if e["id"] == "F1-COL-01")
@@ -137,13 +137,16 @@ class TestBuildingModel(unittest.TestCase):
         vol = sum(q.VolumeValue or 0 for q in f.by_type("IfcQuantityVolume"))
         rebar = sum(q.WeightValue or 0 for q in f.by_type("IfcQuantityWeight") if q.Name == "RebarWeight")
         self.assertAlmostEqual(vol, 170.142, places=1)  # 混凝土 122.484 + 砌体 47.658
-        self.assertAlmostEqual(rebar, 15303.774, places=0)
+        self.assertAlmostEqual(rebar, 15326.867, places=0)
         # v2.1 Revit/广联达增强：类型、材料、洞口、机电系统、中文转义
         self.assertEqual(len(f.by_type("IfcOpeningElement")), 10)
         self.assertEqual(len(f.by_type("IfcRelVoidsElement")), 10)
         # v2.7：管材按中文管材名区分（给水用PP-R/排水用PVC-U/镀锌钢管/焊接钢管/PC阻燃塑料管...），不再合并为单一 steel
         mats = {m.Name for m in f.by_type("IfcMaterial")}
-        self.assertEqual(len(mats), 9)
+        # v2.8：柱/梁纵筋按标注牌号挂接材质（新增 "HRB400 钢筋"）
+        self.assertEqual(len(mats), 10)
+        self.assertIn("HRB400 钢筋", mats)
+        self.assertIn("C30 混凝土", mats)
         for mn in ("给水用PP-R", "排水用PVC-U", "镀锌钢管", "PC阻燃塑料管"):
             self.assertIn(mn, mats)
         self.assertEqual(len(f.by_type("IfcDistributionSystem")), 9)

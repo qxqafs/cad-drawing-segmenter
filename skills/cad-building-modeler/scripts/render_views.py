@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-render_views.py — 生成接近广联达 GTJ / GQI 成品模型观感的三维预览图（v2.7.0）
+render_views.py — 生成接近广联达 GTJ / GQI 成品模型观感的三维预览图（v2.8.0）
 
 参考 B 站/抖音公开的 GTJ、GQI 建模成品画面：
   - GTJ 土建：深色绘图区、按构件类型分色（柱紫、梁黄、板粉、墙橙、门窗蓝、基础绿、桩蓝），轴网叠加、多层完整三维；

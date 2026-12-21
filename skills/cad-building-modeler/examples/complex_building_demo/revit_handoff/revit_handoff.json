@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/revit-bridge",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
   "files": {
     "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -14,12 +14,12 @@
     "structure_architecture": 361,
     "mep": 119,
     "storeys": 6,
-    "ifc_entities": 35087
+    "ifc_entities": 58570
   },
   "ifc_check": {
     "ifcopenshell": true,
     "schema": "IFC4",
-    "entity_count": 35087,
+    "entity_count": 58570,
     "validation_errors": [],
     "counts": {
       "IfcProject": 1,
@@ -44,8 +44,8 @@
       "IfcOpeningElement": 35,
       "IfcRelVoidsElement": 35,
       "IfcDistributionSystem": 11,
-      "IfcMaterial": 10,
-      "IfcReinforcingBar": 1552,
+      "IfcMaterial": 14,
+      "IfcReinforcingBar": 3270,
       "IfcPropertySet": 480,
       "IfcElementQuantity": 480
     },
@@ -54,8 +54,8 @@
     "warnings": [],
     "express_rules_checked": true,
     "validation_mode": "express+basic",
-    "cache_hit": null,
-    "ifc_sha256": "98a5644624be13641a285b802af0277db5cc221be36f0b8e6835febb0c7a7f8d",
+    "cache_hit": "strict",
+    "ifc_sha256": "acd6c6bd5473f313fa51b23911fd0824083121b0a72d44556c34a8d4579874b9",
     "basic_errors": [],
     "express_errors": []
   },

@@ -1,8 +1,8 @@
-# Revit / IFC 预检报告（v2.7.0）
+# Revit / IFC 预检报告（v2.8.0）
 
-- 项目：CAD 识图知识库桥接演示（合成数据）
-- IFC 文件：`revit_import.ifc`（29576 字节）
-- schema：`IFC4`；实体总数：408
+- 项目：CAD 知识库导入（cad_knowledge.sqlite）
+- IFC 文件：`revit_import.ifc`（31078 字节）
+- schema：`IFC4`；实体总数：423
 - 校验模式：`express+basic`（`express_rules_checked=True`，缓存命中 `None`）
 - 校验错误：**0** 条（EXPRESS 规则）
 - 空间层级（Project/Site/Building/Storey）：完整

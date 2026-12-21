@@ -1,0 +1,275 @@
+[
+  {
+    "id": "KB_elements_0001",
+    "category": "框架柱",
+    "name": "KZ1",
+    "storey": "F1",
+    "geometry": {
+      "x": 6.0,
+      "y": 3.0,
+      "z": 0.0,
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 4.2
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层柱平法施工图",
+      "layer": "GTJ-柱",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 1,
+      "raw_text": "KZ1 600×600 4C25 C8@100/200(2) @A1",
+      "kb_category": "框架柱"
+    }
+  },
+  {
+    "id": "KB_elements_0002",
+    "category": "构造柱",
+    "name": "GZ1",
+    "storey": "F1",
+    "geometry": {
+      "x": 12.0,
+      "y": 3.0,
+      "z": 0.0,
+      "width": 0.2,
+      "depth": 0.2,
+      "height": 4.2
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层柱平法施工图",
+      "layer": "GTJ-柱",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 2,
+      "raw_text": "GZ1 200×200 4C14 C6@200 @B1",
+      "kb_category": "构造柱"
+    }
+  },
+  {
+    "id": "KB_elements_0003",
+    "category": "框架柱",
+    "name": "KZ2",
+    "storey": "F2",
+    "geometry": {
+      "x": 6.0,
+      "y": 3.0,
+      "z": 4.2,
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 3.6
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "二层柱平法施工图",
+      "layer": "GTJ-柱",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 3,
+      "raw_text": "KZ2 600×600 4C25 C8@100/200(2) @A1",
+      "kb_category": "框架柱"
+    }
+  },
+  {
+    "id": "KB_elements_0004",
+    "category": "框架梁",
+    "name": "KL1",
+    "storey": "F1",
+    "geometry": {
+      "x1": 0.0,
+      "y1": 0.0,
+      "z1": 3.5,
+      "x2": 6.0,
+      "y2": 0.0,
+      "z2": 3.5,
+      "width": 0.3,
+      "height": 0.7
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层梁平法施工图",
+      "layer": "GTJ-梁",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 4,
+      "raw_text": "KL1(1) 300×700 C8@100/200(2) 4C25;6C25",
+      "kb_category": "框架梁"
+    }
+  },
+  {
+    "id": "KB_elements_0005",
+    "category": "现浇板",
+    "name": "LB1",
+    "storey": "F1",
+    "geometry": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "width": 6.0,
+      "depth": 5.0,
+      "thickness": 0.12
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层板平法施工图",
+      "layer": "GTJ-板",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 5,
+      "raw_text": "LB1 h=120 C8@150 @A1-B2",
+      "kb_category": "现浇板"
+    }
+  },
+  {
+    "id": "KB_elements_0006",
+    "category": "砌体墙",
+    "name": "MQ1",
+    "storey": "F1",
+    "geometry": {
+      "x1": 0.0,
+      "y1": 0.0,
+      "z1": 0.0,
+      "x2": 5.0,
+      "y2": 0.0,
+      "z2": 4.2,
+      "thickness": 0.2,
+      "height": 4.2,
+      "bottom_z": 0.0
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层建筑平面图",
+      "layer": "A-墙",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 6,
+      "raw_text": "MQ1 200 砌体墙 @A1-A2",
+      "kb_category": "砌体墙"
+    }
+  },
+  {
+    "id": "KB_elements_0007",
+    "category": "窗",
+    "name": "C1518",
+    "storey": "F1",
+    "geometry": {
+      "x": 3.0,
+      "y": 0.0,
+      "z": 0.9,
+      "width": 1.5,
+      "height": 1.5,
+      "angle_deg": 0.0,
+      "sill_height": 0.9
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层建筑平面图",
+      "layer": "A-门窗",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 7,
+      "raw_text": "C1518 1500×1500 @A1",
+      "kb_category": "窗"
+    }
+  },
+  {
+    "id": "KB_elements_0008",
+    "category": "门",
+    "name": "M1021",
+    "storey": "F1",
+    "geometry": {
+      "x": 2.0,
+      "y": 0.0,
+      "z": 0.0,
+      "width": 1.0,
+      "height": 2.1,
+      "angle_deg": 0.0
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层建筑平面图",
+      "layer": "A-门窗",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 8,
+      "raw_text": "M1021 1000×2100 @A1",
+      "kb_category": "门"
+    }
+  },
+  {
+    "id": "KB_elements_0009",
+    "category": "给水管道",
+    "name": "JL-1",
+    "storey": "F1",
+    "geometry": {
+      "x1": 0.0,
+      "y1": 0.0,
+      "z1": 0.0,
+      "x2": 3.0,
+      "y2": 0.0,
+      "z2": 4.0,
+      "diameter_mm": 100.0
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层给水平面图",
+      "layer": "GQI-给水",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 9,
+      "raw_text": "JL-1 DN100",
+      "kb_category": "给水管道"
+    }
+  },
+  {
+    "id": "KB_elements_0010",
+    "category": "通风风管",
+    "name": "KT-F1",
+    "storey": "F1",
+    "geometry": {
+      "x1": 0.0,
+      "y1": 3.0,
+      "z1": 3.2,
+      "x2": 4.0,
+      "y2": 3.0,
+      "z2": 3.2,
+      "width_mm": 1000.0,
+      "height_mm": 400.0
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层通风平面图",
+      "layer": "GQI-通风",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 10,
+      "raw_text": "KT-F1 1000×400",
+      "kb_category": "通风风管"
+    }
+  },
+  {
+    "id": "KB_elements_0011",
+    "category": "配电箱",
+    "name": "ZJF1",
+    "storey": "F1",
+    "geometry": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.4,
+      "width": 0.8,
+      "depth": 0.3,
+      "height": 1.2
+    },
+    "confidence": 0.85,
+    "source": {
+      "sheet": "一层强电平面图",
+      "layer": "GQI-设备",
+      "method": "knowledge_base_sqlite",
+      "table": "elements",
+      "row": 11,
+      "raw_text": "ZJF1 800×300×1200",
+      "kb_category": "配电箱"
+    }
+  }
+]

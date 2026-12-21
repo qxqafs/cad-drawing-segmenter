@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.7.0
+model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.8.0
 
 用法：
   python3 model_builder.py --spec model.json --out ./out
@@ -41,6 +41,7 @@ from export_ifc import export_ifc  # noqa: E402
 from model_schema import CATEGORY_MAP, KIND_CN, VERSION, validate_model  # noqa: E402
 from quantities import compute_quantities  # noqa: E402
 import mep_rules  # noqa: E402
+import civil_rules  # noqa: E402
 
 
 def _fmt(v: Any, n: int = 2) -> str:
@@ -243,6 +244,82 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
     else:
         lines.append("- 无管道设计说明规则。")
     lines += ["", "- 口径：`DN` 公称直径（钢管外径按对照表，如 DN50→60.3、DN100→114.3、DN150→168.3mm）；`De/dn` 公称外径（给水 De32→DN25/外径32mm；排水 De110→DN110）；`Φ/D×t` 外径×壁厚（Φ108×4→DN100）。管材默认连接：PP-R 热熔、PVC-U 胶粘、镀锌钢管 ≤DN100 螺纹/>DN100 沟槽、焊接钢管 ≤DN32 螺纹/>DN32 焊接。"]
+    # ---------- 6.6 v2.8 土建柱/墙内部钢筋与混凝土专项 ----------
+    cs = qall["summary"].get("civil_summary", {}) or {}
+    cby = qall["summary"].get("concrete_by_grade", {}) or {}
+    rbg = qall["summary"].get("rebar_by_grade", {}) or {}
+    rbr = qall["summary"].get("rebar_by_role", {}) or {}
+    cnotes = (model.get("meta") or {}).get("civil_notes") or {}
+    lines += ["", "### 6.6 土建柱/墙内部钢筋与混凝土专项（v2.8：22G101-1 / 广联达GTJ 属性口径）", ""]
+    lines += [f"- 地基/结构混凝土规则源：`civil_rules.py v{civil_rules.RULES_VERSION}`；依据：{civil_rules.CODE_BASIS}；抗震等级：**{model.get('settings', {}).get('seismic_level') or '未注明（按非抗震 lab 查表）'}**；混凝土拌制：{cnotes.get('mix') or '未注明（预拌/现场搅拌需按图纸复核）'}。",
+              f"- 柱 {cs.get('column_count', 0)} 根（含暗柱/端柱等边缘构件 {cs.get('edge_members', 0)} 根）；剪力墙 {cs.get('shear_wall_count', 0)} 段；已拆解角筋/B边/H边柱 {cs.get('columns_with_layout_rebar', 0)} 根；含拉筋柱 {cs.get('columns_with_tie', 0)} 根；含拉筋墙 {cs.get('walls_with_tie', 0)} 段。"]
+    lines += ["", "**（1）混凝土强度等级 / 抗渗 / 种类规则表（结构说明解析）**", "",
+              "| 楼层范围 | 构件/构件组 | 强度等级 | 抗渗/抗冻 | 混凝土种类 | 拌制方式 | 识别依据 |",
+              "|---|---|---|---|---|---|---|"]
+    ct_rows = civil_rules.concrete_tables_rows(model)
+    for r in ct_rows[:24]:
+        lines.append(f"| {r['楼层范围']} | {r['构件/构件组']} | {r['混凝土强度等级']} | {r['抗渗/抗冻'] or '—'} | {r['混凝土种类']} | {r['拌制方式'] or '—'} | {str(r['识别依据']).replace('|', '/')[:100]} |")
+    if len(ct_rows) > 24:
+        lines.append(f"| … | 其余 {len(ct_rows)-24} 条见 `glodon/gtj_concrete_grades.csv` | | | | | |")
+    lines += ["", "**（2）按混凝土强度等级汇总工程量**", "",
+              "| 强度等级 | 抗渗/抗冻 | 混凝土种类 | 构件数 | 构件类别 | 混凝土(m³) | 模板(m²) |",
+              "|---|---|---|---:|---|---:|---:|"]
+    for grade, b in sorted(cby.items()):
+        lines.append(f"| {b.get('grade', grade)} | {b.get('durability') or '—'} | {'、'.join(b.get('concrete_types') or [])} | {b.get('count_elements', 0)} | {'、'.join(b.get('categories') or [])[:80]} | {_fmt(b.get('concrete_m3', 0))} | {_fmt(b.get('formwork_m2', 0))} |")
+    if not cby:
+        lines.append("| — | — | — | 0 | — | 0.00 | 0.00 |")
+    lines += ["", "**（3）柱/墙配筋识别结果（按构件去重展示，完整逐件见 `glodon/gtj_column_rebar_table.csv` / `gtj_wall_rebar_table.csv`）**", ""]
+    seen_col = set()
+    col_rows = []
+    for e in model["elements"]:
+        if e["kind"] != "column":
+            continue
+        rb = e.get("rebar") or {}
+        sig = (e["category"], e["name"], e.get("concrete_grade", ""), civil_rules.rebar_summary_text(rb))
+        if sig in seen_col:
+            continue
+        seen_col.add(sig)
+        g = e["geometry"]
+        col_rows.append((e["storey"], e["category"], e["name"], f"{g['width']*1000:.0f}×{g['depth']*1000:.0f}", e.get("concrete_grade", ""), e.get("wall_member_type", "") or "—", civil_rules.rebar_summary_text(rb)))
+    if col_rows:
+        lines += ["| 楼层 | 类别 | 柱号 | 截面(mm) | 混凝土 | 边缘构件类型 | 配筋摘要（角筋/B边/H边/箍筋/拉筋） |", "|---|---|---|---|---|---|---|"]
+        for row in col_rows[:40]:
+            lines.append(f"| {row[0]} | {row[1]} | {row[2]} | {row[3]} | {row[4]} | {row[5]} | {str(row[6]).replace('|', '/')} |")
+        if len(col_rows) > 40:
+            lines.append(f"| … | 其余 {len(col_rows)-40} 种柱配筋见 `glodon/gtj_column_rebar_table.csv` | | | | | |")
+    else:
+        lines.append("- 无柱构件。")
+    lines += [""]
+    seen_wall = set()
+    wall_rows = []
+    for e in model["elements"]:
+        if e["kind"] != "wall" or e["category"] != "剪力墙":
+            continue
+        rb = e.get("rebar") or {}
+        sig = (e["name"], e.get("concrete_grade", ""), civil_rules.rebar_summary_text(rb))
+        if sig in seen_wall:
+            continue
+        seen_wall.add(sig)
+        g = e["geometry"]
+        wall_rows.append((e["storey"], e["name"], f"t={g.get('thickness',0.2)*1000:.0f} H={g.get('height',3.6)*1000:.0f}", e.get("concrete_grade", ""), rb.get("horizontal", ""), rb.get("vertical", ""), rb.get("tie", "") or "—", rb.get("tie_layout", "") or "—", rb.get("faces", 2)))
+    if wall_rows:
+        lines += ["| 楼层 | 墙号 | 截面(mm) | 混凝土 | 水平分布筋 | 竖向分布筋 | 拉筋 | 拉筋布置方式 | 排数 |", "|---|---|---|---|---|---|---|---|---:|"]
+        for row in wall_rows[:30]:
+            lines.append("| " + " | ".join(str(x) for x in row) + " |")
+        if len(wall_rows) > 30:
+            lines.append(f"| … | 其余 {len(wall_rows)-30} 种墙配筋见 `glodon/gtj_wall_rebar_table.csv` | | | | | | | |")
+    else:
+        lines.append("- 无剪力墙构件。")
+    lines += ["", "**（4）钢筋按牌号 / 角色汇总（kg）**", "",
+              "| 钢筋牌号 | 合计(kg) | 纵筋/主筋 | 箍筋 | 节点区箍筋 | 拉筋 | 分布筋 |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for grade, b in sorted(rbg.items()):
+        br = b.get("by_role") or {}
+        lines.append(f"| {grade} | {_fmt(b.get('weight_kg', 0))} | {_fmt(br.get('纵筋/主筋', 0))} | {_fmt(br.get('箍筋', 0))} | {_fmt(br.get('节点区箍筋', 0))} | {_fmt(br.get('拉筋', 0))} | {_fmt(br.get('分布筋', 0))} |")
+    if not rbg:
+        lines.append("| — | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |")
+    lines += ["", "> 口径：柱纵筋按角筋 + B边每侧×2 + H边每侧×2 汇总；箍筋按 22G101-1 加密区 max(Hn/6,hc,500mm) + 2×11.9d 弯钩，复合箍 (4×4) 按外箍+(b肢-2)×内b+(h肢-2)×内h 展开；墙拉筋按墙净面积/(sx·sy)×系数（梅花2.0、双向矩形1.0）；锚固按 22G101-1 表随混凝土强度等级/钢筋牌号/抗震等级查表，逐条公式见 `quantities.json`。",
+              "> 完整的柱角筋/B边/H边/箍筋/节点区箍筋/拉筋、墙水平/竖向分布筋/拉筋/布置方式、混凝土等级/种类/抗渗与保护层表见 `glodon/gtj_civil_workbook.xlsx` 或 `glodon/gtj_column_rebar_table.csv`、`gtj_wall_rebar_table.csv`、`gtj_concrete_grades.csv`。"]
+
     lines += [
         "",
         "## 七、广联达 GTJ / GQI 导入文件与路径",
@@ -260,6 +337,10 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
         "| `glodon/gqi_pipe_schedule.csv` | v2.7 管道规格与管材汇总（系统-管材-原图管径-连接方式；水平/立管长度分开；GQI新建构件建议名称） |",
         "| `glodon/gqi_design_notes.csv` | v2.7 GQI「设计说明信息」规则建议（系统类型-材质-管径条件-连接方式-依据） |",
         "| `glodon/gqi_mep_rules.csv` | v2.7 管材/配管目录与默认连接规则依据（PP-R/PVC-U/镀锌钢管/焊接钢管/薄壁不锈钢/PC/JDG/KBG 等） |",
+        "| `glodon/gtj_civil_workbook.xlsx` | v2.8 土建专项 6 张表：GTJ混凝土强度等级表、GTJ混凝土工程量汇总、GTJ柱配筋表、GTJ剪力墙配筋表、GTJ钢筋牌号汇总、GTJ土建规则依据 |",
+        "| `glodon/gtj_column_rebar_table.csv` / `gtj_wall_rebar_table.csv` | v2.8 逐柱/逐墙配筋表：角筋、B边/H边中部筋、箍筋类型/肢数、节点区箍筋、拉筋、水平/竖向分布筋、拉筋梅花/双向布置、混凝土等级/抗渗/保护层 |",
+        "| `glodon/gtj_concrete_grades.csv` / `gtj_concrete_summary.csv` | v2.8 结构说明混凝土强度等级规则表 + 按强度等级汇总工程量 |",
+        "| `glodon/gtj_civil_rules.csv` | v2.8 22G101-1/GB50010 锚固、保护层、加密区、复合箍、拉筋规则依据表 |",
         "| `glodon_cad/gqi_system/GQI-系统图-<专业>.dxf` | v2.7 系统示意图：每根立管竖线+顶部圆+“编号 管径 起~终标高 立管”标注，供 GQI「水系统图」提取立管 |",
         "| `glodon/glodon_import_guide.md` | 按广联达菜单逐项导入、核对清单、边界（含 v2.7 GQI 设计说明/立管/管径/管材步骤） |",
         "| `glodon_bridge.json` | 机器可读文件清单/构件计数/路径 |",
@@ -324,7 +405,7 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
         "",
         f"- 算量依据参考：{qall['meta']['basis']}；但本报告是**参数化估算口径**，逐条公式见 `quantities.json` 的 `by_element[id].formulas`。",
         "- 混凝土、模板：按构件截面×长度/面积计算；墙体扣减同楼层宿主门窗洞口；未扣梁柱交接等复杂节点。",
-        "- 钢筋：纵筋=构件长度+2×35d 锚固；箍筋按加密区/非加密区 + 2×11.9d 弯钩，kg/m=0.00617d²；未做钢筋翻样与下料优化。",
+        "- 钢筋（v2.8）：纵筋=构件长度+2×la 锚固，la 按 22G101-1 表随混凝土强度等级、钢筋牌号、抗震等级查表（未注明混凝土 C30/HRB400 非抗震时为 35d，兼容旧口径）；箍筋按加密区/非加密区 + 2×11.9d 弯钩，复合箍按肢数展开，墙拉筋按梅花/双向网格，kg/m=0.00617d²；未做钢筋翻样与下料优化。",
         "- 安装：管道按中心线长度/表面积/钢管理论重量；风管按展开面积（0.75mm 镀锌板估算）；桥架/配管按长度；未计支吊架、防腐保温、预留端头等。",
         "- 广联达最终工程量以 GTJ/GQI 内置清单定额规则、计算设置及人工复核为准。",
         "",
@@ -453,7 +534,7 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
 
 
 def main(argv: List[str] = None) -> int:
-    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.7.0）")
+    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.8.0）")
     ap.add_argument("--spec", help="模型参数 JSON（model.json / model_spec.json）")
     ap.add_argument("--segment-dir", help="cad_segmenter 输出目录（含 result.json 与 segments/*.dxf），自动提取构件后建模")
     ap.add_argument("--out", "-o", default="./building_model_out", help="输出目录")

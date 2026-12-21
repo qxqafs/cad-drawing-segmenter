@@ -1,7 +1,7 @@
-# CAD 图纸分割与识别报告 — input.dxf
+# CAD 图纸分割与识别报告 — building_demo.dxf
 
-- 输入文件：`/tmp/v27_examples/building_demo/input.dxf`
-- 生成时间：2026-12-21 12:57:20
+- 输入文件：`/tmp/regen_examples/building_demo.dxf`
+- 生成时间：2026-12-21 13:42:55
 - 工具版本：cad-drawing-segmenter v1.3.0
 - 图纸总数：23 张（识别方式：frame:rectangle×23）
 - 需人工复核：1 张

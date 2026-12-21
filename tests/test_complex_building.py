@@ -110,10 +110,14 @@ class TestComplexBuilding(unittest.TestCase):
             "IfcFooting": 17, "IfcPile": 2, "IfcDoor": 13, "IfcWindow": 22, "IfcStair": 5,
             "IfcPipeSegment": 47, "IfcDuctSegment": 16, "IfcCableCarrierSegment": 29, "IfcValve": 2,
             "IfcFan": 4, "IfcElectricDistributionBoard": 16, "IfcBuildingElementProxy": 5,
-            "IfcOpeningElement": 35, "IfcRelVoidsElement": 35, "IfcDistributionSystem": 11, "IfcMaterial": 10,
+            "IfcOpeningElement": 35, "IfcRelVoidsElement": 35, "IfcDistributionSystem": 11, "IfcMaterial": 14,
         }
         for k, v in expected.items():
             self.assertEqual(counts[k], v, k)
+        # v2.8：混凝土按强度等级+抗渗分材质，钢筋按牌号分材质
+        mats = {m.Name for m in f.by_type("IfcMaterial")}
+        for nm in ("C25 混凝土", "C30 混凝土", "C35 混凝土", "C35 P8 混凝土", "C40 混凝土", "HRB400 钢筋"):
+            self.assertIn(nm, mats)
         self.assertGreater(counts["IfcReinforcingBar"], 1000)
         logger = logging.getLogger("ifc_complex_test"); logger.setLevel(logging.CRITICAL)
         recs = []

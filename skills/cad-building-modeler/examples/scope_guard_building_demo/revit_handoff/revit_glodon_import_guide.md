@@ -1,4 +1,4 @@
-# Revit → 广联达 GTJ / GQI 逐步导入指南（v2.7.0）
+# Revit → 广联达 GTJ / GQI 逐步导入指南（v2.8.0）
 
 > 适用对象：本插件生成的 `building_model.ifc`（或本目录 `revit_import.ifc`）。
 > 核心事实：**Revit 不直接导出 .GTJ/.GQI**；正确链路是 **IFC → Revit 原生模型（.rvt）→ 广联达 Revit 插件导出 GFC → GTJ/GQI 导入 GFC**。
@@ -8,7 +8,7 @@
 
 - 模型：`两层框架建筑（CAD 自动提取）`；楼层：基础层(-1.800m)、一层(0.000m)、二层(4.200m)
 - 构件：35 个（土建/建筑 22，安装 13）
-- 算量口径：混凝土 47.45 m³；砌体 10.08 m³；模板 404.88 m²；钢筋 3073.2 kg；安装长度 146.80 m
+- 算量口径：混凝土 47.45 m³；砌体 10.08 m³；模板 404.88 m²；钢筋 3074.0 kg；安装长度 146.80 m
 - 预检：IFC schema=`IFC4`；校验模式 `express+basic`；EXPRESS 规则校验 已运行，错误 0 条；空间层级 完整
 - 本目录：`revit_import.ifc`（Revit 打开用）、`revit_type_mapping.csv`（逐构件对照）、`revit_ifc_class_map.csv`（类别汇总）、`revit_handoff.json`（预检机器可读）
 
@@ -56,7 +56,7 @@
 
 1. 回到 Revit 左上角 **`文件`** → **`打开`** → **`IFC`**（注意：不是 `插入 → 链接 IFC`；链接是只读参照，不能作为可编辑原生模型导出 GFC）。
 2. 选择本目录下 **`revit_import.ifc`** → 点击 `打开`。
-3. 等待导入完成（文件内含 35 个构件、40 个钢筋实体；如提示缺少族/模板，选择允许/确定）。
+3. 等待导入完成（文件内含 35 个构件、153 个钢筋实体；如提示缺少族/模板，选择允许/确定）。
 4. 在左侧 **项目浏览器 → 楼层平面** 中应看到 `基础层`、`一层`、`二层`；打开首层和 `{3D}` 检查：
    - 柱/梁/板/墙/基础/门窗是否在正确标高（基础层 -1.800m / 层高 1.800m、一层 0.000m / 层高 4.200m、二层 4.200m / 层高 3.600m）；
    - 墙体上的门/窗位置是否出现洞口（本 IFC 已用 `IfcOpeningElement + IfcRelVoidsElement` 开洞）；
@@ -73,7 +73,7 @@
 2. 点击 **`登录`** → 输入广联云账号密码（或创建账户）→ 登录。
 3. 点击 **`工程设置`**（在工程设置完成前，后续按钮通常为灰色）：
    - **`工程概况`**：填写工程名称（如“二层框架教学楼”）、结构类型（框架结构）、设防烈度、檐高、抗震等级、室外地坪标高（本示例 0.000）；右侧“链接模型导出范围”若使用本模型（非链接）可跳过；点击 **`下一步`**。
-   - **`楼层转化`**：左栏勾选 `基础层`、`一层`、`二层`，右栏核对标高与层高（基础层 -1.800m / 层高 1.800m、一层 0.000m / 层高 4.200m、二层 4.200m / 层高 3.600m）；在楼层表中将 **`首层`** 设为第一条楼层；选中楼层可改混凝土标号（本模型默认 C30）；点击 **`下一步`**。
+   - **`楼层转化`**：左栏勾选 `基础层`、`一层`、`二层`，右栏核对标高与层高（基础层 -1.800m / 层高 1.800m、一层 0.000m / 层高 4.200m、二层 4.200m / 层高 3.600m）；在楼层表中将 **`首层`** 设为第一条楼层；选中楼层可改混凝土标号（按模型混凝土强度等级表；未注明默认 C30）；点击 **`下一步`**。
    - **`构件转化`**：逐行核对，重点看以下类型（其余见 `revit_type_mapping.csv`）：
 
 | Revit 中的类型名（应显示） | 算量类型/类别（GTJ） | 说明 |
@@ -129,6 +129,14 @@
 4. **Revit → GQI 导出**：点击 `Revit to GFC for GQI` → `导出安装计量文件`（`.gfc`）→ GQI `导入Revit三维实体`/`导入GFC`；导入后逐项核对：① 管道类型（管材）与连接方式是否按 `给排水→PP-R 热熔 / PVC-U 胶粘`、`消防→镀锌钢管 ≤DN100 螺纹 / >DN100 沟槽`、`空调水→焊接钢管 ≤DN32 螺纹 / >DN32 焊接` 带到构件；② 立管是否位于平面圆坐标并在各层连续；③ De32 给水管的公称直径/外径是否按 DN25/外径 32mm 识别。若 GFC 未携带管材或连接方式，按 `glodon/gqi_design_notes.csv` 在 GQI「设计说明信息」中补设，按 `glodon/gqi_riser_table.csv` 核对/补录立管起终标高与管径。
 5. **与 DXF 路径对量**：Revit/GFC 路径与 `glodon_cad/` DXF 路径的构件数量、管径、管材、立管标高应一致；`report.md` 第六章 6.2~6.5 与 `glodon/gqi_mep_workbook.xlsx` 可作为对账底稿。
 
+### 4.4 v2.8 土建柱/墙内部钢筋与混凝土在 Revit / GTJ 中的核对
+
+1. **材质名**：IFC 混凝土材质按 `强度等级+抗渗` 生成（如 `C40 混凝土`、`C35 P8 混凝土`、`C25 混凝土`），钢筋材质按标注牌号生成（`HRB400 钢筋`、`HPB300 钢筋` 等）。Revit 打开 IFC 后，在 `管理 → 材质` 或构件属性中核对；`revit_type_mapping.csv` 的「材质/混凝土标号、混凝土种类、抗渗/抗冻、混凝土等级依据、保护层(mm)、结构子类/边缘构件类型、纵筋/箍筋/拉筋摘要」列可逐构件对照。
+2. **内部钢筋三维**：柱内可见 `IfcReinforcingBar`：角筋/B边一侧中部筋/H边一侧中部筋（或全部纵筋）按截面布置，另含代表性闭合箍筋（标注肢数/间距，如 `C10@100/200(4×4)`）、节点区箍筋与柱拉筋；剪力墙含双面竖向/水平分布筋与拉筋网格（梅花错位/双向）。IFC 为**代表性抽样**（例如墙分布筋每面最多 12 根/10 道、柱箍筋 5 道代表），用于在 Revit 三维核对位置/层次；完整根数与重量以 `quantities.json`、`glodon/gtj_column_rebar_table.csv`、`glodon/gtj_wall_rebar_table.csv` 为准。
+3. **属性集 `Pset_Glodon`**：v2.8 新增 `ConcreteDurability`、`ConcreteType`、`ConcreteMix`、`ConcreteGradeSource`、`ConcreteCover_mm`、`WallMemberType`、`RebarLongitudinalGrade`、`RebarStirrupGrade`、`RebarTieGrade`，`RebarSummary` 输出中文摘要（如 `纵筋(角筋4C25；B边每侧2C22；H边每侧2C22)=4C25+8C22；箍筋=C10@100/200(4×4)（复合箍筋（4×4））；拉筋=C6@400`）。Revit 中可用 `管理 → 项目参数/明细表` 查看，导出 GFC 前据此核对。
+4. **Revit → GTJ 复核**：GFC 导入 GTJ 后，混凝土标号/柱墙配筋字段可能只保留部分，必须按 `glodon/gtj_column_rebar_table.csv`（角筋/B边一侧中部筋/H边一侧中部筋/箍筋类型/肢数/节点区箍筋/拉筋/保护层）与 `glodon/gtj_wall_rebar_table.csv`（水平/竖向分布筋/拉筋/拉筋布置方式/排数）逐柱逐墙回填属性；混凝土强度等级按 `glodon/gtj_concrete_grades.csv` 复核。
+5. **IFC 检查**：若运行 `--strict-ifc`，报告会校验 IfcReinforcingBar/IfcMaterial 关系；钢筋实体抽样数量与 `report.md` 第六章 6.6 土建专项一致。
+
 ## 5. 导入前后核对清单
 
 - [ ] IFC 预检：schema=`IFC4`，模式=`express+basic`，错误 0 条（已完成 EXPRESS 规则校验）
@@ -139,6 +147,7 @@
 - [ ] GTJ：`构件转化` 中每类均有正确算量类别；导出报告无错误
 - [ ] GQI：水/风/桥架/配管/设备/阀门均归入对应专业；管径/截面未丢失
 - [ ] v2.7 安装：`revit_type_mapping.csv` 与 `glodon/gqi_components.csv` 的管材种类、连接方式、原图管径标注（DN/De/Φ）、公称直径/外径/壁厚逐行一致；每根立管（如 JL-1 DN50、WL-1 De110、XL-1 DN150、KT-1 DN80）在 Revit 三维与 GQI 各层连续贯通，起终标高与服务楼层见 `glodon/gqi_riser_table.csv`
+- [ ] v2.8 土建：Revit 材质含 `C40 混凝土`/`C35 P8 混凝土`/`HRB400 钢筋` 等；柱墙内部钢筋实体可见；`gtj_column_rebar_table.csv`、`gtj_wall_rebar_table.csv`、`gtj_concrete_grades.csv` 与 GTJ 属性逐项一致
 - [ ] 对量：GTJ/GQI 汇总后与 `report.md` 对比，差异有解释
 
 ## 6. 常见问题
@@ -149,7 +158,7 @@
 4. **广联达BIM算量选项卡不显示**：插件未安装或与 Revit 版本不匹配；G+工作台 → 软件管家 → 搜 `revit` 重装，重启 Revit；检查 `附加模块` 中是否被禁用。
 5. **GQI 看不到管道/风管**：先检查 Revit 中这些构件是否为 `管道/Pipes`、`风管/Ducts`、`电缆桥架/Cable Trays` 而非 `常规模型`；回到 `文件→打开→IFC 选项` 改类映射后重新打开 IFC，或使用 DXF 路径。
 6. **墙体积对不上**：确认 Revit 中门窗洞口切割了墙体；若 GFC 导出时墙体未扣洞，GTJ 侧可按门窗洞口自动扣减（取决于规则），或改用 DXF 导入。
-7. **钢筋量差异**：IFC 中仅柱/梁主筋做了可视化实体（458 根），完整钢筋量以 `quantities.json` / `glodon/rebar_schedule.csv` 为准；GTJ 中需要在构件属性里重新输入/识别配筋，GFC 不保证携带完整国标钢筋。
+7. **钢筋量差异**：IFC 中柱（角筋/B边/H边纵筋、复合箍、节点区箍筋、拉筋）、梁纵筋、剪力墙分布筋/拉筋为可视化代表实体，完整钢筋量以 `quantities.json` / `glodon/gtj_column_rebar_table.csv` / `glodon/gtj_wall_rebar_table.csv` / `glodon/rebar_schedule.csv` 为准；GTJ 中需要在构件属性里重新输入/识别配筋，GFC 不保证携带完整国标钢筋。
 
 ## 7. 无插件备选路径（插件版本不兼容时）
 
@@ -157,4 +166,4 @@
 2. **GQI**：用 `glodon_cad_import.dxf`（`GQI-*` 图层）在 GQI 中按图层识别管道/风管/桥架/配管；或由 GTJ 导出 `gshmd` 后在 GQI「导入土建模型」。
 
 ---
-*本指南由 cad-building-modeler v2.7.0 自动生成。*
+*本指南由 cad-building-modeler v2.8.0 自动生成。*

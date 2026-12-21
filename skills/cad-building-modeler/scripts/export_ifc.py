@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_ifc.py — 将参数化模型导出为 Revit 友好的 IFC4（v2.7.0）
+export_ifc.py — 将参数化模型导出为 Revit 友好的 IFC4（v2.8.0）
 
 目标链路：
   本插件模型 → building_model.ifc → Revit「文件→打开→IFC」转成可编辑原生模型
@@ -26,11 +26,12 @@ import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
 from model_schema import KIND_CN, segment_length_2d, segment_length_3d
-from quantities import compute_quantities, parse_main_bars
+from quantities import compute_quantities, parse_main_bars, parse_stirrup
+import civil_rules
 
 IFC_NS = uuid.UUID("7d2f3c1e-5b7a-4c11-9e3a-2f6c8a1b4d5e")
 IFC_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
-EXPORT_VERSION = "2.7.0"
+EXPORT_VERSION = "2.8.0"
 
 
 def ifc_guid(key: str) -> str:
@@ -362,7 +363,10 @@ def _material_name(e: Dict[str, Any]) -> str:
     if "masonry" in m:
         return "砌体"
     if "reinforced" in m or "concrete" in m:
-        return f"{grade} 混凝土".strip() if grade else "混凝土"
+        dur = str(e.get("concrete_durability", "") or "").strip()
+        if grade:
+            return f"{grade}{(' ' + dur) if dur else ''} 混凝土"
+        return "混凝土"
     if "galvanized" in m:
         return "镀锌钢板"
     if "steel" in m:
@@ -434,66 +438,281 @@ def _add_quantities(w: _Writer, owner: int, element_id: int, q: Dict[str, Any]) 
     return rel
 
 
-def _rebar_entities(w: _Writer, owner: int, ctx: int, e: Dict[str, Any]) -> List[int]:
-    """为柱、梁生成主要纵筋的 IfcReinforcingBar 实体（直观显示，不代替钢筋翻样）。"""
+def _add_bar_entity(w: _Writer, owner: int, ctx: int, tag: str, desc: str,
+                    pts: List[Tuple[float, float, float]], d_m: float, steel_grade: str,
+                    predefined: str, bar_len: Optional[float] = None) -> int:
+    """生成单个 IfcReinforcingBar 实体（SweptDiskSolid 可视化）；返回实体 id。"""
+    place, pds = _add_swept_disk(w, ctx, pts, d_m / 2.0)
+    area = math.pi * (d_m / 2.0) ** 2
+    if bar_len is None:
+        bar_len = sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+    steel = civil_rules.normalize_steel_grade(steel_grade or "HRB400")
+    ent = w.add("IFCREINFORCINGBAR",
+                f"{_s(ifc_guid('rebar-' + tag))},{_ref(owner)},{_s(tag)},{_s(desc)},{_s('Rebar')},"
+                f"{_ref(place)},{_ref(pds)},{_s(tag)},{_s(steel)},{_num(d_m)},{_num(area)},{_num(max(bar_len, 0.01))},"
+                f"{predefined},$")
+    return ent
+
+
+def _closed_rect(cx: float, cy: float, z: float, hw: float, hh: float) -> List[Tuple[float, float, float]]:
+    x0, x1 = cx - hw, cx + hw
+    y0, y1 = cy - hh, cy + hh
+    return [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), (x0, y0, z)]
+
+
+def _spread_positions(lo: float, hi: float, n: int) -> List[float]:
+    if n <= 0:
+        return []
+    if n == 1:
+        return [(lo + hi) / 2.0]
+    return [lo + (hi - lo) * i / (n - 1) for i in range(n)]
+
+
+def _column_bar_layout(e: Dict[str, Any], cover_m: float) -> List[Dict[str, Any]]:
+    """按柱平法明细（角筋/B边每侧/H边每侧 或 全部纵筋）生成纵向钢筋布置。"""
+    g = e["geometry"]
+    rb = e.get("rebar") or {}
+    b, h, H = g["width"], g["depth"], g["height"]
+    cx, cy, z = g["x"], g["y"], g.get("z", 0.0)
+    st = parse_stirrup(rb.get("stirrup"))
+    stirrup_d = (st["diameter_mm"] / 1000.0) if st else 0.0
+    max_d = 0.025
+    for grp in parse_main_bars(rb.get("main")):
+        max_d = max(max_d, grp["diameter_mm"] / 1000.0)
+    edge_x = max(b / 2.0 - cover_m - stirrup_d - max_d / 2.0, 0.02)
+    edge_y = max(h / 2.0 - cover_m - stirrup_d - max_d / 2.0, 0.02)
+    z0, z1 = z + cover_m, z + H - cover_m
+    bars: List[Dict[str, Any]] = []
+
+    def add_bar(px: float, py: float, grp: Dict[str, Any], tag_suffix: str, desc: str = "柱纵筋（示意）") -> None:
+        d = grp["diameter_mm"] / 1000.0
+        bars.append({"pts": [(px, py, z0), (px, py, z1)], "d": d, "grade": grp["grade"],
+                     "tag": f"{e['id']}-{tag_suffix}", "desc": desc, "predef": ".MAIN.",
+                     "bar_len": max(z1 - z0, 0.02)})
+
+    detail = rb.get("main_detail") or {}
+    use_layout = bool(detail.get("corner") or detail.get("b_side") or detail.get("h_side"))
+    if use_layout:
+        # 1) 角筋：每个角布1根；若角筋组总数>4，多余钢筋在角部沿短边略作偏移
+        corner_groups = civil_rules.parse_bar_groups(rb.get("corner"))
+        corner_flat: List[Dict[str, Any]] = []
+        for grp in corner_groups:
+            corner_flat.extend([dict(grp) for _ in range(int(grp["count"]))])
+        corners = [(-edge_x, -edge_y), (edge_x, -edge_y), (edge_x, edge_y), (-edge_x, edge_y)]
+        for i, grp in enumerate(corner_flat):
+            px, py = corners[i % 4]
+            extra = i // 4
+            if extra:
+                px = px - math.copysign(min(0.04 * extra, edge_x * 0.5), px)
+                py = py - math.copysign(min(0.04 * extra, edge_y * 0.5), py)
+            add_bar(cx + px, cy + py, grp, f"CORNER-{i+1}", "柱角筋（示意）")
+        # 2) B边每侧中部筋：在上下两条 b 边内等距布置，两侧各一份
+        b_groups = civil_rules.parse_bar_groups(rb.get("b_side"))
+        b_flat: List[Dict[str, Any]] = []
+        for grp in b_groups:
+            b_flat.extend([dict(grp) for _ in range(int(grp["count"]))])
+        n_b = len(b_flat)
+        for j, grp in enumerate(b_flat):
+            px = -edge_x + 2 * edge_x * (j + 1) / (n_b + 1) if n_b else 0.0
+            add_bar(cx + px, cy - edge_y, grp, f"BSIDE-S-{j+1}", "柱B边中部筋（下侧，示意）")
+            add_bar(cx + px, cy + edge_y, grp, f"BSIDE-N-{j+1}", "柱B边中部筋（上侧，示意）")
+        # 3) H边每侧中部筋：在左右两条 h 边内等距布置，两侧各一份
+        h_groups = civil_rules.parse_bar_groups(rb.get("h_side"))
+        h_flat: List[Dict[str, Any]] = []
+        for grp in h_groups:
+            h_flat.extend([dict(grp) for _ in range(int(grp["count"]))])
+        n_h = len(h_flat)
+        for j, grp in enumerate(h_flat):
+            py = -edge_y + 2 * edge_y * (j + 1) / (n_h + 1) if n_h else 0.0
+            add_bar(cx - edge_x, cy + py, grp, f"HSIDE-W-{j+1}", "柱H边中部筋（左侧，示意）")
+            add_bar(cx + edge_x, cy + py, grp, f"HSIDE-E-{j+1}", "柱H边中部筋（右侧，示意）")
+    else:
+        # 全部纵筋/未拆分：按矩形周长布置
+        groups = parse_main_bars(rb.get("main"))
+        flat: List[Dict[str, Any]] = []
+        for grp in groups:
+            flat.extend([dict(grp) for _ in range(int(grp["count"]))])
+        total = len(flat)
+        if total == 0:
+            return []
+        # 按周长均匀布点（起点在左下角），不设12根上限以保持与标注根数一致（极大数量时最多120根示意）
+        total_vis = min(total, 120)
+        per = 2 * (2 * edge_x + 2 * edge_y)
+        for i in range(total_vis):
+            sdist = per * i / total_vis if total_vis > 1 else 0.0
+            if sdist <= 2 * edge_x:
+                px, py = -edge_x + sdist, -edge_y
+            elif sdist <= 2 * edge_x + 2 * edge_y:
+                px, py = edge_x, -edge_y + (sdist - 2 * edge_x)
+            elif sdist <= 4 * edge_x + 2 * edge_y:
+                px, py = edge_x - (sdist - 2 * edge_x - 2 * edge_y), edge_y
+            else:
+                px, py = -edge_x, edge_y - (sdist - 4 * edge_x - 2 * edge_y)
+            grp = flat[i % len(flat)]
+            add_bar(cx + px, cy + py, grp, f"MAIN-{i+1}", "柱纵筋（示意）")
+
+    # 4) 箍筋：按代表性标高生成闭合环（端部/加密区边界/中部），完整根数见工程量
+    if st:
+        sd = st["diameter_mm"] / 1000.0
+        hw = max(b / 2.0 - cover_m - sd / 2.0, 0.02)
+        hh = max(h / 2.0 - cover_m - sd / 2.0, 0.02)
+        dense_each = max(0.5, H / 6.0, max(b, h))
+        zs = sorted(set(round(min(max(zz, cover_m), H - cover_m), 4) for zz in (
+            cover_m + 0.05, min(dense_each, H / 2.0), H / 2.0,
+            max(H - dense_each, H / 2.0), H - cover_m - 0.05)))
+        for i, zz in enumerate(zs):
+            pts = _closed_rect(cx, cy, z + zz, hw, hh)
+            per = 2 * (2 * hw + 2 * hh) + 2 * 11.9 * sd
+            bars.append({"pts": pts, "d": sd, "grade": st["grade"],
+                         "tag": f"{e['id']}-STIRRUP-{i+1}",
+                         "desc": f"柱箍筋（{st.get('stirrup_type', '')}，{st['grade']} d={st['diameter_mm']:g}@{st['spacing_dense_mm']:g}/{st['spacing_normal_mm']:g}，代表{len(zs)}道）",
+                         "predef": ".RING.", "bar_len": per})
+
+    # 5) 节点区箍筋：按柱顶节点核心区 2 道示意
+    jst = parse_stirrup(rb.get("joint_stirrup"))
+    if jst:
+        sd = jst["diameter_mm"] / 1000.0
+        hw = max(b / 2.0 - cover_m - sd / 2.0, 0.02)
+        hh = max(h / 2.0 - cover_m - sd / 2.0, 0.02)
+        for i, zz in enumerate((H - cover_m - 0.06, H - cover_m - 0.16)):
+            pts = _closed_rect(cx, cy, z + max(zz, cover_m), hw, hh)
+            bars.append({"pts": pts, "d": sd, "grade": jst["grade"],
+                         "tag": f"{e['id']}-JOINT-STIRRUP-{i+1}",
+                         "desc": f"柱节点区箍筋（{jst['grade']} d={jst['diameter_mm']:g}@{jst['spacing_dense_mm']:g}）",
+                         "predef": ".RING.",
+                         "bar_len": 2 * (2 * hw + 2 * hh) + 2 * 11.9 * sd})
+
+    # 6) 柱拉筋：沿柱高取 3 个代表标高，跨短边布置
+    tie = civil_rules.parse_tie_spec(rb.get("tie"))
+    if tie:
+        td = tie["diameter_mm"] / 1000.0
+        short_half = min(edge_x, edge_y)
+        for i, zz in enumerate((cover_m + 0.1, H / 2.0, H - cover_m - 0.1)):
+            pts = [(cx - short_half, cy, z + zz), (cx + short_half, cy, z + zz)]
+            bars.append({"pts": pts, "d": td, "grade": tie["grade"],
+                         "tag": f"{e['id']}-TIE-{i+1}",
+                         "desc": f"柱拉筋（{tie['grade']} d={tie['diameter_mm']:g}@{tie['spacing_x_mm']:g}，代表3道）",
+                         "predef": ".LIGATURE.",
+                         "bar_len": 2 * short_half + 2 * 11.9 * td})
+    return bars
+
+
+def _wall_bar_layout(e: Dict[str, Any], cover_m: float) -> List[Dict[str, Any]]:
+    """生成剪力墙内部钢筋示意实体：双面竖向/水平分布筋 + 拉筋（按间距抽样代表道数）。"""
+    g = e["geometry"]
+    rb = e.get("rebar") or {}
+    x1, y1, x2, y2 = g["x1"], g["y1"], g["x2"], g["y2"]
+    L = max(math.hypot(x2 - x1, y2 - y1), 0.01)
+    ux, uy = (x2 - x1) / L, (y2 - y1) / L
+    nx, ny = -uy, ux
+    t = float(g.get("thickness", 0.2))
+    H = float(g.get("height", 3.6))
+    bz = float(g.get("bottom_z", 0.0))
+    bars: List[Dict[str, Any]] = []
+
+    def face_pt(s: float, off: float, z: float) -> Tuple[float, float, float]:
+        return (x1 + ux * s + nx * off, y1 + uy * s + ny * off, z)
+
+    for key, kind in (("vertical", "V"), ("horizontal", "H")):
+        st = parse_stirrup(rb.get(key))
+        if not st:
+            continue
+        d = st["diameter_mm"] / 1000.0
+        sp = max(st["spacing_normal_mm"] / 1000.0, 1e-6)
+        off = max(t / 2.0 - cover_m - d / 2.0, 0.01)
+        if key == "vertical":
+            n_full = math.floor(L / sp) + 1
+            n_vis = min(n_full, 12)
+            s_positions = _spread_positions(0.0, L, n_vis) if n_vis > 1 else [L / 2.0]
+            z0, z1 = bz + cover_m, bz + H - cover_m
+            for face, sgn in (("A", 1.0), ("B", -1.0)):
+                for i, s in enumerate(s_positions):
+                    pts = [face_pt(s, sgn * off, z0), face_pt(s, sgn * off, z1)]
+                    bars.append({"pts": pts, "d": d, "grade": st["grade"],
+                                 "tag": f"{e['id']}-WALLV-{face}-{i+1}",
+                                 "desc": f"剪力墙竖向分布筋（{st['grade']} d={st['diameter_mm']:g}@{st['spacing_normal_mm']:g} 双面，共{n_full}根/面，代表{n_vis}根/面）",
+                                 "predef": ".SHEAR.", "bar_len": max(z1 - z0, 0.02)})
+        else:
+            n_full = math.floor(H / sp) + 1
+            n_vis = min(n_full, 10)
+            z_positions = [bz + cover_m + (H - 2 * cover_m) * i / max(n_vis - 1, 1) for i in range(n_vis)] if n_vis > 1 else [bz + H / 2.0]
+            for face, sgn in (("A", 1.0), ("B", -1.0)):
+                for i, z in enumerate(z_positions):
+                    pts = [face_pt(0.0, sgn * off, z), face_pt(L, sgn * off, z)]
+                    bars.append({"pts": pts, "d": d, "grade": st["grade"],
+                                 "tag": f"{e['id']}-WALLH-{face}-{i+1}",
+                                 "desc": f"剪力墙水平分布筋（{st['grade']} d={st['diameter_mm']:g}@{st['spacing_normal_mm']:g} 双面，共{n_full}道/面，代表{n_vis}道/面）",
+                                 "predef": ".SHEAR.", "bar_len": max(L, 0.02)})
+    tie = civil_rules.parse_tie_spec(rb.get("tie"))
+    if tie:
+        d = tie["diameter_mm"] / 1000.0
+        sx = max(tie["spacing_x_mm"] / 1000.0, 1e-6)
+        sy = max(tie["spacing_y_mm"] / 1000.0, 1e-6)
+        nx_n = min(math.floor(L / sx) + 1, 6)
+        nz_n = min(math.floor(H / sy) + 1, 5)
+        s_positions = _spread_positions(0.05, max(L - 0.05, 0.1), nx_n) if nx_n > 1 else [L / 2.0]
+        z_positions = _spread_positions(bz + 0.05, bz + max(H - 0.05, 0.1), nz_n) if nz_n > 1 else [bz + H / 2.0]
+        idx = 0
+        for i, s in enumerate(s_positions):
+            for j, z in enumerate(z_positions):
+                # 梅花布置：奇偶行错开半格（示意）
+                if "梅花" in (tie.get("layout") or "") and j % 2 == 1:
+                    s_adj = min(max(s + sx / 2.0, 0.02), max(L - 0.02, 0.03))
+                else:
+                    s_adj = s
+                off = max(t / 2.0 - cover_m, 0.01)
+                p_a = face_pt(s_adj, off, z)
+                p_b = face_pt(s_adj, -off, z)
+                idx += 1
+                bars.append({"pts": [p_a, p_b], "d": d, "grade": tie["grade"],
+                             "tag": f"{e['id']}-WALLTIE-{idx}",
+                             "desc": f"剪力墙拉筋（{tie['grade']} d={tie['diameter_mm']:g}@{tie['spacing_x_mm']:g}×{tie['spacing_y_mm']:g}，{tie['layout']}，代表网格{nx_n}×{nz_n}）",
+                             "predef": ".LIGATURE.", "bar_len": max(2 * off, 0.02) + 2 * 11.9 * d})
+    return bars
+
+
+def _rebar_entities(w: _Writer, owner: int, ctx: int, e: Dict[str, Any]) -> List[Tuple[int, str]]:
+    """为柱、梁、剪力墙生成内部钢筋 IfcReinforcingBar 实体（代表性布置，不代替钢筋翻样）。
+    返回 [(entity_id, steel_grade)]，调用方按牌号挂接 IfcMaterial 到楼层容器。
+    """
     k = e["kind"]
     g = e["geometry"]
     rb = e.get("rebar") or {}
-    bars = []
+    cover_m = float(e.get("concrete_cover_mm", 25) or 25) / 1000.0
+    bar_specs: List[Dict[str, Any]] = []
     if k == "column":
-        groups = parse_main_bars(rb.get("main"))
-        if not groups:
-            return []
-        grp = groups[0]
-        d = grp["diameter_mm"] / 1000.0
-        b, h, H = g["width"], g["depth"], g["height"]
-        cover = 0.04
-        cnt = min(grp["count"], 12)
-        pts = []
-        per = 2 * (max(b - 2 * cover, 0.05) + max(h - 2 * cover, 0.05))
-        cx, cy = g["x"], g["y"]
-        x0, y0 = cx - b / 2 + cover, cy - h / 2 + cover
-        bw, hh = max(b - 2 * cover, 0.05), max(h - 2 * cover, 0.05)
-        for i in range(cnt):
-            s = per * i / cnt
-            if s <= bw:
-                px, py = x0 + s, y0
-            elif s <= bw + hh:
-                px, py = x0 + bw, y0 + (s - bw)
-            elif s <= 2 * bw + hh:
-                px, py = x0 + bw - (s - bw - hh), y0 + hh
-            else:
-                px, py = x0, y0 + hh - (s - 2 * bw - hh)
-            z0, z1 = g.get("z", 0.0) + cover, g.get("z", 0.0) + H - cover
-            bars.append((f"{e['id']}-MAIN-{i+1}", [(px, py, z0), (px, py, z1)], d, z1 - z0))
+        bar_specs = _column_bar_layout(e, cover_m)
+    elif k == "wall" and e.get("category") == "剪力墙":
+        bar_specs = _wall_bar_layout(e, cover_m)
     elif k == "beam":
         L = segment_length_2d(g)
         dx, dy = g["x2"] - g["x1"], g["y2"] - g["y1"]
         ux, uy = (dx / L, dy / L) if L > 1e-9 else (1.0, 0.0)
         nx, ny = -uy, ux
         b, h = g["width"], g["height"]
-        cover = 0.04
-        top_z = g.get("z1", 0.0)  # z1 为梁顶
-        for key, z in (("top", top_z - cover), ("bottom", top_z - h + cover)):
+        cover = max(cover_m, 0.02)
+        top_z = g.get("z1", 0.0)
+        for key, zoff, desc in (("top", cover, "梁上部纵筋（示意）"), ("bottom", h - cover, "梁下部纵筋（示意）")):
             groups = parse_main_bars(rb.get(key))
-            if not groups:
+            flat: List[Dict[str, Any]] = []
+            for grp in groups:
+                flat.extend([dict(grp) for _ in range(min(int(grp["count"]), 6))])
+            n = len(flat)
+            if not n:
                 continue
-            grp = groups[0]
-            d = grp["diameter_mm"] / 1000.0
-            cnt = min(grp["count"], 6)
-            for i in range(cnt):
-                off = (i - (cnt - 1) / 2.0) * (b - 2 * cover) / max(cnt, 1) if cnt > 1 else 0.0
-                p1 = (g["x1"] + nx * off + ux * cover, g["y1"] + ny * off + uy * cover, z)
-                p2 = (g["x2"] + nx * off - ux * cover, g["y2"] + ny * off - uy * cover, z)
-                bars.append((f"{e['id']}-{key.upper()}-{i+1}", [p1, p2], d, max(math.dist(p1, p2), 0.01)))
-    out = []
-    for tag, pts, d, blen in bars:
-        place, pds = _add_swept_disk(w, ctx, pts, d / 2.0)
-        area = math.pi * (d / 2.0) ** 2
-        ent = w.add("IFCREINFORCINGBAR",
-                    f"{_s(ifc_guid('rebar-' + tag))},{_ref(owner)},{_s('纵筋')},$,{_s('Rebar')},{_ref(place)},{_ref(pds)},{_s(tag)},{_s('HRB400')},"
-                    f"{_num(d)},{_num(area)},{_num(blen)},.MAIN.,$")
-        out.append(ent)
+            for i, grp in enumerate(flat):
+                d = grp["diameter_mm"] / 1000.0
+                off = (i - (n - 1) / 2.0) * max(b - 2 * cover, 0.05) / max(n, 1) if n > 1 else 0.0
+                p1 = (g["x1"] + nx * off + ux * cover, g["y1"] + ny * off + uy * cover, top_z - zoff)
+                p2 = (g["x2"] + nx * off - ux * cover, g["y2"] + ny * off - uy * cover, top_z - zoff)
+                bar_specs.append({"pts": [p1, p2], "d": d, "grade": grp["grade"],
+                                  "tag": f"{e['id']}-{key.upper()}-{i+1}", "desc": desc,
+                                  "predef": ".MAIN.", "bar_len": max(math.dist(p1, p2), 0.01)})
+    out: List[Tuple[int, str]] = []
+    for bs in bar_specs:
+        ent = _add_bar_entity(w, owner, ctx, bs["tag"], bs["desc"], bs["pts"], bs["d"], bs["grade"],
+                              bs["predef"], bs.get("bar_len"))
+        out.append((ent, civil_rules.normalize_steel_grade(bs["grade"])))
     return out
 
 
@@ -653,7 +872,7 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
 
         # 属性集
         rb = e.get("rebar") or {}
-        rebar_txt = "；".join(f"{k2}:{v2}" for k2, v2 in rb.items() if v2)
+        rebar_txt = civil_rules.rebar_summary_text(rb) or "；".join(f"{k2}:{v2}" for k2, v2 in rb.items() if v2)
         props = [
             ("GlodonCategory", e["category"]),
             ("GlodonDiscipline", e["discipline"]),
@@ -662,6 +881,15 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
             ("StoreyId", e["storey"]),
             ("StoreyName", storey_names.get(e["storey"], e["storey"])),
             ("ConcreteGrade", e.get("concrete_grade", "")),
+            ("ConcreteDurability", e.get("concrete_durability", "")),
+            ("ConcreteType", e.get("concrete_type", "")),
+            ("ConcreteMix", e.get("concrete_mix", "")),
+            ("ConcreteGradeSource", e.get("concrete_grade_source", "")),
+            ("ConcreteCover_mm", str(e.get("concrete_cover_mm", "") if e.get("concrete_cover_mm") is not None else "")),
+            ("WallMemberType", e.get("wall_member_type", "")),
+            ("RebarLongitudinalGrade", ",".join(rb.get("bar_grades") or []) if isinstance(rb.get("bar_grades"), list) else str(rb.get("longitudinal_grade", ""))),
+            ("RebarStirrupGrade", rb.get("stirrup_grade", "")),
+            ("RebarTieGrade", rb.get("tie_grade", "")),
             ("Material", mat),
             ("RebarSummary", rebar_txt),
             ("SourceSheet", str(e.get("source", {}).get("sheet", ""))),
@@ -689,10 +917,12 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
             props.extend(extra)
         _add_pset(w, owner, eid_ref, props)
         _add_quantities(w, owner, eid_ref, q)
-        # 钢筋实体（柱、梁纵筋）
+        # 钢筋实体（v2.8：柱角筋/B边/H边纵筋、复合箍、节点区箍筋、拉筋；剪力墙分布筋+拉筋；梁纵筋）
         try:
             bar_refs = _rebar_entities(w, owner, body_ctx, e)
-            contained_by_storey[e["storey"]].extend(bar_refs)
+            for bar_ref, bar_grade in bar_refs:
+                contained_by_storey[e["storey"]].append(bar_ref)
+                material_refs.setdefault(f"{bar_grade} 钢筋", []).append(bar_ref)
         except Exception:
             pass
 

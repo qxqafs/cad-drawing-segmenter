@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-make_complex_building_dxf.py — 生成 63 张“四层框架-剪力墙综合楼”复杂验证图纸（DXF，v2.7.0）
+make_complex_building_dxf.py — 生成 63 张“四层框架-剪力墙综合楼”复杂验证图纸（DXF，v2.8.0 土建配筋/混凝土专项）
 
 目的：用比 23 张两层演示更复杂的图纸压测“分割 → 提取 → 建模 → GTJ/GQI 识别材料”全链路：
   - 6 个模型楼层：基础层、一层、二层、三层、四层、屋面层；
@@ -114,16 +114,18 @@ def emit_arch(msp, storey: str, ox: float, oy: float) -> None:
     Hh = wall_height(storey)
     if storey == "RF":
         walls = [
-            ("Q9 200 3.0 V:C10@200 H:C8@200", "A1", "A2"),
+            ("Q9 200 3.0 V:C10@200 H:C8@200 拉筋C6@600×600(梅花)", "A1", "A2"),
             ("MQ9 200 3.0", "A2", "B2"),
             ("MQ10 200 3.0", "B1", "B2"),
         ]
     else:
         qn = {"F1": "Q1", "F2": "Q2", "F3": "Q3", "F4": "Q4"}[storey]
         qn2 = {"F1": "Q5", "F2": "Q6", "F3": "Q7", "F4": "Q8"}[storey]
+        tie_a = {"F1": "拉筋C6@600×600(梅花)", "F2": "拉筋C8@600×600(双向)", "F3": "拉筋C6@600×600(梅花)", "F4": "拉筋C8@600×600(双向)"}[storey]
+        tie_b = {"F1": "拉筋C6@400", "F2": "拉筋C6@400×400(梅花)", "F3": "拉筋C6@400", "F4": "拉筋C6@400×400(双向)"}[storey]
         walls = [
-            (f"{qn} 200 {Hh} V:C10@200 H:C8@200", "A1", "A2"),
-            (f"{qn2} 200 {Hh} V:C10@200 H:C8@200", "E1", "E2"),
+            (f"{qn} 200 {Hh} V:C12@200 H:C10@200 {tie_a}", "A1", "A2"),
+            (f"{qn2} 200 {Hh} V:C10@200 H:C8@200 {tie_b}", "E1", "E2"),
             (f"MQ1 200 {Hh}", "A3", "A4"),
             (f"MQ2 200 {Hh}", "B1", "B2"),
             (f"MQ3 200 {Hh}", "D3", "D4"),
@@ -211,18 +213,42 @@ def column_specs(storey: str) -> List[Tuple[str, str, str, float, float]]:
     out: List[Tuple[str, str, str, float, float]] = []
     if storey == "RF":
         for label in ["A1", "A2", "B1", "B2"]:
-            out.append((label, "KZ1 500×500 4C25 C8@100/200(2)", "框架柱", 0.5, 0.5))
+            out.append((label, "KZ1 500×500 角筋4C22 B边2C20 H边2C20 箍筋C8@100/200(2)", "框架柱", 0.5, 0.5))
         return out
     for label in G.keys():
         if label == "E4":
             out.append((label, "GZ1 300×300 4C14 C6@100/200(2)", "构造柱", 0.3, 0.3))
         elif label == "A4":
-            out.append((label, "AZ1 400×500 6C20 C8@100(2)", "暗柱", 0.4, 0.5))
-        elif label in {"B2", "C2", "D2", "B3", "C3", "D3"}:
-            out.append((label, "KZ2 600×600 8C25 C10@100/200(3)", "框架柱", 0.6, 0.6))
+            out.append((label, "AZ1 400×500 角筋4C20 B边2C18 H边2C18 箍筋C8@100(2) 拉筋C6@400", "暗柱", 0.4, 0.5))
+        elif label == "B3":
+            out.append((label, "YBZ1 400×500 角筋4C22 B边2C20 H边2C20 箍筋C8@100(2) 拉筋C6@600×600(梅花)", "暗柱", 0.4, 0.5))
+        elif label == "D3":
+            out.append((label, "GBZ1 400×400 角筋4C18 B边2C16 H边2C16 箍筋C8@100/200(2)", "暗柱", 0.4, 0.4))
+        elif label == "C3":
+            out.append((label, "DZ1 400×500 角筋4C20 B边2C18 H边2C18 箍筋C8@100(2) 拉筋C6@400", "端柱", 0.4, 0.5))
+        elif label in {"B2", "C2", "D2"}:
+            out.append((label, "KZ2 600×600 角筋4C25 B边2C22 H边2C22 箍筋C10@100/200(4×4) 节点区C12@100(4×4) 拉筋C6@400", "框架柱", 0.6, 0.6))
         else:
-            out.append((label, "KZ1 500×500 4C25 C8@100/200(2)", "框架柱", 0.5, 0.5))
+            out.append((label, "KZ1 500×500 角筋4C25 B边2C20 H边2C20 箍筋C8@100/200(2)", "框架柱", 0.5, 0.5))
     return out
+
+
+def emit_civil_notes(msp, ox: float, oy: float) -> None:
+    """v2.8：在“一层柱平法施工图”空白区写入结构设计总说明与楼层混凝土强度等级表（设计说明图层，不产构件）。"""
+    notes = [
+        ("结构设计总说明（v2.8 土建专项验证）", 360),
+        ("1. 抗震等级：三级；混凝土采用预拌商品混凝土。", 270),
+        ("2. 混凝土：基础垫层C20，基础C35(P8)，构造柱、圈梁、过梁C25，框架柱C40，墙柱C40，梁板C30，楼梯C25。", 240),
+        ("3. 保护层厚度：基础40mm，柱20mm，梁板20mm，剪力墙20mm。", 270),
+        ("4. 楼层混凝土强度等级表：", 270),
+        ("楼层 墙柱 梁板 楼梯", 270),
+        ("1~2层 C40 C30 C25", 270),
+        ("3~4层 C35 C30 C25", 270),
+        ("屋面层 C30 C30 C30", 270),
+    ]
+    for i, (txt, h) in enumerate(notes):
+        t = msp.add_text(txt, height=h, dxfattribs={"layer": "设计说明"})
+        t.set_placement((ox + 27600, oy + 33800 - i * 1750), align=TextEntityAlignment.MIDDLE_LEFT)
 
 
 def emit_columns(msp, storey: str, ox: float, oy: float) -> None:
@@ -532,7 +558,7 @@ LAYERS = [
     "图框", "图签", "图名", "轴网", "GTJ-轴网", "GTJ-柱", "GTJ-梁", "GTJ-板", "GTJ-墙", "GTJ-基础",
     "GTJ-基础梁", "GTJ-门", "GTJ-窗", "GTJ-楼梯", "GQI-给水", "GQI-排水", "GQI-消防", "GQI-空调水",
     "GQI-空调风", "GQI-防排烟", "GQI-通风", "GQI-强电", "GQI-弱电", "GQI-火灾报警", "GQI-配管",
-    "GQI-设备", "GQI-阀门",
+    "GQI-设备", "GQI-阀门", "设计说明",
 ]
 
 
@@ -550,6 +576,8 @@ def build_complex_building(path: Path) -> Path:
         add_sheet(msp, doc, (ox, oy), spec, block_frame=False)
         draw_grid(msp, ox, oy)
         func(msp, storey, ox, oy)
+        if no == "结施-02":
+            emit_civil_notes(msp, ox, oy)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     doc.saveas(str(path))

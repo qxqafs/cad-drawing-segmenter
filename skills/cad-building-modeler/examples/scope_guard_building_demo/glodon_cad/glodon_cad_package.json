@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。图层与识别动作见 layer_mapping.csv。",
   "layer_mapping_csv": "layer_mapping.csv",
   "gqi_riser_symbol": "圆半径 120 + 文本“编号 管径 立管”（同一管道图层），跨层立管在服务楼层均绘制；起终标高/管材/连接方式见 glodon/gqi_riser_table.csv",
