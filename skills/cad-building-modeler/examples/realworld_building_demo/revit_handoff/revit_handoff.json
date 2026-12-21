@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/revit-bridge",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "project": "2层建筑（含屋面层）（CAD 自动提取）",
   "files": {
     "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -14,12 +14,12 @@
     "structure_architecture": 24,
     "mep": 2,
     "storeys": 4,
-    "ifc_entities": 1708
+    "ifc_entities": 1724
   },
   "ifc_check": {
     "ifcopenshell": true,
     "schema": "IFC4",
-    "entity_count": 1708,
+    "entity_count": 1724,
     "validation_errors": [],
     "counts": {
       "IfcProject": 1,
@@ -44,7 +44,7 @@
       "IfcOpeningElement": 2,
       "IfcRelVoidsElement": 2,
       "IfcDistributionSystem": 2,
-      "IfcMaterial": 4,
+      "IfcMaterial": 6,
       "IfcReinforcingBar": 61,
       "IfcPropertySet": 26,
       "IfcElementQuantity": 26
@@ -54,8 +54,8 @@
     "warnings": [],
     "express_rules_checked": true,
     "validation_mode": "express+basic",
-    "cache_hit": "strict",
-    "ifc_sha256": "718064c1357a4ce47a1c89e18ced6ae9492ce6ab19831eb6b467132af3fd5fa4",
+    "cache_hit": null,
+    "ifc_sha256": "4c7aa8d40a7b34fb877f9f0216b80d6f7ae16bac374f86812628c9bb6af4cb65",
     "basic_errors": [],
     "express_errors": []
   },

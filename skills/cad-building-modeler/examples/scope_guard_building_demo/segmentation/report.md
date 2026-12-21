@@ -1,7 +1,7 @@
-# CAD 图纸分割与识别报告 — scope_guard_building_demo.dxf
+# CAD 图纸分割与识别报告 — input.dxf
 
-- 输入文件：`/tmp/regen_v24/scope_guard_building_demo.dxf`
-- 生成时间：2026-12-21 04:11:51
+- 输入文件：`/tmp/v27_examples/scope_guard_building_demo/input.dxf`
+- 生成时间：2026-12-21 12:58:01
 - 工具版本：cad-drawing-segmenter v1.3.0
 - 图纸总数：26 张（识别方式：frame:rectangle×26）
 - 需人工复核：0 张

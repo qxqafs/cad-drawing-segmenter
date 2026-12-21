@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-render_views.py — 生成接近广联达 GTJ / GQI 成品模型观感的三维预览图（v2.6.0）
+render_views.py — 生成接近广联达 GTJ / GQI 成品模型观感的三维预览图（v2.7.0）
 
 参考 B 站/抖音公开的 GTJ、GQI 建模成品画面：
   - GTJ 土建：深色绘图区、按构件类型分色（柱紫、梁黄、板粉、墙橙、门窗蓝、基础绿、桩蓝），轴网叠加、多层完整三维；
@@ -29,7 +29,8 @@ GTJ_COLORS = {
 }
 # GQI 常见专业分色（按系统）
 GQI_SYSTEM_COLORS = {
-    "给水": "#22d3ee", "排水": "#34d399", "消防": "#ef4444", "空调水": "#38bdf8",
+    "给水": "#22d3ee", "热水": "#06b6d4", "中水": "#14b8a6", "排水": "#34d399", "消防": "#ef4444",
+    "空调水": "#38bdf8", "采暖": "#f97316",
     "空调风": "#f59e0b", "防排烟": "#fb923c", "通风": "#84cc16",
     "强电": "#facc15", "弱电": "#a78bfa", "火灾报警": "#fb7185", "其他": "#94a3b8",
 }
@@ -38,7 +39,7 @@ CN_LEGEND_GTJ = {
     "pile_cap": "承台", "pile": "桩", "stair": "楼梯", "door": "门", "window": "窗",
 }
 CN_LEGEND_GQI = {
-    "给水": "给水", "排水": "排水", "消防": "消防", "空调水": "空调水",
+    "给水": "给水", "热水": "热水", "中水": "中水", "排水": "排水", "消防": "消防", "空调水": "空调水", "采暖": "采暖",
     "空调风": "空调风", "防排烟": "防排烟", "通风": "通风",
     "强电": "强电", "弱电": "弱电", "火灾报警": "火灾报警", "其他": "其他",
 }
@@ -317,6 +318,10 @@ def _render_gqi(ax, model, *, dark: bool, font: Optional[str], title: Optional[s
                     # 端部节点球感：用小方盒近似
                 else:
                     ax.plot([p1[0], p2[0]], [p1[1], p2[1]], [p1[2], p2[2]], color=color, lw=lw, solid_capstyle="round")
+                if k == "pipe" and (e.get("is_riser") or (abs(p2[0] - p1[0]) < 0.05 and abs(p2[1] - p1[1]) < 0.05 and abs(p2[2] - p1[2]) > 0.5)):
+                    # v2.7：立管端部加圆点，突出跨层立管位置（GQI 平面圆圈对应）
+                    ax.scatter([p1[0]], [p1[1]], [p1[2]], color=color, s=22, depthshade=False)
+                    ax.scatter([p2[0]], [p2[1]], [p2[2]], color=color, s=22, depthshade=False)
             elif k in {"duct", "cable_tray"}:
                 w = float(g.get("width_mm", 800 if k == "duct" else 300) or 300) / 1000.0
                 h = float(g.get("height_mm", 400 if k == "duct" else 100) or 100) / 1000.0
@@ -341,7 +346,7 @@ def _render_gqi(ax, model, *, dark: bool, font: Optional[str], title: Optional[s
     xmin, xmax, ymin, ymax, zmin, zmax = _bounds(all_for_bounds)
     _setup_ax(ax, model, (xmin, xmax), (ymin, ymax), (zmin - 0.2, zmax + 0.5), bg="#0b111b" if dark else "#f7f9fc", dark=dark, title=title, font=font)
     entries = []
-    for s in ("给水", "排水", "消防", "空调水", "空调风", "防排烟", "通风", "强电", "弱电", "火灾报警", "其他"):
+    for s in ("给水", "热水", "中水", "排水", "消防", "空调水", "采暖", "空调风", "防排烟", "通风", "强电", "弱电", "火灾报警", "其他"):
         if s in systems_present:
             entries.append((CN_LEGEND_GQI.get(s, s) if font else s, GQI_SYSTEM_COLORS.get(s, "#e5e7eb")))
     if "设备" in systems_present:

@@ -141,7 +141,11 @@ class TestBuildingModel(unittest.TestCase):
         # v2.1 Revit/广联达增强：类型、材料、洞口、机电系统、中文转义
         self.assertEqual(len(f.by_type("IfcOpeningElement")), 10)
         self.assertEqual(len(f.by_type("IfcRelVoidsElement")), 10)
-        self.assertEqual(len(f.by_type("IfcMaterial")), 5)
+        # v2.7：管材按中文管材名区分（给水用PP-R/排水用PVC-U/镀锌钢管/焊接钢管/PC阻燃塑料管...），不再合并为单一 steel
+        mats = {m.Name for m in f.by_type("IfcMaterial")}
+        self.assertEqual(len(mats), 9)
+        for mn in ("给水用PP-R", "排水用PVC-U", "镀锌钢管", "PC阻燃塑料管"):
+            self.assertIn(mn, mats)
         self.assertEqual(len(f.by_type("IfcDistributionSystem")), 9)
         self.assertEqual(len(f.by_type("IfcPipeSegment")), 23)
         self.assertEqual(len(f.by_type("IfcDuctSegment")), 4)

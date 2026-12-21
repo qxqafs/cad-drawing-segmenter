@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "cad-building-modeler/quantities",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "basis": "江西省2024清单计价规范、江西省2017定额",
     "region": "江西",
     "settings": {
@@ -3505,14 +3505,18 @@
       "masonry_m3": 0.0,
       "length_m": 7.2,
       "area_m2": 0.0,
-      "surface_m2": 1.1309733552923256,
-      "weight_kg": 25.034832000000005,
+      "surface_m2": 1.4250264276683302,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "给水管道长度 L=7.200m，DN50；表面积 π×0.050×7.200=1.131m²；钢管重 0.02466×(50-3)×3×7.200=25.03kg"
+        "给水管道 DN50（给水用PP-R，热熔连接）：长度 L=7.200m；外径D=63mm；表面积 π×0.0630×7.200=1.425m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 25.035,
+      "pipe_type": "给水用PP-R",
+      "connection": "热熔连接",
+      "diameter_label": "DN50",
+      "is_riser": true,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F1-PIPE-02": {
@@ -3522,14 +3526,18 @@
       "masonry_m3": 0.0,
       "length_m": 7.2,
       "area_m2": 0.0,
-      "surface_m2": 0.7238229473870884,
-      "weight_kg": 15.447024,
+      "surface_m2": 0.9047786842338605,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "给水管道长度 L=7.200m，DN32；表面积 π×0.032×7.200=0.724m²；钢管重 0.02466×(32-3)×3×7.200=15.45kg"
+        "给水管道 DN32（给水用PP-R，热熔连接）：长度 L=7.200m；外径D=40mm；表面积 π×0.0400×7.200=0.905m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 15.447,
+      "pipe_type": "给水用PP-R",
+      "connection": "热熔连接",
+      "diameter_label": "DN32",
+      "is_riser": true,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F1-PIPE-03": {
@@ -3540,13 +3548,17 @@
       "length_m": 7.2,
       "area_m2": 0.0,
       "surface_m2": 2.261946710584651,
-      "weight_kg": 51.667632,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "排水管道长度 L=7.200m，DN100；表面积 π×0.100×7.200=2.262m²；钢管重 0.02466×(100-3)×3×7.200=51.67kg"
+        "排水管道 DN100（排水用PVC-U，胶粘连接）：长度 L=7.200m；外径D=100mm；表面积 π×0.1000×7.200=2.262m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 51.668,
+      "pipe_type": "排水用PVC-U",
+      "connection": "胶粘连接",
+      "diameter_label": "DN100",
+      "is_riser": true,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F1-PIPE-04": {
@@ -3556,14 +3568,18 @@
       "masonry_m3": 0.0,
       "length_m": 4.0,
       "area_m2": 0.0,
-      "surface_m2": 0.6283185307179586,
-      "weight_kg": 13.908240000000003,
+      "surface_m2": 0.7916813487046279,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "给水管道长度 L=4.000m，DN50；表面积 π×0.050×4.000=0.628m²；钢管重 0.02466×(50-3)×3×4.000=13.91kg"
+        "给水管道 DN50（给水用PP-R，热熔连接）：长度 L=4.000m；外径D=63mm；表面积 π×0.0630×4.000=0.792m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 13.908,
+      "pipe_type": "给水用PP-R",
+      "connection": "热熔连接",
+      "diameter_label": "DN50",
+      "is_riser": false,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F1-PIPE-05": {
@@ -3573,14 +3589,18 @@
       "masonry_m3": 0.0,
       "length_m": 4.0,
       "area_m2": 0.0,
-      "surface_m2": 0.6283185307179586,
-      "weight_kg": 13.908240000000003,
+      "surface_m2": 0.7916813487046279,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "给水管道长度 L=4.000m，DN50；表面积 π×0.050×4.000=0.628m²；钢管重 0.02466×(50-3)×3×4.000=13.91kg"
+        "给水管道 DN50（给水用PP-R，热熔连接）：长度 L=4.000m；外径D=63mm；表面积 π×0.0630×4.000=0.792m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 13.908,
+      "pipe_type": "给水用PP-R",
+      "connection": "热熔连接",
+      "diameter_label": "DN50",
+      "is_riser": false,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F1-PIPE-06": {
@@ -3591,13 +3611,17 @@
       "length_m": 4.0,
       "area_m2": 0.0,
       "surface_m2": 1.2566370614359172,
-      "weight_kg": 28.70424,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "排水管道长度 L=4.000m，DN100；表面积 π×0.100×4.000=1.257m²；钢管重 0.02466×(100-3)×3×4.000=28.70kg"
+        "排水管道 DN100（排水用PVC-U，胶粘连接）：长度 L=4.000m；外径D=100mm；表面积 π×0.1000×4.000=1.257m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 28.704,
+      "pipe_type": "排水用PVC-U",
+      "connection": "胶粘连接",
+      "diameter_label": "DN100",
+      "is_riser": false,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F1-PIPE-07": {
@@ -3608,13 +3632,17 @@
       "length_m": 4.0,
       "area_m2": 0.0,
       "surface_m2": 1.2566370614359172,
-      "weight_kg": 28.70424,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "排水管道长度 L=4.000m，DN100；表面积 π×0.100×4.000=1.257m²；钢管重 0.02466×(100-3)×3×4.000=28.70kg"
+        "排水管道 DN100（排水用PVC-U，胶粘连接）：长度 L=4.000m；外径D=100mm；表面积 π×0.1000×4.000=1.257m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 28.704,
+      "pipe_type": "排水用PVC-U",
+      "connection": "胶粘连接",
+      "diameter_label": "DN100",
+      "is_riser": false,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F1-PIPE-08": {
@@ -3624,14 +3652,18 @@
       "masonry_m3": 0.0,
       "length_m": 12.0,
       "area_m2": 0.0,
-      "surface_m2": 3.7699111843077517,
-      "weight_kg": 86.11272,
+      "surface_m2": 4.30900848366376,
+      "weight_kg": 146.214072,
       "count": 1.0,
       "formulas": [
-        "消防管道长度 L=12.000m，DN100；表面积 π×0.100×12.000=3.770m²；钢管重 0.02466×(100-3)×3×12.000=86.11kg"
+        "消防管道 DN100（镀锌钢管，螺纹连接）：长度 L=12.000m；外径D=114.3mm、壁厚t=4.5mm（DN100）；表面积 π×0.1143×12.000=4.309m²；钢管重 0.02466×(114.3-4.5)×4.5×12.000=146.21kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 86.113,
+      "pipe_type": "镀锌钢管",
+      "connection": "螺纹连接",
+      "diameter_label": "DN100",
+      "is_riser": false,
+      "unit_weight_kg": 146.214,
       "unit": "m"
     },
     "F1-PIPE-09": {
@@ -3641,14 +3673,18 @@
       "masonry_m3": 0.0,
       "length_m": 8.0,
       "area_m2": 0.0,
-      "surface_m2": 2.5132741228718345,
-      "weight_kg": 57.40848,
+      "surface_m2": 2.872672322442507,
+      "weight_kg": 97.47604799999999,
       "count": 1.0,
       "formulas": [
-        "消防管道长度 L=8.000m，DN100；表面积 π×0.100×8.000=2.513m²；钢管重 0.02466×(100-3)×3×8.000=57.41kg"
+        "消防管道 DN100（镀锌钢管，螺纹连接）：长度 L=8.000m；外径D=114.3mm、壁厚t=4.5mm（DN100）；表面积 π×0.1143×8.000=2.873m²；钢管重 0.02466×(114.3-4.5)×4.5×8.000=97.48kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 57.408,
+      "pipe_type": "镀锌钢管",
+      "connection": "螺纹连接",
+      "diameter_label": "DN100",
+      "is_riser": false,
+      "unit_weight_kg": 97.476,
       "unit": "m"
     },
     "F1-VALVE-01": {
@@ -3675,14 +3711,18 @@
       "masonry_m3": 0.0,
       "length_m": 4.0,
       "area_m2": 0.0,
-      "surface_m2": 0.6283185307179586,
-      "weight_kg": 13.908240000000003,
+      "surface_m2": 0.7916813487046279,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "给水管道长度 L=4.000m，DN50；表面积 π×0.050×4.000=0.628m²；钢管重 0.02466×(50-3)×3×4.000=13.91kg"
+        "给水管道 DN50（给水用PP-R，热熔连接）：长度 L=4.000m；外径D=63mm；表面积 π×0.0630×4.000=0.792m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 13.908,
+      "pipe_type": "给水用PP-R",
+      "connection": "热熔连接",
+      "diameter_label": "DN50",
+      "is_riser": false,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F2-PIPE-02": {
@@ -3692,14 +3732,18 @@
       "masonry_m3": 0.0,
       "length_m": 4.0,
       "area_m2": 0.0,
-      "surface_m2": 0.6283185307179586,
-      "weight_kg": 13.908240000000003,
+      "surface_m2": 0.7916813487046279,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "给水管道长度 L=4.000m，DN50；表面积 π×0.050×4.000=0.628m²；钢管重 0.02466×(50-3)×3×4.000=13.91kg"
+        "给水管道 DN50（给水用PP-R，热熔连接）：长度 L=4.000m；外径D=63mm；表面积 π×0.0630×4.000=0.792m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 13.908,
+      "pipe_type": "给水用PP-R",
+      "connection": "热熔连接",
+      "diameter_label": "DN50",
+      "is_riser": false,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F2-PIPE-03": {
@@ -3710,13 +3754,17 @@
       "length_m": 4.0,
       "area_m2": 0.0,
       "surface_m2": 1.2566370614359172,
-      "weight_kg": 28.70424,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "排水管道长度 L=4.000m，DN100；表面积 π×0.100×4.000=1.257m²；钢管重 0.02466×(100-3)×3×4.000=28.70kg"
+        "排水管道 DN100（排水用PVC-U，胶粘连接）：长度 L=4.000m；外径D=100mm；表面积 π×0.1000×4.000=1.257m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 28.704,
+      "pipe_type": "排水用PVC-U",
+      "connection": "胶粘连接",
+      "diameter_label": "DN100",
+      "is_riser": false,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F2-PIPE-04": {
@@ -3727,13 +3775,17 @@
       "length_m": 4.0,
       "area_m2": 0.0,
       "surface_m2": 1.2566370614359172,
-      "weight_kg": 28.70424,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "排水管道长度 L=4.000m，DN100；表面积 π×0.100×4.000=1.257m²；钢管重 0.02466×(100-3)×3×4.000=28.70kg"
+        "排水管道 DN100（排水用PVC-U，胶粘连接）：长度 L=4.000m；外径D=100mm；表面积 π×0.1000×4.000=1.257m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 28.704,
+      "pipe_type": "排水用PVC-U",
+      "connection": "胶粘连接",
+      "diameter_label": "DN100",
+      "is_riser": false,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F2-PIPE-05": {
@@ -3743,14 +3795,18 @@
       "masonry_m3": 0.0,
       "length_m": 12.0,
       "area_m2": 0.0,
-      "surface_m2": 3.7699111843077517,
-      "weight_kg": 86.11272,
+      "surface_m2": 4.30900848366376,
+      "weight_kg": 146.214072,
       "count": 1.0,
       "formulas": [
-        "消防管道长度 L=12.000m，DN100；表面积 π×0.100×12.000=3.770m²；钢管重 0.02466×(100-3)×3×12.000=86.11kg"
+        "消防管道 DN100（镀锌钢管，螺纹连接）：长度 L=12.000m；外径D=114.3mm、壁厚t=4.5mm（DN100）；表面积 π×0.1143×12.000=4.309m²；钢管重 0.02466×(114.3-4.5)×4.5×12.000=146.21kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 86.113,
+      "pipe_type": "镀锌钢管",
+      "connection": "螺纹连接",
+      "diameter_label": "DN100",
+      "is_riser": false,
+      "unit_weight_kg": 146.214,
       "unit": "m"
     },
     "F2-PIPE-06": {
@@ -3760,14 +3816,18 @@
       "masonry_m3": 0.0,
       "length_m": 8.0,
       "area_m2": 0.0,
-      "surface_m2": 2.5132741228718345,
-      "weight_kg": 57.40848,
+      "surface_m2": 2.872672322442507,
+      "weight_kg": 97.47604799999999,
       "count": 1.0,
       "formulas": [
-        "消防管道长度 L=8.000m，DN100；表面积 π×0.100×8.000=2.513m²；钢管重 0.02466×(100-3)×3×8.000=57.41kg"
+        "消防管道 DN100（镀锌钢管，螺纹连接）：长度 L=8.000m；外径D=114.3mm、壁厚t=4.5mm（DN100）；表面积 π×0.1143×8.000=2.873m²；钢管重 0.02466×(114.3-4.5)×4.5×8.000=97.48kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 57.408,
+      "pipe_type": "镀锌钢管",
+      "connection": "螺纹连接",
+      "diameter_label": "DN100",
+      "is_riser": false,
+      "unit_weight_kg": 97.476,
       "unit": "m"
     },
     "F2-PIPE-07": {
@@ -3777,14 +3837,18 @@
       "masonry_m3": 0.0,
       "length_m": 8.0,
       "area_m2": 0.0,
-      "surface_m2": 0.8042477193189871,
-      "weight_kg": 17.16336,
+      "surface_m2": 1.0053096491487339,
+      "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "给水管道长度 L=8.000m，DN32；表面积 π×0.032×8.000=0.804m²；钢管重 0.02466×(32-3)×3×8.000=17.16kg"
+        "给水管道 DN32（给水用PP-R，热熔连接）：长度 L=8.000m；外径D=40mm；表面积 π×0.0400×8.000=1.005m²；非钢管按plastic不计钢管重"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 17.163,
+      "pipe_type": "给水用PP-R",
+      "connection": "热熔连接",
+      "diameter_label": "DN32",
+      "is_riser": false,
+      "unit_weight_kg": 0.0,
       "unit": "m"
     },
     "F1-PIPE-10": {
@@ -3794,14 +3858,18 @@
       "masonry_m3": 0.0,
       "length_m": 8.0,
       "area_m2": 0.0,
-      "surface_m2": 1.6336281798666923,
-      "weight_kg": 36.69408,
+      "surface_m2": 1.912601607505466,
+      "weight_kg": 56.895552,
       "count": 1.0,
       "formulas": [
-        "消防管道长度 L=8.000m，DN65；表面积 π×0.065×8.000=1.634m²；钢管重 0.02466×(65-3)×3×8.000=36.69kg"
+        "消防管道 DN65（镀锌钢管，螺纹连接）：长度 L=8.000m；外径D=76.1mm、壁厚t=4mm（DN65）；表面积 π×0.0761×8.000=1.913m²；钢管重 0.02466×(76.1-4)×4×8.000=56.90kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 36.694,
+      "pipe_type": "镀锌钢管",
+      "connection": "螺纹连接",
+      "diameter_label": "DN65",
+      "is_riser": false,
+      "unit_weight_kg": 56.896,
       "unit": "m"
     },
     "F1-EQ-01": {
@@ -3832,9 +3900,11 @@
       "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "电气配管 PC25，L=5.800m；穿线 3×5.800=17.400m"
+        "电气配管 PC25（PC阻燃塑料管），L=5.800m；穿线 3×5.800=17.400m"
       ],
       "rebar_details": [],
+      "conduit_type": "PC",
+      "connection": "套管粘接",
       "wire_length_m": 17.400000000000002,
       "unit_weight_kg": 0.0,
       "unit": "m"
@@ -3884,9 +3954,11 @@
       "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "电气配管 PC25，L=8.000m；穿线 3×8.000=24.000m"
+        "电气配管 PC25（PC阻燃塑料管），L=8.000m；穿线 3×8.000=24.000m"
       ],
       "rebar_details": [],
+      "conduit_type": "PC",
+      "connection": "套管粘接",
       "wire_length_m": 24.0,
       "unit_weight_kg": 0.0,
       "unit": "m"
@@ -3936,9 +4008,11 @@
       "weight_kg": 0.0,
       "count": 1.0,
       "formulas": [
-        "电气配管 PC25，L=8.000m；穿线 3×8.000=24.000m"
+        "电气配管 PC25（PC阻燃塑料管），L=8.000m；穿线 3×8.000=24.000m"
       ],
       "rebar_details": [],
+      "conduit_type": "PC",
+      "connection": "套管粘接",
       "wire_length_m": 24.0,
       "unit_weight_kg": 0.0,
       "unit": "m"
@@ -3984,14 +4058,18 @@
       "masonry_m3": 0.0,
       "length_m": 7.2,
       "area_m2": 0.0,
-      "surface_m2": 1.809557368467721,
-      "weight_kg": 41.014512,
+      "surface_m2": 2.010870625709755,
+      "weight_kg": 60.29665920000001,
       "count": 1.0,
       "formulas": [
-        "空调水管道长度 L=7.200m，DN80；表面积 π×0.080×7.200=1.810m²；钢管重 0.02466×(80-3)×3×7.200=41.01kg"
+        "空调水管道 DN80（焊接钢管，焊接连接）：长度 L=7.200m；外径D=88.9mm、壁厚t=4mm（DN80）；表面积 π×0.0889×7.200=2.011m²；钢管重 0.02466×(88.9-4)×4×7.200=60.30kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 41.015,
+      "pipe_type": "焊接钢管",
+      "connection": "焊接连接",
+      "diameter_label": "DN80",
+      "is_riser": true,
+      "unit_weight_kg": 60.297,
       "unit": "m"
     },
     "F1-PIPE-12": {
@@ -4001,14 +4079,18 @@
       "masonry_m3": 0.0,
       "length_m": 7.2,
       "area_m2": 0.0,
-      "surface_m2": 1.1309733552923256,
-      "weight_kg": 25.034832000000005,
+      "surface_m2": 1.3639538664825444,
+      "weight_kg": 38.1204144,
       "count": 1.0,
       "formulas": [
-        "空调水管道长度 L=7.200m，DN50；表面积 π×0.050×7.200=1.131m²；钢管重 0.02466×(50-3)×3×7.200=25.03kg"
+        "空调水管道 DN50（焊接钢管，焊接连接）：长度 L=7.200m；外径D=60.3mm、壁厚t=3.8mm（DN50）；表面积 π×0.0603×7.200=1.364m²；钢管重 0.02466×(60.3-3.8)×3.8×7.200=38.12kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 25.035,
+      "pipe_type": "焊接钢管",
+      "connection": "焊接连接",
+      "diameter_label": "DN50",
+      "is_riser": true,
+      "unit_weight_kg": 38.12,
       "unit": "m"
     },
     "F1-PIPE-13": {
@@ -4018,14 +4100,18 @@
       "masonry_m3": 0.0,
       "length_m": 12.0,
       "area_m2": 0.0,
-      "surface_m2": 3.0159289474462017,
-      "weight_kg": 68.35752,
+      "surface_m2": 3.3514510428495914,
+      "weight_kg": 100.49443200000002,
       "count": 1.0,
       "formulas": [
-        "空调水管道长度 L=12.000m，DN80；表面积 π×0.080×12.000=3.016m²；钢管重 0.02466×(80-3)×3×12.000=68.36kg"
+        "空调水管道 DN80（焊接钢管，焊接连接）：长度 L=12.000m；外径D=88.9mm、壁厚t=4mm（DN80）；表面积 π×0.0889×12.000=3.351m²；钢管重 0.02466×(88.9-4)×4×12.000=100.49kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 68.358,
+      "pipe_type": "焊接钢管",
+      "connection": "焊接连接",
+      "diameter_label": "DN80",
+      "is_riser": false,
+      "unit_weight_kg": 100.494,
       "unit": "m"
     },
     "F1-PIPE-14": {
@@ -4035,14 +4121,18 @@
       "masonry_m3": 0.0,
       "length_m": 8.0,
       "area_m2": 0.0,
-      "surface_m2": 2.0106192982974678,
-      "weight_kg": 45.57168,
+      "surface_m2": 2.234300695233061,
+      "weight_kg": 66.996288,
       "count": 1.0,
       "formulas": [
-        "空调水管道长度 L=8.000m，DN80；表面积 π×0.080×8.000=2.011m²；钢管重 0.02466×(80-3)×3×8.000=45.57kg"
+        "空调水管道 DN80（焊接钢管，焊接连接）：长度 L=8.000m；外径D=88.9mm、壁厚t=4mm（DN80）；表面积 π×0.0889×8.000=2.234m²；钢管重 0.02466×(88.9-4)×4×8.000=67.00kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 45.572,
+      "pipe_type": "焊接钢管",
+      "connection": "焊接连接",
+      "diameter_label": "DN80",
+      "is_riser": false,
+      "unit_weight_kg": 66.996,
       "unit": "m"
     },
     "F1-PIPE-15": {
@@ -4052,14 +4142,18 @@
       "masonry_m3": 0.0,
       "length_m": 8.0,
       "area_m2": 0.0,
-      "surface_m2": 1.2566370614359172,
-      "weight_kg": 27.816480000000006,
+      "surface_m2": 1.515504296091716,
+      "weight_kg": 42.356016000000004,
       "count": 1.0,
       "formulas": [
-        "空调水管道长度 L=8.000m，DN50；表面积 π×0.050×8.000=1.257m²；钢管重 0.02466×(50-3)×3×8.000=27.82kg"
+        "空调水管道 DN50（焊接钢管，焊接连接）：长度 L=8.000m；外径D=60.3mm、壁厚t=3.8mm（DN50）；表面积 π×0.0603×8.000=1.516m²；钢管重 0.02466×(60.3-3.8)×3.8×8.000=42.36kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 27.816,
+      "pipe_type": "焊接钢管",
+      "connection": "焊接连接",
+      "diameter_label": "DN50",
+      "is_riser": false,
+      "unit_weight_kg": 42.356,
       "unit": "m"
     },
     "F2-PIPE-08": {
@@ -4069,14 +4163,18 @@
       "masonry_m3": 0.0,
       "length_m": 12.0,
       "area_m2": 0.0,
-      "surface_m2": 3.0159289474462017,
-      "weight_kg": 68.35752,
+      "surface_m2": 3.3514510428495914,
+      "weight_kg": 100.49443200000002,
       "count": 1.0,
       "formulas": [
-        "空调水管道长度 L=12.000m，DN80；表面积 π×0.080×12.000=3.016m²；钢管重 0.02466×(80-3)×3×12.000=68.36kg"
+        "空调水管道 DN80（焊接钢管，焊接连接）：长度 L=12.000m；外径D=88.9mm、壁厚t=4mm（DN80）；表面积 π×0.0889×12.000=3.351m²；钢管重 0.02466×(88.9-4)×4×12.000=100.49kg"
       ],
       "rebar_details": [],
-      "unit_weight_kg": 68.358,
+      "pipe_type": "焊接钢管",
+      "connection": "焊接连接",
+      "diameter_label": "DN80",
+      "is_riser": false,
+      "unit_weight_kg": 100.494,
       "unit": "m"
     },
     "F1-EQ-03": {
@@ -4207,11 +4305,11 @@
       "masonry_m3": 47.658,
       "length_m": 572.2,
       "area_m2": 599.44,
-      "surface_m2": 116.1,
-      "weight_kg": 1334.167,
+      "surface_m2": 121.094,
+      "weight_kg": 1407.549,
       "count": 51.0,
       "wire_length_m": 65.4,
-      "steel_mass_kg": 16637.941
+      "steel_mass_kg": 16711.323
     },
     "by_storey": {
       "BASE": {
@@ -4234,11 +4332,11 @@
         "masonry_m3": 23.934,
         "length_m": 317.0,
         "area_m2": 319.12,
-        "surface_m2": 83.027,
-        "weight_kg": 906.86,
+        "surface_m2": 86.259,
+        "weight_kg": 950.324,
         "count": 33.0,
         "wire_length_m": 41.4,
-        "steel_mass_kg": 8108.884
+        "steel_mass_kg": 8152.349
       },
       "F2": {
         "concrete_m3": 42.6,
@@ -4247,11 +4345,11 @@
         "masonry_m3": 23.724,
         "length_m": 235.2,
         "area_m2": 280.32,
-        "surface_m2": 33.073,
-        "weight_kg": 427.307,
+        "surface_m2": 34.835,
+        "weight_kg": 457.225,
         "count": 18.0,
         "wire_length_m": 24.0,
-        "steel_mass_kg": 6841.934
+        "steel_mass_kg": 6871.852
       }
     },
     "by_category": {
@@ -4319,10 +4417,10 @@
         "length_m": 23.2,
         "area_m2": 0.0,
         "surface_m2": 7.288,
-        "weight_kg": 166.485,
+        "weight_kg": 0.0,
         "count": 5.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 166.485,
+        "steel_mass_kg": 0.0,
         "count_elements": 5
       },
       "暖通设备": {
@@ -4388,11 +4486,11 @@
         "masonry_m3": 0.0,
         "length_m": 48.0,
         "area_m2": 0.0,
-        "surface_m2": 14.2,
-        "weight_kg": 323.736,
+        "surface_m2": 16.276,
+        "weight_kg": 544.276,
         "count": 5.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 323.736,
+        "steel_mass_kg": 544.276,
         "count_elements": 5
       },
       "消防设备": {
@@ -4486,11 +4584,11 @@
         "masonry_m3": 0.0,
         "length_m": 54.4,
         "area_m2": 0.0,
-        "surface_m2": 12.24,
-        "weight_kg": 276.153,
+        "surface_m2": 13.828,
+        "weight_kg": 408.758,
         "count": 6.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 276.153,
+        "steel_mass_kg": 408.758,
         "count_elements": 6
       },
       "空调风管": {
@@ -4528,11 +4626,11 @@
         "masonry_m3": 0.0,
         "length_m": 38.4,
         "area_m2": 0.0,
-        "surface_m2": 5.172,
-        "weight_kg": 113.278,
+        "surface_m2": 6.502,
+        "weight_kg": 0.0,
         "count": 7.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 113.278,
+        "steel_mass_kg": 0.0,
         "count_elements": 7
       },
       "配电箱": {
@@ -4614,11 +4712,11 @@
         "masonry_m3": 0.0,
         "length_m": 241.8,
         "area_m2": 77.2,
-        "surface_m2": 116.1,
-        "weight_kg": 1334.167,
+        "surface_m2": 121.094,
+        "weight_kg": 1407.549,
         "count": 41.0,
         "wire_length_m": 65.4,
-        "steel_mass_kg": 1334.167,
+        "steel_mass_kg": 1407.549,
         "count_elements": 41
       },
       "structure": {
@@ -4634,6 +4732,74 @@
         "wire_length_m": 0.0,
         "steel_mass_kg": 15303.774,
         "count_elements": 91
+      }
+    },
+    "mep_by_pipe_type": {
+      "给水用PP-R": {
+        "count": 7,
+        "length_m": 38.4,
+        "surface_m2": 6.502,
+        "weight_kg": 0.0,
+        "riser_count": 2,
+        "riser_length_m": 14.4
+      },
+      "排水用PVC-U": {
+        "count": 5,
+        "length_m": 23.2,
+        "surface_m2": 7.288,
+        "weight_kg": 0.0,
+        "riser_count": 1,
+        "riser_length_m": 7.2
+      },
+      "镀锌钢管": {
+        "count": 5,
+        "length_m": 48.0,
+        "surface_m2": 16.276,
+        "weight_kg": 544.276,
+        "riser_count": 0,
+        "riser_length_m": 0.0
+      },
+      "焊接钢管": {
+        "count": 6,
+        "length_m": 54.4,
+        "surface_m2": 13.828,
+        "weight_kg": 408.758,
+        "riser_count": 2,
+        "riser_length_m": 14.4
+      }
+    },
+    "mep_by_connection": {
+      "热熔连接": {
+        "count": 7,
+        "length_m": 38.4,
+        "surface_m2": 6.502,
+        "weight_kg": 0.0,
+        "riser_count": 2,
+        "riser_length_m": 14.4
+      },
+      "胶粘连接": {
+        "count": 5,
+        "length_m": 23.2,
+        "surface_m2": 7.288,
+        "weight_kg": 0.0,
+        "riser_count": 1,
+        "riser_length_m": 7.2
+      },
+      "螺纹连接": {
+        "count": 5,
+        "length_m": 48.0,
+        "surface_m2": 16.276,
+        "weight_kg": 544.276,
+        "riser_count": 0,
+        "riser_length_m": 0.0
+      },
+      "焊接连接": {
+        "count": 6,
+        "length_m": 54.4,
+        "surface_m2": 13.828,
+        "weight_kg": 408.758,
+        "riser_count": 2,
+        "riser_length_m": 14.4
       }
     }
   }

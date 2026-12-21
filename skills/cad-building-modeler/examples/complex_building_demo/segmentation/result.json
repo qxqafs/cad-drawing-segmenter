@@ -2,9 +2,9 @@
   "meta": {
     "tool": "cad-drawing-segmenter",
     "version": "1.3.0",
-    "generated_at": "2026-12-21 04:11:36",
-    "file_name": "complex_building_demo.dxf",
-    "input_path": "/tmp/regen_v24/complex_building_demo.dxf",
+    "generated_at": "2026-12-21 12:57:34",
+    "file_name": "input.dxf",
+    "input_path": "/tmp/v27_examples/complex_building_demo/input.dxf",
     "dxf_version": "AC1024",
     "insunits": 4,
     "sheet_count": 63,
@@ -2141,8 +2141,8 @@
         60000.0,
         -296000.0
       ],
-      "entity_count": 58,
-      "text_count": 31,
+      "entity_count": 66,
+      "text_count": 35,
       "layers": [
         "图框",
         "图签",
@@ -2190,8 +2190,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 58,
-          "texts": 31,
+          "entities": 66,
+          "texts": 35,
           "layers": 8,
           "blocks": 0
         },
@@ -2249,8 +2249,8 @@
         128000.0,
         -296000.0
       ],
-      "entity_count": 52,
-      "text_count": 28,
+      "entity_count": 56,
+      "text_count": 30,
       "layers": [
         "图框",
         "图签",
@@ -2297,8 +2297,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 52,
-          "texts": 28,
+          "entities": 56,
+          "texts": 30,
           "layers": 7,
           "blocks": 0
         },
@@ -2352,8 +2352,8 @@
         196000.0,
         -296000.0
       ],
-      "entity_count": 53,
-      "text_count": 28,
+      "entity_count": 55,
+      "text_count": 29,
       "layers": [
         "图框",
         "图签",
@@ -2399,8 +2399,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 53,
-          "texts": 28,
+          "entities": 55,
+          "texts": 29,
           "layers": 6,
           "blocks": 0
         },
@@ -3078,8 +3078,8 @@
         60000.0,
         -440000.0
       ],
-      "entity_count": 57,
-      "text_count": 30,
+      "entity_count": 65,
+      "text_count": 34,
       "layers": [
         "图框",
         "图签",
@@ -3126,8 +3126,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 57,
-          "texts": 30,
+          "entities": 65,
+          "texts": 34,
           "layers": 7,
           "blocks": 0
         },
@@ -3181,8 +3181,8 @@
         128000.0,
         -440000.0
       ],
-      "entity_count": 52,
-      "text_count": 28,
+      "entity_count": 56,
+      "text_count": 30,
       "layers": [
         "图框",
         "图签",
@@ -3229,8 +3229,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 52,
-          "texts": 28,
+          "entities": 56,
+          "texts": 30,
           "layers": 7,
           "blocks": 0
         },
@@ -3284,8 +3284,8 @@
         196000.0,
         -440000.0
       ],
-      "entity_count": 53,
-      "text_count": 28,
+      "entity_count": 55,
+      "text_count": 29,
       "layers": [
         "图框",
         "图签",
@@ -3331,8 +3331,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 53,
-          "texts": 28,
+          "entities": 55,
+          "texts": 29,
           "layers": 6,
           "blocks": 0
         },
@@ -4010,8 +4010,8 @@
         60000.0,
         -584000.0
       ],
-      "entity_count": 57,
-      "text_count": 30,
+      "entity_count": 65,
+      "text_count": 34,
       "layers": [
         "图框",
         "图签",
@@ -4060,8 +4060,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 57,
-          "texts": 30,
+          "entities": 65,
+          "texts": 34,
           "layers": 7,
           "blocks": 0
         },
@@ -4115,8 +4115,8 @@
         128000.0,
         -584000.0
       ],
-      "entity_count": 51,
-      "text_count": 27,
+      "entity_count": 55,
+      "text_count": 29,
       "layers": [
         "图框",
         "图签",
@@ -4162,8 +4162,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 51,
-          "texts": 27,
+          "entities": 55,
+          "texts": 29,
           "layers": 6,
           "blocks": 0
         },
@@ -4213,8 +4213,8 @@
         196000.0,
         -584000.0
       ],
-      "entity_count": 53,
-      "text_count": 28,
+      "entity_count": 55,
+      "text_count": 29,
       "layers": [
         "图框",
         "图签",
@@ -4262,8 +4262,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 53,
-          "texts": 28,
+          "entities": 55,
+          "texts": 29,
           "layers": 6,
           "blocks": 0
         },
@@ -4941,8 +4941,8 @@
         60000.0,
         -728000.0
       ],
-      "entity_count": 57,
-      "text_count": 30,
+      "entity_count": 65,
+      "text_count": 34,
       "layers": [
         "图框",
         "图签",
@@ -4991,8 +4991,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 57,
-          "texts": 30,
+          "entities": 65,
+          "texts": 34,
           "layers": 7,
           "blocks": 0
         },
@@ -5046,8 +5046,8 @@
         128000.0,
         -728000.0
       ],
-      "entity_count": 51,
-      "text_count": 27,
+      "entity_count": 55,
+      "text_count": 29,
       "layers": [
         "图框",
         "图签",
@@ -5093,8 +5093,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 51,
-          "texts": 27,
+          "entities": 55,
+          "texts": 29,
           "layers": 6,
           "blocks": 0
         },
@@ -5144,8 +5144,8 @@
         196000.0,
         -728000.0
       ],
-      "entity_count": 53,
-      "text_count": 28,
+      "entity_count": 55,
+      "text_count": 29,
       "layers": [
         "图框",
         "图签",
@@ -5193,8 +5193,8 @@
         ],
         "source": "frame:rectangle",
         "stats": {
-          "entities": 53,
-          "texts": 28,
+          "entities": 55,
+          "texts": 29,
           "layers": 6,
           "blocks": 0
         },
@@ -5884,23 +5884,25 @@
         "GQI-排水"
       ],
       "blocks": [],
-      "export_file": "segments/58_给排水_地下1层_给水系统图.dxf",
+      "export_file": "segments/58_给排水_通用（不区分楼层）_给水系统图.dxf",
       "classification": {
         "discipline": "给排水",
         "title": "给水系统图",
         "drawing_type": "给水系统图",
         "drawing_type_code": "plumb_dynamic",
         "element": "给水",
-        "floor": "地下1层",
-        "floor_key": "-1",
-        "floor_kind": "basement",
-        "floor_source": "正文",
-        "floor_sort": -1.0,
+        "floor": "通用（不区分楼层）",
+        "floor_key": "通用",
+        "floor_kind": "universal",
+        "floor_source": "图种推断",
+        "floor_sort": 200,
         "floor_standard_range": null,
         "building": null,
         "drawing_no": "水施-90",
         "scale": "1:100",
-        "elevations": [],
+        "elevations": [
+          "0.000"
+        ],
         "fields": {
           "图名": "给水系统图",
           "图号": "水施-90",
@@ -5915,7 +5917,7 @@
           "② 图名判定：图签字段“图名”='给水系统图'（最高优先级）",
           "③ 专业判定：给排水（得分 19.0；图签专业字段='给排水'(+5)；图号前缀 '水施-90' 命中 给排水(+4)；图名关键词 ['给水', '给水系统'](+6)；正文关键词 ['给排水', '给水', '排水', '水施', '给水系统'](+2.4)；图层/块名关键词 ['给水', '排水'](+1.6)）",
           "④ 图种规则：图名/正文命中 plumb_dynamic（匹配 '给水系统图'，来源=图名，加权分 70.0）→ 给水系统图，构件=给水",
-          "⑤ 楼层判定：'B1' → 地下1层（来源：正文；类型：basement）",
+          "⑤ 楼层判定：系统图/原理图跨楼层表达，不按楼层出图 → 通用（推断）",
           "⑥ 冲突检查：未发现冲突；置信度=0.95（高）"
         ],
         "source": "frame:rectangle",
@@ -6002,7 +6004,9 @@
         "building": null,
         "drawing_no": "水施-91",
         "scale": "1:100",
-        "elevations": [],
+        "elevations": [
+          "0.000"
+        ],
         "fields": {
           "图名": "排水系统图",
           "图号": "水施-91",
@@ -6100,7 +6104,9 @@
         "building": null,
         "drawing_no": "水施-92",
         "scale": "1:100",
-        "elevations": [],
+        "elevations": [
+          "0.000"
+        ],
         "fields": {
           "图名": "消防系统图",
           "图号": "水施-92",
@@ -6198,7 +6204,9 @@
         "building": null,
         "drawing_no": "暖施-90",
         "scale": "1:100",
-        "elevations": [],
+        "elevations": [
+          "0.000"
+        ],
         "fields": {
           "图名": "空调水系统图",
           "图号": "暖施-90",
@@ -6462,12 +6470,12 @@
   "relations": {
     "summary": {
       "links": {
-        "system_plan": 14
+        "system_plan": 15
       },
-      "link_total": 14,
-      "weak_links": 2,
-      "missing": 1,
-      "missing_warn": 1,
+      "link_total": 15,
+      "weak_links": 3,
+      "missing": 0,
+      "missing_warn": 0,
       "consistency": {
         "pass": 0,
         "mismatch": 0,
@@ -6479,7 +6487,7 @@
         "detail_sheets": 0,
         "plan_sheets": 36,
         "links": {
-          "system_plan": 14,
+          "system_plan": 15,
           "install_detail_plan": 0,
           "system_detail": 0
         },
@@ -6491,6 +6499,23 @@
     "links": [
       {
         "link_id": "L01",
+        "type": "system_plan",
+        "from_sheet": 58,
+        "to_sheet": 22,
+        "from_title": "给水系统图",
+        "to_title": "一层给排水平面图",
+        "status": "weak",
+        "confidence": 0.55,
+        "keys": [],
+        "evidence": [
+          "同专业：给排水（系统图 ↔ 平面图）",
+          "楼层：系统图=通用（不区分楼层） / 平面图=1层",
+          "未发现共同的立管/回路/设备编号，只能按同专业+楼层做弱关联，需人工核对",
+          "子系统：系统图=给水，平面图=给水/排水"
+        ]
+      },
+      {
+        "link_id": "L02",
         "type": "system_plan",
         "from_sheet": 59,
         "to_sheet": 22,
@@ -6507,7 +6532,7 @@
         ]
       },
       {
-        "link_id": "L02",
+        "link_id": "L03",
         "type": "system_plan",
         "from_sheet": 60,
         "to_sheet": 23,
@@ -6524,7 +6549,7 @@
         ]
       },
       {
-        "link_id": "L03",
+        "link_id": "L04",
         "type": "system_plan",
         "from_sheet": 61,
         "to_sheet": 25,
@@ -6542,7 +6567,7 @@
         ]
       },
       {
-        "link_id": "L04",
+        "link_id": "L05",
         "type": "system_plan",
         "from_sheet": 61,
         "to_sheet": 34,
@@ -6560,7 +6585,7 @@
         ]
       },
       {
-        "link_id": "L05",
+        "link_id": "L06",
         "type": "system_plan",
         "from_sheet": 61,
         "to_sheet": 43,
@@ -6578,7 +6603,7 @@
         ]
       },
       {
-        "link_id": "L06",
+        "link_id": "L07",
         "type": "system_plan",
         "from_sheet": 61,
         "to_sheet": 52,
@@ -6596,7 +6621,7 @@
         ]
       },
       {
-        "link_id": "L07",
+        "link_id": "L08",
         "type": "system_plan",
         "from_sheet": 62,
         "to_sheet": 28,
@@ -6617,7 +6642,7 @@
         ]
       },
       {
-        "link_id": "L08",
+        "link_id": "L09",
         "type": "system_plan",
         "from_sheet": 62,
         "to_sheet": 37,
@@ -6638,7 +6663,7 @@
         ]
       },
       {
-        "link_id": "L09",
+        "link_id": "L10",
         "type": "system_plan",
         "from_sheet": 62,
         "to_sheet": 46,
@@ -6659,7 +6684,7 @@
         ]
       },
       {
-        "link_id": "L10",
+        "link_id": "L11",
         "type": "system_plan",
         "from_sheet": 62,
         "to_sheet": 55,
@@ -6680,7 +6705,7 @@
         ]
       },
       {
-        "link_id": "L11",
+        "link_id": "L12",
         "type": "system_plan",
         "from_sheet": 63,
         "to_sheet": 30,
@@ -6699,7 +6724,7 @@
         ]
       },
       {
-        "link_id": "L12",
+        "link_id": "L13",
         "type": "system_plan",
         "from_sheet": 63,
         "to_sheet": 39,
@@ -6718,7 +6743,7 @@
         ]
       },
       {
-        "link_id": "L13",
+        "link_id": "L14",
         "type": "system_plan",
         "from_sheet": 63,
         "to_sheet": 48,
@@ -6737,7 +6762,7 @@
         ]
       },
       {
-        "link_id": "L14",
+        "link_id": "L15",
         "type": "system_plan",
         "from_sheet": 63,
         "to_sheet": 57,
@@ -6756,15 +6781,7 @@
         ]
       }
     ],
-    "missing": [
-      {
-        "type": "system_plan_missing",
-        "severity": "warn",
-        "sheet_id": 58,
-        "expected": "给排水平面图",
-        "evidence": "“#58 给水系统图”是给排水系统图，但整套图纸中未找到同专业平面图"
-      }
-    ],
+    "missing": [],
     "consistency": [],
     "install": {
       "summary": {
@@ -6772,7 +6789,7 @@
         "detail_sheets": 0,
         "plan_sheets": 36,
         "links": {
-          "system_plan": 14,
+          "system_plan": 15,
           "install_detail_plan": 0,
           "system_detail": 0
         },

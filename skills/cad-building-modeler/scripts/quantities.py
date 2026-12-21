@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-quantities.py — 从参数化建筑模型计算土建/钢筋/模板/安装工程量（v2.6.0）
+quantities.py — 从参数化建筑模型计算土建/钢筋/模板/安装工程量（v2.7.0）
 
 计算口径为“参数化估算/建模核对量”，公式全部显式写入 q["formulas"] 便于溯源：
   - 混凝土体积 V = 截面面积 × 长度/高度；墙/板扣减同楼层宿主洞口。
@@ -9,7 +9,9 @@ quantities.py — 从参数化建筑模型计算土建/钢筋/模板/安装工�
   - 钢筋：纵筋长度=构件长度+2×35d（锚固）；箍筋弯钩=2×11.9d，端部加密区长度：
        柱 max(0.5, H/6) 两端；梁 max(0.5, 1.5×梁高) 两端；箍筋肢数按标注 (n)。
     理论重量 kg/m = 0.00617 × d²。
-  - 给排水/消防/空调水管道：长度按三维中心线；表面积 πDL；钢管重量 0.02466×(D-t)×t。
+  - 给排水/消防/空调水管道：长度按三维中心线；表面积按外径 π×D外×L；
+    钢管重量 0.02466×(D外-t)×t×L（D外 取管材外径，不再把公称直径 DN 当外径）；
+    塑料管/铸铁管不计钢管重，按材质分列。
   - 风管：展开面积 2×(宽+高)×L；镀锌钢板按 0.75mm 厚估算重量。
   - 桥架/配管：长度；配管按 wires 根数计算电线长度。
   - 设备/阀门/门窗：按数量（门窗另计面积）。
@@ -22,6 +24,7 @@ import re
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Tuple
 
+import mep_rules
 from model_schema import (
     CATEGORY_MAP,
     KIND_CN,
@@ -213,19 +216,43 @@ def quantities_for_element(e: Dict[str, Any], settings: Dict[str, Any],
         q["formulas"].append(f"{cat} {w}×{h}={w*h:.3f}m²，1 樘")
     elif kind == "pipe":
         L = segment_length_3d(g)
-        D = g.get("diameter_mm", 100.0)
+        dn = float(g.get("diameter_mm", 100.0) or 100.0)
+        label = mep_rules.spec_label(e)
+        outer = g.get("outer_diameter_mm")
+        th = g.get("wall_thickness_mm")
+        # 兼容未规范化模型：按系统/管径标注回算外径、壁厚与连接方式
+        if outer is None:
+            attrs = mep_rules.resolve_pipe_attributes(e.get("system", ""), e.get("subsystem", ""), label)
+            if attrs:
+                outer = attrs.get("outer_diameter_mm")
+                if th is None:
+                    th = attrs.get("wall_thickness_mm")
+        outer_f = float(outer or dn)
         q["length_m"] = L
-        q["surface_m2"] = math.pi * D / 1000.0 * L
+        q["surface_m2"] = math.pi * outer_f / 1000.0 * L
         q["count"] = 1.0
+        q["pipe_type"] = e.get("pipe_type") or e.get("material_cn") or e.get("material", "")
+        q["connection"] = e.get("connection", "")
+        q["diameter_label"] = label
+        q["is_riser"] = bool(mep_rules.is_riser(e))
         mat = str(e.get("material", "steel"))
-        if any(k in mat for k in ("steel", "钢", "镀锌")):
-            th = g.get("wall_thickness_mm", settings.get("steel_pipe_thickness_mm", 3.0))
-            wgt = 0.02466 * (D - th) * th * L
+        mg = str(e.get("material_group") or "")
+        is_steel = mg in ("steel", "steel_galvanized", "steel_plastic") or (
+            not mg and any(k in mat.lower() for k in ("steel", "钢", "镀锌")))
+        if is_steel:
+            th_f = float(th if th is not None else settings.get("steel_pipe_thickness_mm", 3.0))
+            wgt = 0.02466 * (outer_f - th_f) * th_f * L
             q["weight_kg"] = wgt
-            q["formulas"].append(f"{cat}长度 L={L:.3f}m，DN{D:g}；表面积 π×{D/1000:.3f}×{L:.3f}={q['surface_m2']:.3f}m²；"
-                                 f"钢管重 0.02466×({D:g}-{th:g})×{th:g}×{L:.3f}={wgt:.2f}kg")
+            q["formulas"].append(
+                f"{cat} {label}（{q['pipe_type']}，{q['connection']}）：长度 L={L:.3f}m；"
+                f"外径D={outer_f:g}mm、壁厚t={th_f:g}mm（DN{dn:g}）；"
+                f"表面积 π×{outer_f/1000:.4f}×{L:.3f}={q['surface_m2']:.3f}m²；"
+                f"钢管重 0.02466×({outer_f:g}-{th_f:g})×{th_f:g}×{L:.3f}={wgt:.2f}kg")
         else:
-            q["formulas"].append(f"{cat}长度 L={L:.3f}m，DN{D:g}（{mat} 不计钢管重）；表面积={q['surface_m2']:.3f}m²")
+            q["formulas"].append(
+                f"{cat} {label}（{q['pipe_type']}，{q['connection']}）：长度 L={L:.3f}m；"
+                f"外径D={outer_f:g}mm；表面积 π×{outer_f/1000:.4f}×{L:.3f}={q['surface_m2']:.3f}m²；"
+                f"非钢管按{mg or mat}不计钢管重")
     elif kind == "duct":
         L = segment_length_3d(g)
         w = g.get("width_mm", 800.0) / 1000.0
@@ -253,9 +280,15 @@ def quantities_for_element(e: Dict[str, Any], settings: Dict[str, Any],
         L = segment_length_3d(g)
         D = g.get("diameter_mm", 20.0)
         wires = g.get("wires", 3)
+        label = mep_rules.spec_label(e)
+        ctype = e.get("conduit_type") or g.get("conduit_type") or "PC"
+        ctcn = e.get("material_cn") or ""
         q["length_m"] = L
         q["count"] = 1.0
-        q["formulas"].append(f"{cat} PC{D:g}，L={L:.3f}m；穿线 {wires}×{L:.3f}={wires*L:.3f}m")
+        q["conduit_type"] = ctype
+        q["connection"] = e.get("connection", "")
+        q["formulas"].append(f"{cat} {label}{('（' + ctcn + '）') if ctcn else ''}，L={L:.3f}m；"
+                             f"穿线 {wires}×{L:.3f}={wires*L:.3f}m")
         q["wire_length_m"] = wires * L
     elif kind == "equipment":
         q["count"] = 1.0
@@ -458,10 +491,33 @@ def compute_quantities(model: Dict[str, Any]) -> Dict[str, Any]:
     for disc in sorted({e["discipline"] for e in elements}):
         by_discipline[disc] = agg(by_el[e["id"]] for e in elements if e["discipline"] == disc)
         by_discipline[disc]["count_elements"] = sum(1 for e in elements if e["discipline"] == disc)
+    # v2.7：安装管道按 管材种类 / 连接方式 汇总（便于与 GQI 构件做法核对）
+    mep_by_type: Dict[str, Any] = {}
+    mep_by_connection: Dict[str, Any] = {}
+    for e in elements:
+        if e["kind"] != "pipe":
+            continue
+        q = by_el[e["id"]]
+        ptype = e.get("pipe_type") or e.get("material_cn") or e.get("material") or "未分类"
+        conn = e.get("connection") or "未判定"
+        for bucket, key in ((mep_by_type, ptype), (mep_by_connection, conn)):
+            b = bucket.setdefault(key, {"count": 0, "length_m": 0.0, "surface_m2": 0.0,
+                                        "weight_kg": 0.0, "riser_count": 0, "riser_length_m": 0.0})
+            b["count"] += 1
+            b["length_m"] += float(q.get("length_m", 0.0) or 0.0)
+            b["surface_m2"] += float(q.get("surface_m2", 0.0) or 0.0)
+            b["weight_kg"] += float(q.get("weight_kg", 0.0) or 0.0)
+            if mep_rules.is_riser(e):
+                b["riser_count"] += 1
+                b["riser_length_m"] += float(q.get("length_m", 0.0) or 0.0)
+    for bucket in (mep_by_type, mep_by_connection):
+        for b in bucket.values():
+            for k in ("length_m", "surface_m2", "weight_kg", "riser_length_m"):
+                b[k] = round(b[k], 3)
     return {
         "meta": {
             "tool": "cad-building-modeler/quantities",
-            "version": "2.6.0",
+            "version": "2.7.0",
             "basis": settings.get("quota_basis", "江西省2024清单计价规范、江西省2017定额"),
             "region": settings.get("region", "江西"),
             "settings": settings,
@@ -473,6 +529,8 @@ def compute_quantities(model: Dict[str, Any]) -> Dict[str, Any]:
             "by_storey": by_storey,
             "by_category": by_category,
             "by_discipline": by_discipline,
+            "mep_by_pipe_type": mep_by_type,
+            "mep_by_connection": mep_by_connection,
         },
     }
 

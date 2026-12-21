@@ -1,6 +1,6 @@
 {
   "tool": "cad-building-modeler/glodon-bridge",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
   "storeys": [
     {
@@ -46,6 +46,11 @@
     "gqi_rows": 119,
     "rebar_rows": 884,
     "elements": 480,
+    "gqi_pipe_rows": 47,
+    "gqi_conduit_rows": 12,
+    "gqi_risers": 7,
+    "gqi_pipe_schedule_rows": 9,
+    "gqi_design_note_rows": 5,
     "by_category": {
       "剪力墙": {
         "concrete_m3": 25.62,
@@ -152,11 +157,11 @@
         "masonry_m3": 0.0,
         "length_m": 80.4,
         "area_m2": 0.0,
-        "surface_m2": 22.761,
-        "weight_kg": 518.141,
+        "surface_m2": 23.232,
+        "weight_kg": 0.0,
         "count": 10.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 518.141,
+        "steel_mass_kg": 0.0,
         "count_elements": 10
       },
       "暖通设备": {
@@ -292,11 +297,11 @@
         "masonry_m3": 0.0,
         "length_m": 135.6,
         "area_m2": 0.0,
-        "surface_m2": 37.256,
-        "weight_kg": 847.234,
+        "surface_m2": 57.619,
+        "weight_kg": 2097.376,
         "count": 10.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 847.234,
+        "steel_mass_kg": 2097.376,
         "count_elements": 10
       },
       "消防设备": {
@@ -390,11 +395,11 @@
         "masonry_m3": 0.0,
         "length_m": 156.6,
         "area_m2": 0.0,
-        "surface_m2": 34.268,
-        "weight_kg": 772.218,
+        "surface_m2": 38.885,
+        "weight_kg": 1145.131,
         "count": 13.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 772.218,
+        "steel_mass_kg": 1145.131,
         "count_elements": 13
       },
       "空调风管": {
@@ -446,11 +451,11 @@
         "masonry_m3": 0.0,
         "length_m": 152.4,
         "area_m2": 0.0,
-        "surface_m2": 22.073,
-        "weight_kg": 485.96,
+        "surface_m2": 26.949,
+        "weight_kg": 0.0,
         "count": 14.0,
         "wire_length_m": 0.0,
-        "steel_mass_kg": 485.96,
+        "steel_mass_kg": 0.0,
         "count_elements": 14
       },
       "给水设备": {
@@ -582,12 +587,17 @@
     }
   },
   "files": {
-    "cad_drawing_for_glodon": "skills/cad-building-modeler/examples/complex_building_demo/glodon_cad_import.dxf",
-    "gtj_components_csv": "skills/cad-building-modeler/examples/complex_building_demo/glodon/gtj_components.csv",
-    "gqi_components_csv": "skills/cad-building-modeler/examples/complex_building_demo/glodon/gqi_components.csv",
-    "rebar_schedule_csv": "skills/cad-building-modeler/examples/complex_building_demo/glodon/rebar_schedule.csv",
-    "model_elements_csv": "skills/cad-building-modeler/examples/complex_building_demo/glodon/model_elements.csv",
-    "excel_workbook": "skills/cad-building-modeler/examples/complex_building_demo/glodon/glodon_workbook.xlsx",
+    "cad_drawing_for_glodon": "/tmp/v27_examples/complex_building_demo/model_out/glodon_cad_import.dxf",
+    "gtj_components_csv": "/tmp/v27_examples/complex_building_demo/model_out/glodon/gtj_components.csv",
+    "gqi_components_csv": "/tmp/v27_examples/complex_building_demo/model_out/glodon/gqi_components.csv",
+    "gqi_riser_table_csv": "/tmp/v27_examples/complex_building_demo/model_out/glodon/gqi_riser_table.csv",
+    "gqi_pipe_schedule_csv": "/tmp/v27_examples/complex_building_demo/model_out/glodon/gqi_pipe_schedule.csv",
+    "gqi_design_notes_csv": "/tmp/v27_examples/complex_building_demo/model_out/glodon/gqi_design_notes.csv",
+    "gqi_mep_rules_csv": "/tmp/v27_examples/complex_building_demo/model_out/glodon/gqi_mep_rules.csv",
+    "gqi_mep_workbook": "/tmp/v27_examples/complex_building_demo/model_out/glodon/gqi_mep_workbook.xlsx",
+    "rebar_schedule_csv": "/tmp/v27_examples/complex_building_demo/model_out/glodon/rebar_schedule.csv",
+    "model_elements_csv": "/tmp/v27_examples/complex_building_demo/model_out/glodon/model_elements.csv",
+    "excel_workbook": "/tmp/v27_examples/complex_building_demo/model_out/glodon/glodon_workbook.xlsx",
     "revit_ifc": "revit_handoff/revit_import.ifc",
     "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
     "revit_import_guide": "revit_handoff/revit_glodon_import_guide.md",
@@ -628,6 +638,11 @@
       "GQI-F4-消防.dxf",
       "GQI-F4-消防电.dxf"
     ],
+    "gqi_system_schematic_files": [
+      "gqi_system/GQI-系统图-给排水.dxf",
+      "gqi_system/GQI-系统图-消防.dxf",
+      "gqi_system/GQI-系统图-暖通.dxf"
+    ],
     "revit_ifc_class_map_csv": "revit_handoff/revit_ifc_class_map.csv",
     "revit_ifc_check": "revit_handoff/revit_ifc_check.md",
     "glodon_recognition_check_json": "glodon/glodon_recognition_check.json",
@@ -640,11 +655,97 @@
   "glodon_import_paths": {
     "gtj_from_cad": "GTJ 对应楼层「添加图纸」导入 glodon_cad/GTJ-<楼层>.dxf → 提取轴网 → 识别柱/墙/门窗/梁/板/基础；全层汇总见 glodon_cad_import.dxf",
     "gtj_from_revit_ifc": "revit_handoff/revit_import.ifc → Revit 文件→打开→IFC → 另存 .rvt → 广联达BIM算量插件导出 GFC → GTJ 左上角 T→导入→导入 GFC",
-    "gqi_from_cad": "GQI 对应楼层、对应专业「添加图纸」导入 glodon_cad/GQI-<楼层>-<专业>.dxf → 定位到轴网 (0,0) → 分专业识别；全层汇总见 glodon_cad_import.dxf",
+    "gqi_from_cad": "GQI 对应楼层、对应专业「添加图纸」导入 glodon_cad/GQI-<楼层>-<专业>.dxf → 定位到轴网 (0,0) → 先按 gqi_design_notes.csv 设置设计说明（系统-材质-管径-连接方式）→ 水系统图/系统示意图提取立管→平面按系统编号+圆智能布置立管→识别水平管道（保留 DN/De/Φ 标注）→ 风管/桥架/配管/设备/阀门；立管表见 gqi_riser_table.csv，管材连接见 gqi_pipe_schedule.csv",
     "gqi_from_gtj": "GTJ 左上角 T → 导出 gshmd → GQI「导入土建模型」选择 .gshmd",
     "gqi_from_revit": "Revit 安装 Revit to GFC for GQI → 导出安装计量文件(.gfc) → GQI 导入Revit三维实体 / 导入GFC",
     "not_supported": [
       "插件不直接写 .GTJ/.GQI/.gfc2/.gshmd 二进制工程文件（闭源格式，且本机未安装广联达无法验证）"
+    ]
+  },
+  "mep_summary": {
+    "risers": 7,
+    "pipe_types": {
+      "给水用PP-R": {
+        "count": 14,
+        "length_m": 152.4,
+        "surface_m2": 26.949,
+        "weight_kg": 0.0,
+        "riser_count": 2,
+        "riser_length_m": 30.0
+      },
+      "排水用PVC-U": {
+        "count": 10,
+        "length_m": 80.4,
+        "surface_m2": 23.232,
+        "weight_kg": 0.0,
+        "riser_count": 2,
+        "riser_length_m": 30.0
+      },
+      "镀锌钢管": {
+        "count": 10,
+        "length_m": 135.6,
+        "surface_m2": 57.619,
+        "weight_kg": 2097.376,
+        "riser_count": 2,
+        "riser_length_m": 30.0
+      },
+      "焊接钢管": {
+        "count": 13,
+        "length_m": 156.6,
+        "surface_m2": 38.885,
+        "weight_kg": 1145.131,
+        "riser_count": 1,
+        "riser_length_m": 15.0
+      }
+    },
+    "connections": {
+      "热熔连接": {
+        "count": 14,
+        "length_m": 152.4,
+        "surface_m2": 26.949,
+        "weight_kg": 0.0,
+        "riser_count": 2,
+        "riser_length_m": 30.0
+      },
+      "胶粘连接": {
+        "count": 10,
+        "length_m": 80.4,
+        "surface_m2": 23.232,
+        "weight_kg": 0.0,
+        "riser_count": 2,
+        "riser_length_m": 30.0
+      },
+      "沟槽连接": {
+        "count": 5,
+        "length_m": 87.0,
+        "surface_m2": 46.0,
+        "weight_kg": 1751.735,
+        "riser_count": 1,
+        "riser_length_m": 15.0
+      },
+      "螺纹连接": {
+        "count": 5,
+        "length_m": 48.6,
+        "surface_m2": 11.619,
+        "weight_kg": 345.64,
+        "riser_count": 1,
+        "riser_length_m": 15.0
+      },
+      "焊接连接": {
+        "count": 13,
+        "length_m": 156.6,
+        "surface_m2": 38.885,
+        "weight_kg": 1145.131,
+        "riser_count": 1,
+        "riser_length_m": 15.0
+      }
+    },
+    "gqi_system_schematic_dir": "glodon_cad/gqi_system/",
+    "files": [
+      "gqi_riser_table.csv",
+      "gqi_pipe_schedule.csv",
+      "gqi_design_notes.csv",
+      "gqi_mep_rules.csv"
     ]
   },
   "native_binary_written": false,
@@ -655,7 +756,7 @@
   },
   "revit_handoff": {
     "tool": "cad-building-modeler/revit-bridge",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
     "files": {
       "revit_ifc": "revit_handoff/revit_import.ifc",
@@ -669,12 +770,12 @@
       "structure_architecture": 361,
       "mep": 119,
       "storeys": 6,
-      "ifc_entities": 34657
+      "ifc_entities": 35087
     },
     "ifc_check": {
       "ifcopenshell": true,
       "schema": "IFC4",
-      "entity_count": 34657,
+      "entity_count": 35087,
       "validation_errors": [],
       "counts": {
         "IfcProject": 1,
@@ -699,7 +800,7 @@
         "IfcOpeningElement": 35,
         "IfcRelVoidsElement": 35,
         "IfcDistributionSystem": 11,
-        "IfcMaterial": 6,
+        "IfcMaterial": 10,
         "IfcReinforcingBar": 1552,
         "IfcPropertySet": 480,
         "IfcElementQuantity": 480
@@ -709,8 +810,8 @@
       "warnings": [],
       "express_rules_checked": true,
       "validation_mode": "express+basic",
-      "cache_hit": "strict",
-      "ifc_sha256": "6db2b9c5524d3944307ca919530717e6043037cea1eb0e54da4c0e53bca2be0f",
+      "cache_hit": null,
+      "ifc_sha256": "98a5644624be13641a285b802af0277db5cc221be36f0b8e6835febb0c7a7f8d",
       "basic_errors": [],
       "express_errors": []
     },
@@ -879,7 +980,7 @@
       "storey": "二层",
       "storey_id": "F2",
       "professional": "给排水",
-      "elements": 6,
+      "elements": 10,
       "layers": [
         "GQI-排水",
         "GQI-给水",
@@ -892,7 +993,7 @@
       "storey": "二层",
       "storey_id": "F2",
       "professional": "暖通",
-      "elements": 8,
+      "elements": 9,
       "layers": [
         "GQI-空调水",
         "GQI-空调风",
@@ -922,7 +1023,7 @@
       "storey": "二层",
       "storey_id": "F2",
       "professional": "消防",
-      "elements": 3,
+      "elements": 5,
       "layers": [
         "GQI-消防",
         "GQI-设备"
@@ -968,7 +1069,7 @@
       "storey": "三层",
       "storey_id": "F3",
       "professional": "给排水",
-      "elements": 5,
+      "elements": 9,
       "layers": [
         "GQI-排水",
         "GQI-给水"
@@ -980,7 +1081,7 @@
       "storey": "三层",
       "storey_id": "F3",
       "professional": "暖通",
-      "elements": 8,
+      "elements": 9,
       "layers": [
         "GQI-空调水",
         "GQI-空调风",
@@ -1010,7 +1111,7 @@
       "storey": "三层",
       "storey_id": "F3",
       "professional": "消防",
-      "elements": 3,
+      "elements": 5,
       "layers": [
         "GQI-消防",
         "GQI-设备"
@@ -1056,7 +1157,7 @@
       "storey": "四层",
       "storey_id": "F4",
       "professional": "给排水",
-      "elements": 5,
+      "elements": 9,
       "layers": [
         "GQI-排水",
         "GQI-给水"
@@ -1068,7 +1169,7 @@
       "storey": "四层",
       "storey_id": "F4",
       "professional": "暖通",
-      "elements": 8,
+      "elements": 9,
       "layers": [
         "GQI-空调水",
         "GQI-空调风",
@@ -1098,7 +1199,7 @@
       "storey": "四层",
       "storey_id": "F4",
       "professional": "消防",
-      "elements": 3,
+      "elements": 5,
       "layers": [
         "GQI-消防",
         "GQI-设备"
@@ -1150,8 +1251,21 @@
       "gate_beam_missing": 0,
       "gqi_plan_dxf_files": 20,
       "gqi_dxf_audit_errors": 0,
-      "gqi_elements_checked": 119,
+      "gqi_elements_checked": 140,
       "gqi_missing_labels": 0,
+      "gqi_risers_checked": 7,
+      "gqi_risers_merged": 7,
+      "gqi_risers_plan_only": 0,
+      "gqi_risers_system_only": 0,
+      "gqi_riser_missing_storey": 0,
+      "gqi_riser_missing_circle": 0,
+      "gqi_riser_table_rows": 7,
+      "gqi_pipe_schedule_rows": 9,
+      "gqi_design_note_rows": 5,
+      "gqi_pipe_attr_missing": 0,
+      "gqi_system_dxf_files": 3,
+      "gqi_system_dxf_errors": 0,
+      "gqi_system_label_missing": 0,
       "professional_files": {
         "给排水": 4,
         "暖通": 4,

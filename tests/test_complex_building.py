@@ -110,7 +110,7 @@ class TestComplexBuilding(unittest.TestCase):
             "IfcFooting": 17, "IfcPile": 2, "IfcDoor": 13, "IfcWindow": 22, "IfcStair": 5,
             "IfcPipeSegment": 47, "IfcDuctSegment": 16, "IfcCableCarrierSegment": 29, "IfcValve": 2,
             "IfcFan": 4, "IfcElectricDistributionBoard": 16, "IfcBuildingElementProxy": 5,
-            "IfcOpeningElement": 35, "IfcRelVoidsElement": 35, "IfcDistributionSystem": 11, "IfcMaterial": 6,
+            "IfcOpeningElement": 35, "IfcRelVoidsElement": 35, "IfcDistributionSystem": 11, "IfcMaterial": 10,
         }
         for k, v in expected.items():
             self.assertEqual(counts[k], v, k)

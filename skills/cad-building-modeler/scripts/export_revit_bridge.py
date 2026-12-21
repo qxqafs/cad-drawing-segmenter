@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.6.0）
+export_revit_bridge.py — Revit 打开 → 广联达 GTJ/GQI 桥接包（v2.7.0）
 
 产物（写入 <out>/revit_handoff/）：
   revit_import.ifc               供 Revit「文件 → 打开 → IFC」打开的 IFC4 模型
@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from export_ifc import EXPORT_VERSION, _entity_type, _predefined, _revit_type_name
 from model_schema import KIND_CN
+import mep_rules
 
 # IFC 类 → (Revit 打开 IFC 后的默认映射类别, 广联达去向, 说明)
 IFC_CLASS_MAP: Dict[str, Tuple[str, str, str]] = {
@@ -55,7 +56,8 @@ GLODON_KEYWORDS: Dict[str, List[str]] = {
     "独立基础": ["独立基础", "DJ"], "条形基础": ["条形基础", "TJ"], "筏板基础": ["筏板基础", "FB"],
     "桩": ["桩", "Z"], "承台": ["承台", "CT"],
     "给水管道": ["给水管道", "给水", "JL"], "排水管道": ["排水管道", "排水", "PL"],
-    "消防管道": ["消防管道", "消防", "XL"], "空调水管道": ["空调水管道", "空调水"],
+    "热水管道": ["热水管道", "热水", "RJ", "Rh"], "中水管道": ["中水管道", "中水", "ZJ"],
+    "采暖管道": ["采暖管道", "采暖", "CN", "N"], "消防管道": ["消防管道", "消防", "XL"], "空调水管道": ["空调水管道", "空调水"],
     "空调风管": ["空调风管", "空调风"], "防排烟风管": ["防排烟风管", "防排烟"], "通风风管": ["通风风管", "通风"],
     "电缆桥架": ["电缆桥架", "桥架"], "电气配管": ["电气配管", "配管"],
     "配电箱": ["配电箱"], "弱电设备": ["弱电设备"], "暖通设备": ["暖通设备"], "消防设备": ["消防设备"],
@@ -230,13 +232,13 @@ def _build_rows(model: Dict[str, Any], qall: Dict[str, Any]) -> List[Dict[str, A
         elif k == "pile":
             spec = f"Ø{g.get('diameter', 0.5)*1000:.0f}mm，H={g['height']*1000:.0f}mm"
         elif k == "pipe":
-            spec = f"DN{g.get('diameter_mm', 100):g}"
+            spec = mep_rules.spec_label(e) + ("（立管）" if mep_rules.is_riser(e) else "")
         elif k == "duct":
             spec = f"{g.get('width_mm', 800):g}×{g.get('height_mm', 400):g}mm"
         elif k == "cable_tray":
             spec = f"{g.get('width_mm', 300):g}×{g.get('height_mm', 100):g}mm"
         elif k == "conduit":
-            spec = f"PC{g.get('diameter_mm', 20):g}"
+            spec = mep_rules.spec_label(e) + ("（立管）" if mep_rules.is_riser(e) else "")
         elif k == "door" or k == "window":
             spec = f"{g['width']*1000:.0f}×{g['height']*1000:.0f}mm"
         else:
@@ -254,8 +256,16 @@ def _build_rows(model: Dict[str, Any], qall: Dict[str, Any]) -> List[Dict[str, A
             "IFC预定义类型": _predefined(e),
             "Revit建议类别": IFC_CLASS_MAP.get(_ifc_class_of(e), ("", "", ""))[0],
             "广联达去向": "GTJ" if e["discipline"] in {"structure", "architecture"} else "GQI",
-            "材质/混凝土标号": " / ".join(x for x in [str(e.get("material", "") or ""), str(e.get("concrete_grade", "") or "")] if x),
+            "材质/混凝土标号": " / ".join(x for x in [str(mep_rules.material_display(e) or e.get("material", "") or ""), str(e.get("concrete_grade", "") or "")] if x),
             "规格": spec,
+            "管材种类": e.get("pipe_type") or e.get("material_cn") or e.get("conduit_type") or "",
+            "连接方式": e.get("connection", ""),
+            "原图管径标注": g.get("diameter_label", "") if k in {"pipe", "conduit", "valve"} else "",
+            "公称直径DN(mm)": g.get("dn_mm", "") if k in {"pipe", "conduit"} else "",
+            "外径(mm)": g.get("outer_diameter_mm", "") if k in {"pipe", "conduit"} else "",
+            "壁厚(mm)": g.get("wall_thickness_mm", "") if k == "pipe" else "",
+            "是否立管": "是" if mep_rules.is_riser(e) else "",
+            "立管起终标高/服务楼层": (f"{min(float(g.get('z1', 0)), float(g.get('z2', 0))):.3f}~{max(float(g.get('z1', 0)), float(g.get('z2', 0))):.3f}m / " + "/".join(e.get("spans_storeys") or [])) if (k == "pipe" and mep_rules.is_riser(e)) else "",
             "来源图": e.get("source", {}).get("sheet", ""),
             "命名检查": "通过" if nm_ok else "需人工映射",
             "备注": nm_note if not nm_ok else "",
@@ -391,8 +401,16 @@ def _guide_text(model: Dict[str, Any], qall: Dict[str, Any], checks: Dict[str, A
         "2. 在 `BIM模型` / `图纸管理`/`模型` 相关入口点击 **`导入Revit三维实体`**（不同版本也可能叫 `导入GFC` / `导入BIM模型`）。",
         "3. 选择 `building_model_gqi.gfc`（或包含它的文件夹）→ 打开。",
         "4. 在楼层匹配窗口选择 `一层`/`二层` 与 GQI 楼层对应 → 确认/定位 → 完成导入。",
-        "5. 导入后在 `给排水`、`消防`、`暖通`、`电气` 专业中核对：管道管径（DN）、风管宽×高、桥架宽×高、配管 PC 管径、设备/阀门数量；再执行 **汇总计算**。",
+        "5. 导入后在 `给排水`、`消防`、`暖通`、`电气` 专业中核对：管道原图管径/公称直径、管材种类、连接方式、立管起终标高与服务楼层、风管宽×高、桥架宽×高、配管 PC/JDG/KBG 管型、设备/阀门数量；再执行 **汇总计算**。",
         "6. 备选：若 GQI 的 Revit 插件不可用，可先在 GTJ 左上角 T → `导出` → `导出 gshmd`，再在 GQI 点击 `导入土建模型` → 选择 `.gshmd`；或直接使用本插件 `glodon_cad_import.dxf` 在 GQI 中按 `GQI-*` 图层识别。",
+        "",
+        "### 4.3 v2.7 安装管径 / 管材 / 连接方式 / 立管在 Revit 与 GQI 中的核对",
+        "",
+        "1. **材质与类型名**：IFC 中管道/配管的材质名取中文管材（如 `给水用PP-R`、`排水用PVC-U`、`镀锌钢管`、`焊接钢管`、`PC阻燃塑料管`、`JDG紧定式薄壁钢导管`）；Revit 类型名由插件按 `系统类别 + 编号` 生成（如 `给水管道 JL-1`、`排水管道 WL-1`、`消防管道 XL-1`、`空调水管道 KT-1`），`revit_type_mapping.csv` 的「材质/混凝土标号、规格、管材种类、连接方式、原图管径标注、公称直径DN、外径、壁厚、是否立管、立管起终标高/服务楼层」列可逐行对照。",
+        "2. **几何口径**：管道与配管的三维实体按真实外径扫掠（如 DN50 镀锌钢管外径 60.3mm、De32 给水 PP-R 外径 32mm、DN150 消防镀锌钢管外径 168.3mm、PC25 配管外径 25mm）；立管为从起点标高 z1 到终点标高 z2 的竖向圆柱（本示例 0.000→15.000m），在 Revit 的 `{3D}` 视图应能看到立管从一层连续贯通到四层。",
+        "3. **属性集**：每个安装构件带 `Pset_Glodon` 属性集，字段含 `System`/`Subsystem`/`PipeType`/`Material`/`Connection`/`DiameterLabel`/`DN_mm`/`OuterDiameter_mm`/`WallThickness_mm`/`IsRiser`/`RiserBaseZ`/`RiserTopZ`/`RiserHeight_m`/`SpansStoreys`/`ConduitType`/`Wires` 等；在 Revit `属性` 面板或 `管理 → 项目参数/明细表` 中查看，导出 GFC 前据此核对。",
+        "4. **Revit → GQI 导出**：点击 `Revit to GFC for GQI` → `导出安装计量文件`（`.gfc`）→ GQI `导入Revit三维实体`/`导入GFC`；导入后逐项核对：① 管道类型（管材）与连接方式是否按 `给排水→PP-R 热熔 / PVC-U 胶粘`、`消防→镀锌钢管 ≤DN100 螺纹 / >DN100 沟槽`、`空调水→焊接钢管 ≤DN32 螺纹 / >DN32 焊接` 带到构件；② 立管是否位于平面圆坐标并在各层连续；③ De32 给水管的公称直径/外径是否按 DN25/外径 32mm 识别。若 GFC 未携带管材或连接方式，按 `glodon/gqi_design_notes.csv` 在 GQI「设计说明信息」中补设，按 `glodon/gqi_riser_table.csv` 核对/补录立管起终标高与管径。",
+        "5. **与 DXF 路径对量**：Revit/GFC 路径与 `glodon_cad/` DXF 路径的构件数量、管径、管材、立管标高应一致；`report.md` 第六章 6.2~6.5 与 `glodon/gqi_mep_workbook.xlsx` 可作为对账底稿。",
         "",
         "## 5. 导入前后核对清单",
         "",
@@ -403,6 +421,7 @@ def _guide_text(model: Dict[str, Any], qall: Dict[str, Any], checks: Dict[str, A
         "- [ ] 墙洞口：门窗处墙已开洞；如未开洞，在 Revit 手工 `编辑墙 → 洞口` 或检查 IFC 类映射",
         "- [ ] GTJ：`构件转化` 中每类均有正确算量类别；导出报告无错误",
         "- [ ] GQI：水/风/桥架/配管/设备/阀门均归入对应专业；管径/截面未丢失",
+        "- [ ] v2.7 安装：`revit_type_mapping.csv` 与 `glodon/gqi_components.csv` 的管材种类、连接方式、原图管径标注（DN/De/Φ）、公称直径/外径/壁厚逐行一致；每根立管（如 JL-1 DN50、WL-1 De110、XL-1 DN150、KT-1 DN80）在 Revit 三维与 GQI 各层连续贯通，起终标高与服务楼层见 `glodon/gqi_riser_table.csv`",
         "- [ ] 对量：GTJ/GQI 汇总后与 `report.md` 对比，差异有解释",
         "",
         "## 6. 常见问题",
@@ -460,6 +479,7 @@ def build_revit_handoff(model: Dict[str, Any], qall: Dict[str, Any], out_dir: st
     # CSV：逐构件映射
     fieldnames = ["序号", "构件ID", "楼层", "专业", "广联达类别", "图面编号", "Revit类型名（建议）",
                   "IFC类", "IFC预定义类型", "Revit建议类别", "广联达去向", "材质/混凝土标号", "规格",
+                  "管材种类", "连接方式", "原图管径标注", "公称直径DN(mm)", "外径(mm)", "壁厚(mm)", "是否立管", "立管起终标高/服务楼层",
                   "来源图", "命名检查", "备注"]
     with (out / "revit_type_mapping.csv").open("w", encoding="utf-8-sig", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")

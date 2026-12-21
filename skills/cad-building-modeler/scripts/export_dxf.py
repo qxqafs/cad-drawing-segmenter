@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 export_dxf.py — 导出广联达 GTJ/GQI 友好的分层二维 DXF（glodon_cad_import.dxf）
-                 与三维线框/实体示意 DXF（model_3d.dxf），v2.6.0
+                 与三维线框/实体示意 DXF（model_3d.dxf），v2.7.0
 
 广联达导入定位：
   - glodon_cad_import.dxf 是给 GTJ/GQI “添加图纸 / 导入图纸”的二维 CAD：
@@ -23,6 +23,7 @@ import ezdxf
 from ezdxf.enums import TextEntityAlignment
 
 from model_schema import VERSION, segment_length_2d, segment_length_3d
+import mep_rules
 
 LAYER_COLORS = {
     "GTJ-轴网": 8, "GTJ-柱边线": 1, "GTJ-柱标注": 1, "GTJ-梁边线": 3, "GTJ-梁标注": 3,
@@ -83,7 +84,8 @@ def _mep_layer(e: Dict[str, Any]) -> str:
     if k == "duct":
         return {"空调风": "GQI-空调风", "防排烟": "GQI-防排烟", "通风": "GQI-通风"}.get(sys, "GQI-空调风")
     if k == "pipe":
-        return {"给水": "GQI-给水", "排水": "GQI-排水", "消防": "GQI-消防", "空调水": "GQI-空调水"}.get(sys, "GQI-给水")
+        # v2.7：热水/中水并入 GQI-给水，采暖并入 GQI-空调水；管材/连接方式见 gqi_pipe_schedule.csv
+        return mep_rules.gqi_layer_for_pipe(sys)
     return "GQI-设备"
 
 
@@ -205,13 +207,20 @@ def _draw_storey_plan(msp, model: Dict[str, Any], elements: List[Dict[str, Any]]
         elif k in {"pipe", "conduit"}:
             layer = _mep_layer(e)
             p1, p2 = P(g["x1"], g["y1"]), P(g["x2"], g["y2"])
-            if math.dist(p1, p2) < 1.0:  # 立管：小圆
-                msp.add_circle(p1, 80, dxfattribs={"layer": layer})
+            spec = mep_rules.spec_label(e)  # v2.7：保留原图管径标注（DN/De/dn/Φ×t/PC/JDG/KBG）
+            riser = mep_rules.is_riser(e)
+            if riser or math.dist(p1, p2) < 1.0:
+                # 立管：圆 + “编号 管径 立管”，GQI「水系统图/识别立管」按系统编号+圆识别
+                msp.add_circle(p1, 120, dxfattribs={"layer": layer})
+                label = f"{e['name']} {spec} 立管" if riser else f"{e['name']} {spec}"
+                _text(msp, label, p1[0] + 160, p1[1] + 180, 160, layer, TextEntityAlignment.LEFT)
+                if riser:
+                    _text(msp, f"立管 H={float(g.get('z2', 0.0)) - float(g.get('z1', 0.0)):g}m",
+                          p1[0] + 160, p1[1] - 180, 120, layer, TextEntityAlignment.LEFT)
             else:
                 msp.add_line(p1, p2, dxfattribs={"layer": layer})
-            spec = f"DN{g.get('diameter_mm', 100):g}" if k == "pipe" else f"PC{g.get('diameter_mm', 20):g}"
-            mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
-            _text(msp, f"{e['name']} {spec}", P(mx, my + 0.18)[0], P(mx, my + 0.18)[1], 160, layer)
+                mx, my = (g["x1"] + g["x2"]) / 2, (g["y1"] + g["y2"]) / 2
+                _text(msp, f"{e['name']} {spec}", P(mx, my + 0.18)[0], P(mx, my + 0.18)[1], 160, layer)
         elif k in {"duct", "cable_tray"}:
             layer = _mep_layer(e)
             L = segment_length_2d(g)
@@ -248,7 +257,8 @@ def export_glodon_dxf(model: Dict[str, Any], path: str) -> None:
     span_x = (max([x for _, x in xs], default=0.0) - min([x for _, x in xs], default=0.0)) or 12.0
     for idx, s in enumerate(model["storeys"]):
         ox = (idx * (max(span_x, 12.0) + 6.0)) * 1000.0
-        els = [e for e in model["elements"] if e["storey"] == s["id"]]
+        els = [e for e in model["elements"] if e["storey"] == s["id"]
+               or (e.get("is_riser") and s["id"] in (e.get("spans_storeys") or []))]
         _draw_storey_plan(msp, model, els, s, ox, 0.0)
     doc.saveas(path)
 
@@ -258,17 +268,61 @@ def gqi_professional_group(e: Dict[str, Any]) -> Optional[str]:
     if e.get("discipline") != "mep":
         return None
     sysn = str(e.get("system", "") or "")
-    if sysn in {"给水", "排水"}:
-        return "给排水"
-    if sysn == "消防":
-        return "消防"
-    if sysn in {"空调", "空调水", "空调风", "防排烟", "通风"}:
-        return "暖通"
-    if sysn in {"强电", "弱电"}:
-        return "电气"
     if sysn == "火灾报警":
         return "消防电"
-    return "其他"
+    if sysn in {"强电", "弱电"}:
+        return "电气"
+    if sysn in {"空调", "空调水", "空调风", "防排烟", "通风"}:
+        return "暖通"
+    return mep_rules.gqi_professional_group(sysn)
+
+
+def export_gqi_system_schematics(model: Dict[str, Any], out_dir: str) -> List[Dict[str, Any]]:
+    """v2.7：按专业导出系统示意图（竖线+“编号 管径 起标高~终标高 立管”），供 GQI「水系统图」选取立管。"""
+    root = Path(out_dir) / "gqi_system"
+    root.mkdir(parents=True, exist_ok=True)
+    risers = [e for e in model.get("elements", []) if e.get("kind") == "pipe" and mep_rules.is_riser(e)]
+    groups: Dict[str, List[Dict[str, Any]]] = {}
+    for e in risers:
+        grp = gqi_professional_group(e) or "其他"
+        groups.setdefault(grp, []).append(e)
+    out: List[Dict[str, Any]] = []
+    storeys = model.get("storeys", [])
+    for grp, items in groups.items():
+        doc = _new_glodon_doc()
+        msp = doc.modelspace()
+        _ensure_layers(doc, sorted({_mep_layer(e) for e in items}))
+        _text(msp, f"GQI 水系统图立管示意 — {grp}（cad-building-modeler v{VERSION}，单位：mm）",
+              -500, 18500, 320, "GTJ-轴网", TextEntityAlignment.LEFT)
+        _text(msp, "选法：GQI 水系统图 → 选择本图 → 点选立管竖线 + “编号 管径 起~终标高 立管”标注 → 核对系统编号/规格/起终标高",
+              -500, 17600, 200, "GTJ-轴网", TextEntityAlignment.LEFT)
+        # 楼层标高参考线（GTJ-轴网层，便于人工核对；不参与 GQI 管道选择）
+        for st in storeys:
+            y = float(st.get("elevation", 0.0)) * 1000.0
+            msp.add_line((-400, y), (len(items) * 3500 + 1200, y), dxfattribs={"layer": "GTJ-轴网"})
+            _text(msp, f"{st.get('name', st.get('id', ''))} {float(st.get('elevation', 0.0)):.3f}",
+                  -1200, y, 140, "GTJ-轴网", TextEntityAlignment.RIGHT)
+        for i, e in enumerate(items, 1):
+            x = i * 3500.0
+            g = e["geometry"]
+            z1, z2 = float(g.get("z1", 0.0)), float(g.get("z2", 0.0))
+            lo, hi = min(z1, z2), max(z1, z2)
+            y1, y2 = lo * 1000.0, hi * 1000.0
+            if y2 - y1 < 500:
+                y2 = y1 + 500
+            layer = _mep_layer(e)
+            msp.add_line((x, y1), (x, y2), dxfattribs={"layer": layer})
+            msp.add_circle((x, y2), 90, dxfattribs={"layer": layer})
+            label = f"{e['name']} {mep_rules.spec_label(e)} {lo:.3f}~{hi:.3f} 立管"
+            _text(msp, label, x + 120, y2 + 260, 170, layer, TextEntityAlignment.LEFT)
+            # 竖线旁标系统编号（GQI 识别系统编号常取竖线旁文字）
+            _text(msp, str(e.get("system_no") or e["name"]), x - 120, (y1 + y2) / 2, 150, layer, TextEntityAlignment.RIGHT)
+        fn = f"GQI-系统图-{grp}.dxf"
+        doc.saveas(str(root / fn))
+        out.append({"file": f"gqi_system/{fn}", "software": "GQI", "kind": "system_schematic",
+                    "professional": f"系统图-{grp}", "risers": len(items),
+                    "layers": sorted({e.dxf.layer for e in msp if e.dxf.layer not in {"GTJ-轴网", "0"}})})
+    return out
 
 
 def export_glodon_package(model: Dict[str, Any], out_dir: str) -> List[Dict[str, Any]]:
@@ -289,7 +343,10 @@ def export_glodon_package(model: Dict[str, Any], out_dir: str) -> List[Dict[str,
                          "professional": "土建", "elements": len(gtj_els),
                          "layers": sorted({e.dxf.layer for e in doc.modelspace() if e.dxf.layer != "GTJ-轴网" and e.dxf.layer != "0"})})
         for grp in order:
-            els = [e for e in model["elements"] if e["storey"] == sid and gqi_professional_group(e) == grp]
+            # v2.7：跨层立管在它服务的每一层 GQI 文件中都画“圆+编号+管径+立管”，便于逐层识别/布置
+            els = [e for e in model["elements"]
+                   if (e["storey"] == sid or (e.get("is_riser") and sid in (e.get("spans_storeys") or [])))
+                   and gqi_professional_group(e) == grp]
             if not els:
                 continue
             doc = _new_glodon_doc()
@@ -299,6 +356,7 @@ def export_glodon_package(model: Dict[str, Any], out_dir: str) -> List[Dict[str,
             info.append({"file": fn, "software": "GQI", "storey": s["name"], "storey_id": sid,
                          "professional": grp, "elements": len(els),
                          "layers": sorted({e.dxf.layer for e in doc.modelspace() if e.dxf.layer != "GTJ-轴网" and e.dxf.layer != "0"})})
+    sys_info = export_gqi_system_schematics(model, str(root))
     # 图层 → GTJ/GQI 识别动作对照表（给 Windows 客户端逐项照着识别）
     layer_rows = [
         ("GTJ", "GTJ-<楼层>.dxf", "GTJ-轴网", "建筑轴网", "先提取轴网并定位到 (0,0)，再识别构件", "每层文件均带轴网，CAD 单位 mm"),
@@ -315,10 +373,12 @@ def export_glodon_package(model: Dict[str, Any], out_dir: str) -> List[Dict[str,
         ("GTJ", "GTJ-<楼层>.dxf", "GTJ-门", "门洞口（闭合矩形）", "识别门窗洞 → 提取门窗洞边线", "先砌体墙，再识别门窗洞；标签 M1021 1000×2100"),
         ("GTJ", "GTJ-<楼层>.dxf", "GTJ-窗", "窗洞口（闭合矩形）", "识别门窗洞 → 提取门窗洞边线", "标签 C1515 1500×1500，窗台高在表格备注"),
         ("GTJ", "GTJ-<楼层>.dxf", "GTJ-楼梯", "楼梯间轮廓", "识别楼梯 → 按板式/梁式楼梯补参数", "平面轮廓 + 标签，梯段踏步需在属性中确认"),
-        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-给水 / GQI-排水 / GQI-消防 / GQI-空调水", "管道（平面段）", "识别管道 → 按图层选取对应系统 → 提取管线", "含 DN 标注；立管在 GQI 中按层高布置/识别立管"),
+        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-给水 / GQI-排水 / GQI-消防 / GQI-空调水", "管道（水平段）", "识别管道 → 按图层选取对应系统 → 提取管线", "保留原图管径标注 DN/De/dn/Φ×t；管材与连接方式见 glodon/gqi_pipe_schedule.csv"),
+        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-给水 / GQI-排水 / GQI-消防 / GQI-空调水", "立管（圆圈+编号+管径）", "水系统图→提取立管→按系统编号+平面圆智能布置立管 / 识别立管", "跨层立管在服务楼层均画圆（半径 120）；文字“编号 管径 立管”；起终标高/材质/连接方式见 glodon/gqi_riser_table.csv；变径立管按管径分段布置"),
+        ("GQI", "gqi_system/GQI-系统图-<专业>.dxf", "GQI-给水 / GQI-排水 / GQI-消防 / GQI-空调水", "系统图立管（竖线+标高标注）", "水系统图 → 选择系统图 → 点选立管竖线与“编号 管径 起~终标高 立管”标注", "竖线高度=起终标高差（mm），顶部圆圈；标高参考线在 GTJ-轴网层；提取不到时按 glodon/gqi_riser_table.csv 手动输入"),
         ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-空调风 / GQI-防排烟 / GQI-通风", "风管（矩形截面）", "识别风管 → 提取风管边线", "标签含宽×高，单位为 mm"),
         ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-强电 / GQI-弱电 / GQI-火灾报警", "桥架", "识别桥架 → 提取桥架边线", "标签宽×高；弱电与火灾报警独立图层"),
-        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-配管 / GQI-弱电配管 / GQI-火灾报警配管", "配管（电线导管）", "识别电线导管 → 提取配管", "标签含 PC25 等管径与穿线根数；按专业分图层互不串系统"),
+        ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-配管 / GQI-弱电配管 / GQI-火灾报警配管", "配管（电线导管）", "识别电线导管 → 提取配管", "保留管型标注 PC/SC/JDG/KBG/MT/EMT 与管径；穿线根数/线缆规格见 glodon/gqi_components.csv"),
         ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-设备", "设备（配电箱/风机/泵等）", "识别设备 → 提取设备", "平面方框 + 名称/尺寸标签；设备表可用于核对"),
         ("GQI", "GQI-<楼层>-<专业>.dxf", "GQI-阀门", "阀门/附件", "识别阀门 → 提取阀门", "标签含 DN 规格；消防、给排水分开统计"),
     ]
@@ -331,9 +391,12 @@ def export_glodon_package(model: Dict[str, Any], out_dir: str) -> List[Dict[str,
         "version": VERSION,
         "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。图层与识别动作见 layer_mapping.csv。",
         "layer_mapping_csv": "layer_mapping.csv",
+        "gqi_riser_symbol": "圆半径 120 + 文本“编号 管径 立管”（同一管道图层），跨层立管在服务楼层均绘制；起终标高/管材/连接方式见 glodon/gqi_riser_table.csv",
         "files": info,
         "gtj_file_count": sum(1 for i in info if i["software"] == "GTJ"),
         "gqi_file_count": sum(1 for i in info if i["software"] == "GQI"),
+        "system_schematic_files": sys_info,
+        "gqi_system_file_count": len(sys_info),
     }
     (root / "glodon_cad_package.json").write_text(json.dumps(pkg, ensure_ascii=False, indent=2), encoding="utf-8")
     return info

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.6.0
+model_builder.py — 从结构化模型 model.json 生成完整建筑模型、Revit 桥接包与广联达桥接包，v2.7.0
 
 用法：
   python3 model_builder.py --spec model.json --out ./out
@@ -40,6 +40,7 @@ from export_revit_bridge import build_revit_handoff  # noqa: E402
 from export_ifc import export_ifc  # noqa: E402
 from model_schema import CATEGORY_MAP, KIND_CN, VERSION, validate_model  # noqa: E402
 from quantities import compute_quantities  # noqa: E402
+import mep_rules  # noqa: E402
 
 
 def _fmt(v: Any, n: int = 2) -> str:
@@ -149,13 +150,13 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
         elif k == "wall":
             spec = f"t={g.get('thickness', 0.2)*1000:.0f}, H={g.get('height', 3.6)*1000:.0f}"
         elif k == "pipe":
-            spec = f"DN{g.get('diameter_mm', 100):g}"
+            spec = mep_rules.spec_label(e) + ("（立管）" if mep_rules.is_riser(e) else "")
         elif k == "duct":
             spec = f"{g.get('width_mm', 800):g}×{g.get('height_mm', 400):g}"
         elif k == "cable_tray":
             spec = f"{g.get('width_mm', 300):g}×{g.get('height_mm', 100):g}"
         elif k == "conduit":
-            spec = f"PC{g.get('diameter_mm', 20):g}"
+            spec = mep_rules.spec_label(e) + ("（立管）" if mep_rules.is_riser(e) else "")
         elif k in {"footing", "pile_cap", "equipment"}:
             spec = f"{g['width']*1000:.0f}×{g['depth']*1000:.0f}×{g['height']*1000:.0f}"
         elif k == "door" or k == "window":
@@ -172,23 +173,76 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
     for row in manifest.get("_rebar_rows", [])[:120]:
         lines.append(f"| {row['构件ID']} | {row['构件类别']} | {row['构件名称']} | {row['钢筋项目']} | {row['直径(mm)']} | {_fmt(row['重量(kg)'])} |")
 
-    lines += ["", "## 六、安装专业汇总", "",
-              "| 专业/子系统 | 构件类型 | 数量 | 长度(m) | 表面积(m²) | 重量(kg) | 主要规格 |", "|---|---|---:|---:|---:|---:|---|"]
+    lines += ["", "## 六、安装专业汇总（v2.7：管径 / 管材 / 连接方式 / 立管）", "",
+              "### 6.1 按专业/子系统汇总", "",
+              "| 专业 | 子系统 | 构件类型 | 数量 | 长度(m) | 表面积(m²) | 重量(kg) | 管材/连接方式 | 主要规格（原图管径） |",
+              "|---|---|---|---:|---:|---:|---:|---|---|"]
     mep_agg: Dict[tuple, Dict[str, Any]] = {}
     for e in model["elements"]:
         if e["discipline"] != "mep":
             continue
-        key = (e.get("system", "其他"), e["category"])
-        d = mep_agg.setdefault(key, {"n": 0, "l": 0.0, "s": 0.0, "w": 0.0, "specs": set()})
+        key = (e.get("system", "其他"), e.get("subsystem", ""), e["category"])
+        d = mep_agg.setdefault(key, {"n": 0, "l": 0.0, "s": 0.0, "w": 0.0, "specs": set(), "types": set(), "conns": set()})
         q = qall["by_element"][e["id"]]; g = e["geometry"]
         d["n"] += 1; d["l"] += q.get("length_m", 0.0); d["s"] += q.get("surface_m2", 0.0); d["w"] += q.get("weight_kg", 0.0)
-        if e["kind"] == "pipe": d["specs"].add(f"DN{g.get('diameter_mm', 100):g}")
+        if e.get("pipe_type") or e.get("material_cn"):
+            d["types"].add(str(e.get("pipe_type") or e.get("material_cn")))
+        if e.get("connection"):
+            d["conns"].add(str(e.get("connection")))
+        if e["kind"] in {"pipe", "conduit"}:
+            d["specs"].add(mep_rules.spec_label(e) + ("(立管)" if mep_rules.is_riser(e) else ""))
         elif e["kind"] == "duct": d["specs"].add(f"{g.get('width_mm', 800):g}×{g.get('height_mm', 400):g}")
         elif e["kind"] == "cable_tray": d["specs"].add(f"{g.get('width_mm', 300):g}×{g.get('height_mm', 100):g}")
-        elif e["kind"] == "conduit": d["specs"].add(f"PC{g.get('diameter_mm', 20):g}")
-    for (sysname, cat), d in sorted(mep_agg.items()):
-        lines.append(f"| {sysname} | {cat} | {d['n']} | {_fmt(d['l'])} | {_fmt(d['s'])} | {_fmt(d['w'])} | {'、'.join(sorted(d['specs']))} |")
+    for (sysname, sub, cat), d in sorted(mep_agg.items()):
+        lines.append(f"| {sysname} | {sub or '—'} | {cat} | {d['n']} | {_fmt(d['l'])} | {_fmt(d['s'])} | {_fmt(d['w'])} | "
+                     f"{'、'.join(sorted(d['types'])) or '—'} / {'、'.join(sorted(d['conns'])) or '—'} | {'、'.join(sorted(d['specs'])) or '—'} |")
 
+    pipes = [e for e in model["elements"] if e.get("kind") == "pipe"]
+    risers_v27 = mep_rules.riser_rows(pipes, model.get("storeys", []))
+    sched_v27 = mep_rules.pipe_schedule_rows(pipes, qall)
+    notes_v27 = mep_rules.design_note_rows(pipes)
+    lines += ["", "### 6.2 管材种类与连接方式汇总（长度/表面积/钢管理论重量）", "",
+              "| 管材种类 | 构件数 | 长度(m) | 其中立管(根) | 立管长度(m) | 表面积(m²) | 重量(kg，仅钢管计) |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for ptype, d in sorted((qall["summary"].get("mep_by_pipe_type") or {}).items()):
+        lines.append(f"| {ptype} | {int(d.get('count', 0))} | {_fmt(d.get('length_m', 0))} | {int(d.get('riser_count', 0))} | {_fmt(d.get('riser_length_m', 0))} | {_fmt(d.get('surface_m2', 0))} | {_fmt(d.get('weight_kg', 0))} |")
+    if not qall["summary"].get("mep_by_pipe_type"):
+        lines.append("| — | 0 | 0.00 | 0 | 0.00 | 0.00 | 0.00 |")
+    lines += ["", "| 连接方式 | 构件数 | 长度(m) | 其中立管(根) | 立管长度(m) | 表面积(m²) | 重量(kg) |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for conn, d in sorted((qall["summary"].get("mep_by_connection") or {}).items()):
+        lines.append(f"| {conn} | {int(d.get('count', 0))} | {_fmt(d.get('length_m', 0))} | {int(d.get('riser_count', 0))} | {_fmt(d.get('riser_length_m', 0))} | {_fmt(d.get('surface_m2', 0))} | {_fmt(d.get('weight_kg', 0))} |")
+    if not qall["summary"].get("mep_by_connection"):
+        lines.append("| — | 0 | 0.00 | 0 | 0.00 | 0.00 | 0.00 |")
+
+    lines += ["", "### 6.3 立管表（平面图标记 ↔ 系统图立管合并；对应 GQI 水系统图窗口）", ""]
+    if risers_v27:
+        lines += ["| 系统编号 | 系统/子系统 | 立管名称 | 构件名称(管材) | 管道规格(GQI mm) | 原图管径标注 | 公称DN | 外径 | 壁厚 | 连接方式 | 起点~终点标高(m) | 立管高度(m) | 服务楼层 | 平面标记/系统图 | 平面轴网 |",
+                  "|---|---|---|---|---:|---|---:|---:|---:|---|---|---:|---|---|---|"]
+        for r in risers_v27:
+            lines.append(f"| {r['系统编号']} | {r['系统']}/{r['子系统'] or '—'} | {r['立管名称']} | {r['构件名称']} | {r['管道规格(mm_GQI数值)']} | {r['原图管径标注']} | {r['公称直径DN(mm)']} | {r['外径(mm)']} | {r['壁厚(mm)'] or '—'} | "
+                         f"{r['连接方式']} | {r['起点标高(m)']:.3f}~{r['终点标高(m)']:.3f} | {r['立管高度(m)']:.3f} | {r['服务楼层']} | {r['平面标记']}/{r['系统图立管']} | {r['平面轴网'] or '—'} |")
+        lines += ["", f"> 立管 {len(risers_v27)} 根：平面+系统图合并 {sum(1 for r in risers_v27 if r['平面标记'] == '有' and r['系统图立管'] == '有')} 根；仅平面 {sum(1 for r in risers_v27 if r['平面标记'] == '有' and r['系统图立管'] != '有')} 根；仅系统图 {sum(1 for r in risers_v27 if r['平面标记'] != '有' and r['系统图立管'] == '有')} 根。"
+                  "GQI 导入时在「水系统图」选择 `glodon_cad/gqi_system/GQI-系统图-<专业>.dxf`，按系统编号+平面圆布置立管；变径立管按本表分段录入。"]
+    else:
+        lines.append("- 本模型未识别到跨层立管（无平面圆标记或系统图立管标注）；如施工图存在立管，请按 `references/glodon-import.md` 的立管标记语法补录后重跑。")
+
+    lines += ["", "### 6.4 管道规格与管材表（按 系统-子系统-管材-原图管径-连接方式 汇总，GQI 新建构件建议）", ""]
+    if sched_v27:
+        lines += ["| 系统 | 子系统 | GQI系统类型 | 管材 | 连接方式 | 原图管径 | 管径体系 | 公称DN | 外径 | 壁厚 | 水平/立管段数 | 水平长(m) | 立管长(m) | 总长(m) | GQI新建构件建议名称 |",
+                  "|---|---|---|---|---|---|---|---:|---:|---:|---|---:|---:|---:|---|"]
+        for r in sched_v27:
+            lines.append(f"| {r['系统']} | {r['子系统'] or '—'} | {r['GQI系统类型']} | {r['管道类型(材质)']} | {r['连接方式']} | {r['原图管径标注']} | {r['管径体系']} | {r['公称直径DN(mm)']} | {r['外径(mm)']} | {r['壁厚(mm)'] or '—'} | "
+                         f"{r['水平段数']}/{r['其中立管数']} | {r['水平管长度(m)']:.3f} | {r['立管长度(m)']:.3f} | {r['总长度(m)']:.3f} | {r['GQI新建构件建议名称']} |")
+    else:
+        lines.append("- 无管道构件。")
+
+    lines += ["", "### 6.5 GQI 设计说明信息建议（系统类型 - 材质 - 管径条件 - 连接方式）", ""]
+    if notes_v27:
+        lines += ["| 系统类型 | 材质 | 管径条件 | 连接方式 | 适用构件数 | 依据说明 |", "|---|---|---|---|---:|---|"]
+        for r in notes_v27:
+            lines.append(f"| {r['系统类型']} | {r['材质']} | {r['管径条件']} | {r['连接方式']} | {r['适用构件数']} | {r['依据说明']} |")
+    else:
+        lines.append("- 无管道设计说明规则。")
+    lines += ["", "- 口径：`DN` 公称直径（钢管外径按对照表，如 DN50→60.3、DN100→114.3、DN150→168.3mm）；`De/dn` 公称外径（给水 De32→DN25/外径32mm；排水 De110→DN110）；`Φ/D×t` 外径×壁厚（Φ108×4→DN100）。管材默认连接：PP-R 热熔、PVC-U 胶粘、镀锌钢管 ≤DN100 螺纹/>DN100 沟槽、焊接钢管 ≤DN32 螺纹/>DN32 焊接。"]
     lines += [
         "",
         "## 七、广联达 GTJ / GQI 导入文件与路径",
@@ -200,13 +254,19 @@ def render_report(model: Dict[str, Any], qall: Dict[str, Any], manifest: Dict[st
         "| `glodon_cad_import.dxf` | 全部楼层汇总底图（每层一张平面左右排布），用于总览或一次性导入 |",
         "| `building_model.ifc` | IFC4 完整三维模型：Revit/BIMMAKE 打开 → 广联达插件导出 GFC(gfc2) → GTJ「导入GFC」 |",
         "| `glodon/glodon_workbook.xlsx` | 4 张 Excel 表：GTJ 构件、GQI 构件、钢筋明细、全部构件（可直接筛选/核对） |",
-        "| `glodon/gtj_components.csv` / `gqi_components.csv` | 与 Excel 对应的 CSV（UTF-8-SIG，可直接导入 Excel） |",
-        "| `glodon/glodon_import_guide.md` | 按广联达菜单逐项导入、核对清单、边界 |",
+        "| `glodon/gqi_mep_workbook.xlsx` | v2.7 安装专项 4 张表：GQI立管表、GQI管道规格与管材、GQI设计说明建议、GQI规则依据 |",
+        "| `glodon/gtj_components.csv` / `gqi_components.csv` | 与 Excel 对应的 CSV；v2.7 `gqi_components.csv` 增列：管材种类、连接方式、原图管径标注、管径体系、公称直径DN、外径、壁厚、管道形式、是否立管、起点/终点标高、立管高度、服务楼层、穿线根数、线缆规格 |",
+        "| `glodon/gqi_riser_table.csv` | v2.7 立管表（系统编号/管道规格/起终标高/服务楼层/平面图+系统图对应状态/GQI建议布置方式） |",
+        "| `glodon/gqi_pipe_schedule.csv` | v2.7 管道规格与管材汇总（系统-管材-原图管径-连接方式；水平/立管长度分开；GQI新建构件建议名称） |",
+        "| `glodon/gqi_design_notes.csv` | v2.7 GQI「设计说明信息」规则建议（系统类型-材质-管径条件-连接方式-依据） |",
+        "| `glodon/gqi_mep_rules.csv` | v2.7 管材/配管目录与默认连接规则依据（PP-R/PVC-U/镀锌钢管/焊接钢管/薄壁不锈钢/PC/JDG/KBG 等） |",
+        "| `glodon_cad/gqi_system/GQI-系统图-<专业>.dxf` | v2.7 系统示意图：每根立管竖线+顶部圆+“编号 管径 起~终标高 立管”标注，供 GQI「水系统图」提取立管 |",
+        "| `glodon/glodon_import_guide.md` | 按广联达菜单逐项导入、核对清单、边界（含 v2.7 GQI 设计说明/立管/管径/管材步骤） |",
         "| `glodon_bridge.json` | 机器可读文件清单/构件计数/路径 |",
         "| `model_3d.dxf` | 三维示意 DXF（按专业分层，非广联达原生格式） |",
         "",
         "- **GTJ**：新建工程（江西规则，22G 平法）→ 楼层设置 → 在对应楼层「添加图纸」导入 `glodon_cad/GTJ-楼层.dxf` → 提取轴网 → 识别柱（边线+标注）/识别梁（边线+提取集中标注）/识别板/识别墙/识别门窗洞/识别基础；或通过 IFC→Revit→GFC→GTJ。",
-        "- **GQI**：在对应楼层、对应专业「添加图纸」导入 `glodon_cad/GQI-楼层-专业.dxf` → 定位到轴网 (0,0) → 给排水/消防水用「水专业管线识别/标识识别」，暖通用「风管系统编号识别/水专业管线识别」，电气用「电气管线识别/识别桥架」，消防电用「报警管线提量」；土建模型在 GTJ 左上角 T→导出 gshmd→GQI 导入土建模型。",
+        "- **GQI（v2.7）**：① 先按 `gqi_design_notes.csv` 在「设计说明信息」设置 系统-管材-管径-连接方式 → ② 对应楼层、对应专业「添加图纸」导入 `glodon_cad/GQI-楼层-专业.dxf` 并定位轴网 (0,0) → ③「水系统图」选择 `glodon_cad/gqi_system/GQI-系统图-<专业>.dxf` 提取立管（或按 `gqi_riser_table.csv` 录入）→ ④ 按系统编号+平面圆（半径 120，`编号 管径 立管`）智能布置/手动布置立管，变径立管分段布置 → ⑤ 给排水/消防水用「水专业管线识别/标识识别」（保留原图 DN/De/Φ 管径），暖通用「风管系统编号识别/水专业管线识别」，电气用「电气管线识别/识别桥架」，消防电用「报警管线提量」；土建模型在 GTJ 左上角 T→导出 gshmd→GQI 导入土建模型。",
         "- **说明**：`.GTJ`、`.GQI`、`.gfc2`、`.gshmd` 为广联达闭源原生格式，本插件不伪造；本机未安装广联达客户端，导入步骤依据官方公开文档整理，需在 Windows GTJ/GQI 中复测。",
         "",
         "## 八、待人工复核项",
@@ -293,6 +353,7 @@ def _revit_report_section(rm: Dict[str, Any]) -> str:
         "- GTJ：Revit `广联达BIM算量` 选项卡 → 工程设置 → 构件转化 → 导出 GFC → GTJ 左上角 T → 导入 → 导入 GFC",
         "- GQI：Revit `Revit to GFC for GQI` → 导出安装计量文件(.gfc) → GQI `导入Revit三维实体` / `导入GFC`",
         "- 逐构件对照表：`revit_handoff/revit_type_mapping.csv`；详细步骤见 `revit_handoff/revit_glodon_import_guide.md`",
+        "- v2.7 安装：IFC 管道/配管按真实外径扫掠实体，材质名取中文管材（给水用PP-R/排水用PVC-U/镀锌钢管/焊接钢管/PC阻燃塑料管等）；立管为 z1→z2 竖向圆柱，属性集含 Subsystem、PipeType、Connection、DiameterLabel、DN_mm、OuterDiameter_mm、WallThickness_mm、IsRiser、RiserBaseZ/RiserTopZ/RiserHeight_m、SpansStoreys、ConduitType、Wires；Revit 导入后核对类型名并确认立管贯通各层，再走 Revit to GFC for GQI 导出 .gfc。",
         f"- 类型名命名检查：通过 {rm.get('naming', {}).get('passed', 0)} / 待人工映射 {rm.get('naming', {}).get('failed', 0)}",
         "",
     ]
@@ -307,12 +368,15 @@ def _glodon_audit_section(ga: Dict[str, Any]) -> str:
         "",
         f"- 结果：**{'通过' if ga.get('ok') else '存在 ' + str(len(ga.get('failures', []))) + ' 项问题'}**（静态格式自检，不代表 Windows 客户端实测）。",
         f"- 逐层 GTJ 文件 {st.get('gate_plan_dxf_files', 0)} 个；逐层逐专业 GQI 文件 {st.get('gqi_plan_dxf_files', 0)} 个；GQI 标签核对 {st.get('gqi_elements_checked', 0)} 个、缺失 {st.get('gqi_missing_labels', 0)} 个。",
-        f"- 梁集中标注覆盖 {st.get('gate_beam_concentrated_labels', 0)} 根；DXF audit 错误 GTJ {st.get('gate_dxf_audit_errors', 0)} / GQI {st.get('gqi_dxf_audit_errors', 0)}。",
-        "- 明细：`glodon/glodon_recognition_check.md`（逐文件图层与构件统计）。",
+        f"- 梁集中标注覆盖 {st.get('gate_beam_concentrated_labels', 0)} 根；DXF audit 错误 GTJ {st.get('gate_dxf_audit_errors', 0)} / GQI {st.get('gqi_dxf_audit_errors', 0)} / GQI 系统图 {st.get('gqi_system_dxf_errors', 0)}。",
+        f"- v2.7 安装专项：立管 {st.get('gqi_risers_checked', 0)} 根（平面+系统图合并 {st.get('gqi_risers_merged', 0)}，仅平面 {st.get('gqi_risers_plan_only', 0)}，仅系统图 {st.get('gqi_risers_system_only', 0)}）；立管表 {st.get('gqi_riser_table_rows', 0)} 行；管道规格表 {st.get('gqi_pipe_schedule_rows', 0)} 行；设计说明建议 {st.get('gqi_design_note_rows', 0)} 行；GQI 系统示意图 {st.get('gqi_system_dxf_files', 0)} 个；安装属性缺失 {st.get('gqi_pipe_attr_missing', 0)} 项；缺平面圆 {st.get('gqi_riser_missing_circle', 0)} 根；系统图标注缺失 {st.get('gqi_system_label_missing', 0)} 处。",
+        "- 明细：`glodon/glodon_recognition_check.md`（逐文件图层与构件统计、安装专项表自检）。",
         "",
     ]
     if ga.get("failures"):
         lines += [f"- 问题：{x}" for x in ga["failures"]]
+    if ga.get("warnings"):
+        lines += [f"- 提示：{x}" for x in ga["warnings"][:12]]
     return "\n".join(lines) + "\n"
 
 
@@ -343,6 +407,7 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
         "glodon_cad_package_json": "glodon_cad/glodon_cad_package.json",
         "gtj_cad_files": [i["file"] for i in glodon_cad_info if i["software"] == "GTJ"],
         "gqi_cad_files": [i["file"] for i in glodon_cad_info if i["software"] == "GQI"],
+        "gqi_system_schematic_files": ([i.get("file") for i in json.loads((out / "glodon_cad" / "glodon_cad_package.json").read_text(encoding="utf-8")).get("system_schematic_files", [])] if (out / "glodon_cad" / "glodon_cad_package.json").exists() else []),
         "revit_ifc": "revit_handoff/revit_import.ifc",
         "revit_type_mapping_csv": "revit_handoff/revit_type_mapping.csv",
         "revit_ifc_class_map_csv": "revit_handoff/revit_ifc_class_map.csv",
@@ -388,7 +453,7 @@ def build_model_from_spec(spec: Dict[str, Any], out_dir: str, *, make_preview: b
 
 
 def main(argv: List[str] = None) -> int:
-    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.6.0）")
+    ap = argparse.ArgumentParser(description="参数化建筑模型生成 + Revit/广联达 GTJ/GQI 桥接包（v2.7.0）")
     ap.add_argument("--spec", help="模型参数 JSON（model.json / model_spec.json）")
     ap.add_argument("--segment-dir", help="cad_segmenter 输出目录（含 result.json 与 segments/*.dxf），自动提取构件后建模")
     ap.add_argument("--out", "-o", default="./building_model_out", help="输出目录")

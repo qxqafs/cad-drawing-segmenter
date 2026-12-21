@@ -43,7 +43,7 @@ npx skills add qxqafs/cad-drawing-segmenter --list
 
 # 2) 交互式安装（按提示选择客户端和全局/项目范围）
 npx skills add qxqafs/cad-drawing-segmenter --skill cad-drawing-segmenter
-npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler   # v2.5 识图知识库桥接 + 范围门控 + 建筑建模 + Revit 桥接 + 广联达逐层 GTJ/GQI 图纸包
+npx skills add qxqafs/cad-drawing-segmenter --skill cad-building-modeler   # v2.7 安装管径/管材/连接/立管 + 识图知识库桥接 + 范围门控 + 建筑建模 + Revit 桥接 + 广联达逐层 GTJ/GQI 图纸包
 
 # 3) 非交互式：指定多个客户端 + 全局 + 自动确认
 npx skills add qxqafs/cad-drawing-segmenter \
@@ -73,7 +73,7 @@ npx skills list
 /plugin install cad-drawing-segmenter@cad-drawing-segmenter
 ```
 
-- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 与 `cad-building-modeler` 两个技能（插件版本 2.6.0）。
+- 验证：`/plugin list` 或 `/help` 中应出现 `cad-drawing-segmenter` 与 `cad-building-modeler` 两个技能（插件版本 2.7.0）。
 - 本地开发：`claude --plugin-dir /path/to/cad-drawing-segmenter`
 - 校验清单：`claude plugin validate /path/to/cad-drawing-segmenter`
 
@@ -113,7 +113,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -All -ProjectDir 
 
 ### 手动：把 `skills/cad-drawing-segmenter/` 与 `skills/cad-building-modeler/` 复制到对应目录
 
-> v2.0 起安装脚本会自动安装两个技能；v2.1 新增 `revit_handoff/` 输出；v2.2 新增逐层 `glodon_cad/` 图纸包与 `glodon/glodon_recognition_check.md` 静态自检；v2.3 新增多行梁集中标注/无轴号坐标推断/原位标注/楼层表/端柱暗柱别名与 IFC 快速校验+缓存（默认快速模式，`--strict-ifc` 跑 EXPRESS）；v2.4 新增图纸范围门控与误判拦截；v2.5 新增 `kb_bridge.py` 识图知识库（SQLite+Wiki）桥接；v2.6 新增块属性识图、CAD 读取画像、GTJ/GQI 风格三维预览（`preview_gtj.png`/`preview_gqi.png`）与 `glodon_cad/layer_mapping.csv`（无需额外安装依赖，仍只需 Python 3.9+ 与 `ezdxf`；`ifcopenshell`/`openpyxl` 可选，用于更严格的 IFC 预检与 Excel 输出）。若手动复制，请把两个目录都放到对应客户端的 skills 目录。
+> v2.0 起安装脚本会自动安装两个技能；v2.1 新增 `revit_handoff/` 输出；v2.2 新增逐层 `glodon_cad/` 图纸包与 `glodon/glodon_recognition_check.md` 静态自检；v2.3 新增多行梁集中标注/无轴号坐标推断/原位标注/楼层表/端柱暗柱别名与 IFC 快速校验+缓存（默认快速模式，`--strict-ifc` 跑 EXPRESS）；v2.4 新增图纸范围门控与误判拦截；v2.5 新增 `kb_bridge.py` 识图知识库（SQLite+Wiki）桥接；v2.6 新增块属性识图、CAD 读取画像、GTJ/GQI 风格三维预览（`preview_gtj.png`/`preview_gqi.png`）与 `glodon_cad/layer_mapping.csv`；v2.7 新增安装专业管径（DN/De/dn/Φ×t）、管材种类（20 种目录）、连接方式、平面立管圆圈↔系统图起终标高合并（`mep_rules.py`），输出 `glodon/gqi_riser_table.csv`、`gqi_pipe_schedule.csv`、`gqi_design_notes.csv`、`gqi_mep_rules.csv`、`gqi_mep_workbook.xlsx` 与 `glodon_cad/gqi_system/GQI-系统图-*.dxf`（无需额外安装依赖，仍只需 Python 3.9+ 与 `ezdxf`；`ifcopenshell`/`openpyxl` 可选，用于更严格的 IFC 预检与 Excel 输出）。若手动复制，请把两个目录都放到对应客户端的 skills 目录。
 
 | 客户端 | 项目级 | 用户全局 |
 |---|---|---|
@@ -160,7 +160,7 @@ Copy-Item -Recurse -Force ".\skills\cad-building-modeler" "$env:USERPROFILE\.cla
    python3 scripts/build_skill_zip.py
    # → dist/cad-drawing-segmenter.zip（分图技能单包）
    # → dist/cad-building-modeler.zip（建模技能单包）
-   # → dist/cad-drawing-segmenter-plugin-v2.6.0.zip（完整插件包：.claude-plugin + 两技能 + mcp + docs + tests）
+   # → dist/cad-drawing-segmenter-plugin-v2.7.0.zip（完整插件包：.claude-plugin + 两技能 + mcp + docs + tests）
    ```
 2. Claude 网页版/桌面端：Settings → Capabilities（或 Features）→ Skills → Upload skill → 选择 zip。
 3. 需要开启 Code execution（代码执行）与 Files 能力，Skill 里的 Python 脚本才能在沙箱里运行。
@@ -237,6 +237,11 @@ python3 ~/.claude/skills/cad-drawing-segmenter/scripts/cad_segmenter.py --input 
 python3 ~/.claude/skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/realworld_seg --out /tmp/realworld_out
 # 需要 IFC 完整 EXPRESS 规则校验时（较慢，结果按 IFC 哈希缓存）：
 python3 ~/.claude/skills/cad-building-modeler/scripts/model_builder.py --segment-dir /tmp/realworld_seg --out /tmp/realworld_out --strict-ifc
+
+# v2.7 安装专业检查（复杂 63 张：480 构件、7 根跨层立管合并、20 个 GQI 平面 DXF + 3 个系统示意图、审计 0 失败）
+ls /tmp/complex_out/glodon/gqi_riser_table.csv /tmp/complex_out/glodon/gqi_pipe_schedule.csv /tmp/complex_out/glodon/gqi_design_notes.csv /tmp/complex_out/glodon/gqi_mep_workbook.xlsx
+ls /tmp/complex_out/glodon_cad/gqi_system/
+# 期望：GQI-系统图-给排水.dxf、GQI-系统图-消防.dxf、GQI-系统图-暖通.dxf；glodon_audit ok=True、gqi_risers_merged=7
 ```
 
 应输出 7 张图纸：
@@ -270,6 +275,9 @@ python3 ~/.claude/skills/cad-building-modeler/scripts/model_builder.py --segment
 | 分类结果不准 | 看 `result.json` 的 `reasoning` 与 `conflicts`；人工确认后写 `overrides.json` 加 `--overrides` 重跑 |
 | 图纸全部标 `needs_review` | 可能是扫描件/无文字层（PDF）、或图签是图片；需人工/视觉模型复核 |
 | 模型报告写“基础 schema 预检（未跑 EXPRESS）” | v2.3 默认快速模式约省 5~6 秒；需要严格 EXPRESS 校验时给 `model_builder.py` / `export_revit_bridge.py` 加 `--strict-ifc`，结果按 IFC SHA-256 缓存 |
+| 管道规格显示 DN25 但图纸是 `De32` | v2.7 起 `gqi_components.csv` 同时保留 `原图管径标注=De32`、`管径体系=De`、`公称直径DN=25`、`外径=32`；GQI 新建构件按数值 DN25/外径32 建，平面 DXF 标注仍是 `De32`，对量看 `glodon/gqi_pipe_schedule.csv` |
+| 立管只有平面标记或只有系统图 | 看 `glodon/gqi_riser_table.csv` 的 `平面标记`/`系统图立管`/`对应状态` 与 `glodon_audit` warning；v2.7 不会把单侧来源伪造成双侧对应，缺侧请补画或按表手工录入 |
+| GQI 水系统图识别不到立管 | 先加 `glodon_cad/gqi_system/GQI-系统图-<专业>.dxf`，图层与平面一致（`GQI-给水/排水/消防/空调水`），竖线高度=起终标高差 mm；仍识别不到时照 `gqi_riser_table.csv` 用「布置立管/变径立管」输入起终标高与管径 |
 | 真实施工图提取有漏项/位置低置信度 | 看 `extracted_model_spec.json` 的 `meta.extraction.recognition.low_confidence_sample` 与 `unmatched`；当前规则基于标注文字+轴网坐标，不读梁墙边线，需人工复核或用 AI 提取提示词补全 |
 
 ---

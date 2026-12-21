@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461396.19568287
+2461396.539837963
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461396.19568287
+2461396.539837963
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-DC
+DF
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A1B9C95F-6C83-4AB2-B25B-AB018D02F165}
+{0A7FF8DA-BC26-45D3-9FC8-2EC6140EABC6}
   9
 $VERSIONGUID
   2
-{F14B48A9-06B5-4126-A054-C2E42F476DA1}
+{4747977D-2EDD-47E8-B4DB-C0FDB0C67601}
   9
 $EXTNAMES
 290
@@ -3925,7 +3925,7 @@ ACAD
   0
 APPID
   5
-D9
+DC
 330
 3
 100
@@ -3939,7 +3939,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-DA
+DD
 330
 3
 100
@@ -6893,7 +6893,7 @@ AcDbCircle
  30
 0.0
  40
-80.0
+120.0
   0
 TEXT
   5
@@ -6907,7 +6907,7 @@ GQI-给水
 100
 AcDbText
  10
-0.0
+160.0
  20
 180.0
  30
@@ -6915,21 +6915,17 @@ AcDbText
  40
 160.0
   1
-JL-1 DN50
- 72
-1
+JL-1 DN50 立管
  11
-0.0
+160.0
  21
 180.0
  31
 0.0
 100
 AcDbText
- 73
-2
   0
-CIRCLE
+TEXT
   5
 CB
 330
@@ -6939,17 +6935,27 @@ AcDbEntity
   8
 GQI-给水
 100
-AcDbCircle
+AcDbText
  10
-12000.0
+160.0
  20
-0.0
+-180.0
  30
 0.0
  40
-80.0
+120.0
+  1
+立管 H=7.2m
+ 11
+160.0
+ 21
+-180.0
+ 31
+0.0
+100
+AcDbText
   0
-TEXT
+CIRCLE
   5
 CC
 330
@@ -6959,9 +6965,29 @@ AcDbEntity
   8
 GQI-给水
 100
-AcDbText
+AcDbCircle
  10
 12000.0
+ 20
+0.0
+ 30
+0.0
+ 40
+120.0
+  0
+TEXT
+  5
+CD
+330
+17
+100
+AcDbEntity
+  8
+GQI-给水
+100
+AcDbText
+ 10
+12160.0
  20
 180.0
  30
@@ -6969,23 +6995,49 @@ AcDbText
  40
 160.0
   1
-JL-2 DN32
- 72
-1
+JL-2 DN32 立管
  11
-12000.0
+12160.0
  21
 180.0
  31
 0.0
 100
 AcDbText
- 73
-2
+  0
+TEXT
+  5
+CE
+330
+17
+100
+AcDbEntity
+  8
+GQI-给水
+100
+AcDbText
+ 10
+12160.0
+ 20
+-180.0
+ 30
+0.0
+ 40
+120.0
+  1
+立管 H=7.2m
+ 11
+12160.0
+ 21
+-180.0
+ 31
+0.0
+100
+AcDbText
   0
 CIRCLE
   5
-CD
+CF
 330
 17
 100
@@ -7001,65 +7053,7 @@ AcDbCircle
  30
 0.0
  40
-80.0
-  0
-TEXT
-  5
-CE
-330
-17
-100
-AcDbEntity
-  8
-GQI-排水
-100
-AcDbText
- 10
-4000.0
- 20
-180.0
- 30
-0.0
- 40
-160.0
-  1
-WL-1 DN100
- 72
-1
- 11
-4000.0
- 21
-180.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-LINE
-  5
-CF
-330
-17
-100
-AcDbEntity
-  8
-GQI-给水
-100
-AcDbLine
- 10
-0.0
- 20
-0.0
- 30
-0.0
- 11
-4000.0
- 21
-0.0
- 31
-0.0
+120.0
   0
 TEXT
   5
@@ -7069,6 +7063,90 @@ D0
 100
 AcDbEntity
   8
+GQI-排水
+100
+AcDbText
+ 10
+4160.0
+ 20
+180.0
+ 30
+0.0
+ 40
+160.0
+  1
+WL-1 DN100 立管
+ 11
+4160.0
+ 21
+180.0
+ 31
+0.0
+100
+AcDbText
+  0
+TEXT
+  5
+D1
+330
+17
+100
+AcDbEntity
+  8
+GQI-排水
+100
+AcDbText
+ 10
+4160.0
+ 20
+-180.0
+ 30
+0.0
+ 40
+120.0
+  1
+立管 H=7.2m
+ 11
+4160.0
+ 21
+-180.0
+ 31
+0.0
+100
+AcDbText
+  0
+LINE
+  5
+D2
+330
+17
+100
+AcDbEntity
+  8
+GQI-给水
+100
+AcDbLine
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 11
+4000.0
+ 21
+0.0
+ 31
+0.0
+  0
+TEXT
+  5
+D3
+330
+17
+100
+AcDbEntity
+  8
 GQI-给水
 100
 AcDbText
@@ -7097,7 +7175,7 @@ AcDbText
   0
 LINE
   5
-D1
+D4
 330
 17
 100
@@ -7121,7 +7199,7 @@ AcDbLine
   0
 TEXT
   5
-D2
+D5
 330
 17
 100
@@ -7155,7 +7233,7 @@ AcDbText
   0
 LINE
   5
-D3
+D6
 330
 17
 100
@@ -7179,7 +7257,7 @@ AcDbLine
   0
 TEXT
   5
-D4
+D7
 330
 17
 100
@@ -7213,7 +7291,7 @@ AcDbText
   0
 LINE
   5
-D5
+D8
 330
 17
 100
@@ -7237,7 +7315,7 @@ AcDbLine
   0
 TEXT
   5
-D6
+D9
 330
 17
 100
@@ -7271,7 +7349,7 @@ AcDbText
   0
 CIRCLE
   5
-D7
+DA
 330
 17
 100
@@ -7291,7 +7369,7 @@ AcDbCircle
   0
 TEXT
   5
-D8
+DB
 330
 17
 100
@@ -8413,7 +8491,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-DB
+DE
   0
 DICTIONARYVAR
   5
@@ -8425,7 +8503,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:41:47.502249+00:00
+1.4.5 @ 2026-12-21T04:57:22.486571+00:00
   0
 VISUALSTYLE
   5
@@ -9129,7 +9207,7 @@ X-Ray
   0
 DICTIONARYVAR
   5
-DB
+DE
 330
 2D
 100
@@ -9137,7 +9215,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:41:47.513474+00:00
+1.4.5 @ 2026-12-21T04:57:22.491795+00:00
   0
 ENDSEC
   0

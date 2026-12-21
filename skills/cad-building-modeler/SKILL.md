@@ -1,9 +1,9 @@
 ---
 name: cad-building-modeler
-description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割）先做图纸范围门控/误判拦截，再生成参数化三维建筑模型并导出算量成果：区分框架柱/构造柱/暗柱/端柱、框架梁/屋面框架梁/非框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋，以及给排水/消防/暖通/电气管道、风管、桥架、配管、设备。输出 Revit 友好 IFC4 模型与 `revit_handoff/` 桥接包、逐层 GTJ + 逐层逐专业 GQI 的 `glodon_cad/` 图纸包与识别前格式自检（Revit「文件→打开→IFC」→ 另存 .rvt → 广联达BIM算量 / Revit to GFC for GQI 导出 GFC → GTJ/GQI 导入）、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维示意 DXF、GTJ/GQI 风格三维预览图（`preview_gtj.png`/`preview_gqi.png`）、自然语言算量报告。支持读取 TEXT/MTEXT 与 INSERT 块属性并输出 CAD 读取画像；用于“CAD→建筑模型→Revit→广联达算量/工程量核对”场景。
+description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割）先做图纸范围门控/误判拦截，再生成参数化三维建筑模型并导出算量成果：区分框架柱/构造柱/暗柱/端柱、框架梁/屋面框架梁/非框架梁/连梁/基础梁、现浇板/楼梯、剪力墙/砌体墙、独立基础/承台/桩、门窗、钢筋，以及给排水/消防/暖通/电气管道、风管、桥架、配管、设备。v2.7 安装专业按 DN/De/dn/Φ×t 识别管径，按 PP-R/PVC-U/镀锌钢管/焊接钢管/PC/JDG/KBG/SC 等识别管材与连接方式，并将平面图立管圆圈+编号与系统图起终标高/规格合并成跨层立管。输出 Revit 友好 IFC4 模型与 `revit_handoff/` 桥接包、逐层 GTJ + 逐层逐专业 GQI 的 `glodon_cad/` 图纸包与识别前格式自检（Revit「文件→打开→IFC」→ 另存 .rvt → 广联达BIM算量 / Revit to GFC for GQI 导出 GFC → GTJ/GQI 导入）、广联达 GTJ/GQI 分层导入 DXF、GTJ/GQI 构件明细 CSV+Excel、钢筋明细、三维示意 DXF、GTJ/GQI 风格三维预览图（`preview_gtj.png`/`preview_gqi.png`）、自然语言算量报告。支持读取 TEXT/MTEXT 与 INSERT 块属性并输出 CAD 读取画像；用于“CAD→建筑模型→Revit→广联达算量/工程量核对”场景。
 ---
 
-# cad-building-modeler（v2.6.0）
+# cad-building-modeler（v2.7.0）
 
 > 配套技能：`cad-drawing-segmenter`（v1.3.0，同一插件仓库）先把整套 CAD 按图框/楼层/专业/图种切成单张图并建立系统图↔大样图↔平面图关联；本技能负责把分类后的图纸变成**可算量、可交换的参数化建筑模型**。
 
@@ -35,6 +35,14 @@ description: 从整套建筑 CAD 图纸（经 cad-drawing-segmenter 分类分割
 > - **建模效率**（`model_builder.py`/`export_revit_bridge.py`）：默认 IFC 快速校验（`express_rules=False`），`--strict-ifc` 才跑完整 EXPRESS；校验结果按 IFC SHA-256 缓存（`~/.cache/cad-building-modeler/ifc_checks/`，可用 `CAD_MODELER_IFC_CACHE_DIR` 改写）。复杂 63 张模型阶段约 **11.68 s → 5.87 s**（−50%）；报告明确标注校验模式，不把快速模式写成 EXPRESS。
 > - **新增 11 张真实施工图风格验证图**（`scripts/make_realworld_building_dxf.py`，26 构件、未匹配 0、19 类）与 `tests/test_realworld_recognition.py` 8 项；`scripts/benchmark_v23.py`（仓库根）可复现耗时/识别统计。
 > - 已用 `ifcopenshell` 对示例运行完整 IFC4 schema + EXPRESS 校验（0 错误），DXF 用 ezdxf 审计（0 错误）；**尚未在 Windows Revit/广联达客户端实测**，导入后请按 `revit_handoff/revit_glodon_import_guide.md` 与 `glodon/glodon_import_guide.md` 的核对清单人工复核。
+
+> **v2.7.0 安装专业识图/建模增强（管径 · 管材 · 连接方式 · 立管）**：单一规则真源 `scripts/mep_rules.py`，参考广联达 GQI2021/GQI2026 水系统图、布置立管/变径立管、设计说明信息、给排水 AI 一键识别公开帮助与 19S406 等图集：
+> - **管径体系**：解析 `DN`（公称直径）、`De`（塑料管公称外径）、`dn`（外径）、`Φ/D×t`（外径×壁厚）四类写法；给水 PP-R `DN50→外径63`、`De32→DN25/外径32`，排水 PVC-U `De110→dn110/外径110`、`De75→dn75/外径75`，镀锌钢管 `DN65=Φ76.1×4.0`、`DN150=Φ168.3×5.0`，焊接钢管 `DN80=Φ88.9×4.0`；电气管 `PC/JDG/KBG/SC/MT/FPC` 单独走配管规则（PC 阻燃塑料管套管粘接、JDG 紧定、KBG 扣压、SC 焊接钢管等）。修复 `Φ` 被误归一为 `C` 的 bug：管道 `Φ108×4` 保留外径，配筋 `4Φ25→4C25`、`Φ8@200→C8@200` 保持。
+> - **管材与连接**：20 种管材/导管目录，按系统+规格自动定材质与连接方式（PP-R 热熔、PVC-U 胶粘、镀锌钢管 ≤DN100 螺纹 / >DN100 沟槽、焊接钢管 ≤DN32 螺纹 / >DN32 焊接）；原图显式材质/连接标注（中文名或类型键均可）优先覆盖默认值；阀门继承同系统管道管材/连接/管径。
+> - **立管**：平面图识别圆圈+编号+规格（`WL-1 De110 排水用PVC-U 立管 @B3`），系统图识别竖向起终标高式参数（`JL-1 DN50 0.000~15.000 立管`，拒绝 `水平管` 与 `系统示意`）；同名立管合并为单根跨层立管（`is_riser/riser_source/spans_storeys/riser_grid`），只有单侧来源时如实标“仅平面标记/缺平面标记”并进 warning，不冒充双侧对应。
+> - **模型/算量/IFC/Revit**：`model_schema.py` 新增 热水管道/中水管道/采暖管道 类别与安装字段；`quantities.py` 表面积按真实外径、钢管重量按 `0.02466×(D外−t)×t×L`（非钢管为 0），新增 `mep_by_pipe_type`/`mep_by_connection`；`export_ifc.py` 用中文管材名（`给水用PP-R`/`排水用PVC-U`/`镀锌钢管`/`PC阻燃塑料管` 等）作 `IfcMaterial`，管道按外径扫掠、立管为竖向圆柱，`Pset_Glodon` 写入 `Subsystem/PipeType/Connection/DiameterLabel/DN_mm/OuterDiameter_mm/WallThickness_mm/IsRiser/RiserBaseZ/RiserTopZ/RiserHeight_m/SpansStoreys/ConduitType/Wires`；`export_revit_bridge.py` 新增对应列与指南 4.3 核对节。
+> - **GQI 落地包**：`export_dxf.py` 水平管保留原图管径标注，立管在平面画 r=120 圆+`编号 管径 立管`+`立管 H=...m`，并新增 `glodon_cad/gqi_system/GQI-系统图-<专业>.dxf`（竖线=起终标高差、顶部圆、`编号 管径 起~终 立管`）；`export_glodon.py` 的 `gqi_components.csv` 扩为 35 列（新增 管材种类/连接方式/原图管径标注/管径体系/DN/外径/壁厚/管道形式/是否立管/起终标高/立管高度/服务楼层/穿线根数/线缆规格 等），新增 `gqi_riser_table.csv`、`gqi_pipe_schedule.csv`、`gqi_design_notes.csv`、`gqi_mep_rules.csv` 与 `gqi_mep_workbook.xlsx`（4 表），原 `glodon_workbook.xlsx` 保持 4 张表不变；`glodon_import_guide.md` 增补设计说明信息→系统图立管→平面圆布置→水平管→阀门的 GQI 流程与 v2.7 专项表；`glodon_audit.py` 增加跨层立管平面圆/系统图/专项表/安装属性全量自检。
+> - **验证**：新增 `tests/test_mep_v27.py` 7 项；复杂 63 张图纸实跑 480 构件、7 根立管全部平面+系统图合并（`JL-1 DN50 给水用PP-R 热熔`、`JL-2 De32→DN25`、`WL-1 De110 PVC-U 胶粘`、`WL-2 De75`、`XL-1 DN150 镀锌钢管 沟槽`、`XL-2 DN65 螺纹`、`KT-1 DN80 焊接钢管 焊接`），`glodon_audit ok=True`、0 failures/0 warnings，`gqi_risers_checked=7 / merged=7 / pipe_attr_missing=0 / system_dxf_files=3 / system_dxf_errors=0`；5 个示例重生成并 `--strict-ifc` 复检；合计 **78 项测试通过**。**未在 Windows Revit/GTJ/GQI 客户端实际点击导入**，静态自检不能替代客户端实测。
 
 > **v2.6.0** 对照 B 站/抖音公开的 GTJ、GQI 建模成品画面做三项优化：
 > - **CAD 读取增强**（`cad_extract.py`）：新增 `_iter_text_entities` 读取 `INSERT` 块参照的 `ATTRIB` 属性文字（0 层属性继承 INSERT 图层，隐藏属性跳过；轴网解析同步支持块属性）；新增 `cad_reading_profile` 统计实体/图层/块/属性文字数，写入 `meta.extraction.recognition.reading_profile` 与 `report.md`「CAD 读取画像」。
@@ -96,13 +104,14 @@ python3 tests/test_realworld_recognition.py # 8 项（11 张真实施工图风�
 python3 tests/test_scope_guard.py      # 8 项（26 张图纸范围门控/误判拦截验证）
 python3 tests/test_kb_bridge.py        # 7 项（识图知识库 SQLite+Wiki 桥接→建模验证）
 python3 tests/test_cad_reading_and_views.py # 6 项（v2.6 块属性识图/读取画像/GTJ-GQI 视图/图层映射）
+python3 tests/test_mep_v27.py          # 7 项（v2.7 管径/管材/连接方式/立管合并/GQI 专项表）
 python3 tests/test_segmenter.py        # 29 项（原能力回归）
-python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统计基准（合计 71 项测试通过）
+python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统计基准（合计 78 项测试通过）
 ```
 
 实测演示输出（`examples/building_demo/`）：23 张图纸全部正确分类；楼层 `BASE -1.8/1.8`、`F1 0.0/3.6`、`F2 3.6/3.6`；提取 150 个构件、未匹配标注 0；土建/建筑 109 个（框架柱 24、框架梁 17、屋面框架梁 17、基础梁 5、现浇板 12、独立基础 12、剪力墙 2、砌体墙 8、门 4、窗 6、楼梯 2），安装 41 个；混凝土 122.484 m³、砌体 47.658 m³、模板 1310.98 m²、钢筋 15303.774 kg、安装长度 572.2 m；IFC 含 458 个 `IfcReinforcingBar` 实体，ifcopenshell 校验 0 错误；`glodon_cad/` 含 3 个单层 GTJ 文件 + 8 个单层单专业 GQI 文件，审计全部通过。
 
-**复杂验证（`examples/complex_building_demo/`，63 张图纸）**：四层框架-剪力墙综合楼（5×4 轴网，18.0×12.6 m），建筑 5 张、结构 16 张、安装 42 张；楼层 `BASE -1.8/1.8`、`F1 0.0/4.2`、`F2 4.2/3.6`、`F3 7.8/3.6`、`F4 11.4/3.6`、`RF 15.0/3.0`；提取 **480 个构件、未匹配 0**，覆盖 **38 种构件类别**（筏板/条形/独立基础、承台、桩、6 类梁、3 类柱、板/悬挑板、剪力墙/砌体墙、门/窗、楼梯；给排水/排水/消防/空调水/空调风/防排烟/通风/强电/弱电/火灾报警管线与设备、阀门）；`glodon_cad/` 含 **6 个单层 GTJ 文件**（BASE/F1/F2/F3/F4/RF）+ **20 个单层单专业 GQI 文件**（F1~F4 × 5 专业）；134 根梁/基础梁集中标注全覆盖，119 个 GQI 构件标签 0 缺失，全部 DXF audit 0 错误。
+**复杂验证（`examples/complex_building_demo/`，63 张图纸）**：四层框架-剪力墙综合楼（5×4 轴网，18.0×12.6 m），建筑 5 张、结构 16 张、安装 42 张；楼层 `BASE -1.8/1.8`、`F1 0.0/4.2`、`F2 4.2/3.6`、`F3 7.8/3.6`、`F4 11.4/3.6`、`RF 15.0/3.0`；提取 **480 个构件、未匹配 0**，覆盖 **38 种构件类别**（筏板/条形/独立基础、承台、桩、6 类梁、3 类柱、板/悬挑板、剪力墙/砌体墙、门/窗、楼梯；给排水/排水/消防/空调水/空调风/防排烟/通风/强电/弱电/火灾报警管线与设备、阀门）；`glodon_cad/` 含 **6 个单层 GTJ 文件**（BASE/F1/F2/F3/F4/RF）+ **20 个单层单专业 GQI 文件**（F1~F4 × 5 专业）；134 根梁/基础梁集中标注全覆盖，119 个 GQI 构件标签 0 缺失，全部 DXF audit 0 错误。**v2.7 安装复核**：7 根立管（`JL-1/JL-2/WL-1/WL-2/XL-1/XL-2/KT-1`）全部由平面圆圈+系统图范围式参数合并，`glodon_cad/gqi_system/` 生成给排水/消防/暖通 3 张系统示意图，新增 `gqi_riser_table.csv` 7 行、`gqi_pipe_schedule.csv` 9 行、`gqi_design_notes.csv` 5 行、`gqi_mep_rules.csv` 与 `gqi_mep_workbook.xlsx`，安装属性缺失 0、立管平面圆/系统图错误 0。
 
 **范围门控验证（`examples/scope_guard_building_demo/`，26 张图纸）**：`BASE -1.8/1.8、F1 0.0/4.2、F2 4.2/3.6`；提取 **35 个构件**（土建/建筑 22、安装 13）、未匹配 0、覆盖 **22 类**；跳过 11 张非主模型图、限制 3 张系统图，拦截 **60 条**误判标注；楼梯结构详图 12 个柱标注归零；系统图仅保留 `JL-1`、`AL1-WL`、`PY-2` 竖向立管与设备，`JL-9/JL-99/AL1-TR/PY-3` 水平段与详图 `JL-8` 全部拦截；GTJ 3 个 + GQI 4 个静态自检通过、IFC EXPRESS 0 错误。
 
@@ -120,20 +129,26 @@ python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统�
 | `revit_handoff/revit_handoff.json` | 预检结果（IFC schema、`validation_mode`、`express_rules_checked`、错误数、命名检查、`ready_for_revit`）、文件清单 |
 | `revit_handoff/revit_ifc_check.md` | 中文 IFC 预检报告（实体统计、类映射、警告） |
 | `glodon_cad/GTJ-<楼层>.dxf` | **推荐 GTJ 识别文件**：每层一张（BASE/F1/…/RF），只含该层土建/建筑构件，原点为统一轴网、单位 mm；图层 `GTJ-轴网/柱边线/柱标注/梁边线/梁标注/板边线/板标注/墙边线/墙标注/基础/基础梁/门/窗/楼梯`；梁为多行平法集中标注 |
-| `glodon_cad/GQI-<楼层>-<专业>.dxf` | **推荐 GQI 识别文件**：每层按给排水/暖通/电气/消防/消防电拆文件；图层 `GQI-给水/排水/消防/空调水/空调风/防排烟/通风/强电/弱电/火灾报警/配管/弱电配管/火灾报警配管/设备/阀门` |
+| `glodon_cad/GQI-<楼层>-<专业>.dxf` | **推荐 GQI 识别文件**：每层按给排水/暖通/电气/消防/消防电拆文件；图层 `GQI-给水/排水/消防/空调水/空调风/防排烟/通风/强电/弱电/火灾报警/配管/弱电配管/火灾报警配管/设备/阀门`；v2.7 水平管保留原图管径（DN/De/dn/Φ×t/PC/JDG/KBG），跨层立管在服务楼层均以 r=120 圆圈+`编号 规格 立管`+`立管 H=...m` 表示 |
+| `glodon_cad/gqi_system/GQI-系统图-<专业>.dxf` | **v2.7 新增**：按给排水/消防/暖通输出的系统示意图（立管竖线=起终标高差、顶部圆、`编号 规格 起~终 立管`，楼层标高参考线在 `GTJ-轴网`），对应 GQI「水系统图」布置立管/核对起终标高 |
 | `glodon_cad/glodon_cad_package.json` | 逐层逐专业文件清单、构件数、软件去向 |
-| `glodon_cad/layer_mapping.csv` | **v2.6 新增**：每图层→构件/对象→GTJ/GQI 建议识别命令→标注备注（19 行，导入时照表逐项核对） |
+| `glodon_cad/layer_mapping.csv` | 每图层→构件/对象→GTJ/GQI 建议识别命令→标注备注（v2.6 建表，v2.7 增补 管道水平段/立管圆圈/系统示意图/配管 PC·SC·JDG·KBG 行，导入时照表逐项核对） |
 | `glodon_cad_import.dxf` | 全楼层汇总图（兼容旧流程；复杂工程建议优先用逐层文件） |
 | `model_3d.dxf` | 三维示意 DXF（按专业与钢筋分层，非广联达原生格式） |
 | `glodon/gtj_components.csv` | GTJ 构件表（楼层/构件类别/名称/截面/标高/配筋/体积/模板/钢筋量/来源图） |
-| `glodon/gqi_components.csv` | GQI 安装构件表（专业/子系统/构件类型/规格/起终点/长度/表面积/数量） |
+| `glodon/gqi_components.csv` | GQI 安装构件表 35 列（专业/子系统/构件类型/规格/材质/管材种类/连接方式/原图管径标注/管径体系/DN/外径/壁厚/管道形式/是否立管/起终标高/立管高度/服务楼层/穿线根数/线缆规格/起终点/长度/表面积/数量） |
+| `glodon/gqi_riser_table.csv` | **v2.7 新增**：立管表（系统编号/系统/立管名称/管材/规格/原图管径/DN/外径/壁厚/连接/起终标高/高度/服务楼层/平面标记/系统图立管/对应状态/轴网） |
+| `glodon/gqi_pipe_schedule.csv` | **v2.7 新增**：GQI 管道规格与管材表（按系统/子系统/GQI 系统类型/管材/连接/管径体系聚合段数、水平/立管长度、GQI 新建构件建议名称） |
+| `glodon/gqi_design_notes.csv` | **v2.7 新增**：设计说明建议（各系统材质、管径条件、连接方式、依据与建议文字） |
+| `glodon/gqi_mep_rules.csv` | **v2.7 新增**：管材/导管规则目录（类型键、名称、默认连接、管径标注默认值、依据） |
+| `glodon/gqi_mep_workbook.xlsx` | **v2.7 新增**：`GQI立管表`/`GQI管道规格与管材`/`GQI设计说明建议`/`GQI规则依据` 4 个工作表的专项工作簿（与 `glodon_workbook.xlsx` 分开） |
 | `glodon/rebar_schedule.csv` | 钢筋明细（构件/钢筋项目/直径/重量） |
 | `glodon/model_elements.csv` | 全部构件（含几何 JSON、配筋 JSON、来源与置信度） |
 | `glodon/glodon_workbook.xlsx` | 上述四张表的 Excel 工作簿 |
 | `glodon/glodon_bridge.json` | 机器可读清单（计数、映射、导入路径、`native_binary_written: false`） |
 | `glodon/glodon_import_guide.md` | GTJ/GQI 逐步导入、楼层表、对账清单、边界 |
 | `glodon/glodon_recognition_check.md` / `.json` | **识别前格式自检**：每个 GTJ/GQI DXF 的 audit 结果、图层/构件数、梁集中标注覆盖、逐构件标签对齐；性质是静态格式自检，不是 Windows 客户端实测 |
-| `report.md` | 中文算量报告（概览、分类统计、楼层汇总、构件明细、钢筋、安装、广联达路径、待复核、识别质量与误判拦截、口径） |
+| `report.md` | 中文算量报告（概览、分类统计、楼层汇总、构件明细、钢筋、**第六章 安装专业汇总 v2.7**：按专业/子系统/构件类型、管材与连接方式、立管表、管道规格与管材表、设计说明建议；广联达路径、待复核、识别质量与误判拦截、口径） |
 | `preview.png` | 浅色双联预览：左 GTJ 风格土建、右 GQI 风格安装（v2.6 起） |
 | `preview_gtj.png` | 深色 GTJ 风格土建三维视图：分色构件+轴网+整楼（v2.6 新增） |
 | `preview_gqi.png` | 深色 GQI 风格安装三维视图：分专业管线/风管/设备/阀门+建筑淡参照（v2.6 新增） |
@@ -145,7 +160,7 @@ python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统�
 - **梁**：框架梁、屋面框架梁、非框架梁、连梁、圈梁、过梁、基础梁；
 - **板/楼梯**：现浇板、悬挑板、楼梯；
 - **墙/门窗**：剪力墙、砌体墙、门、窗；
-- **安装**：给水管道、排水管道、消防管道、空调水管道、空调风管、防排烟风管、通风风管、电缆桥架、电气配管、给水设备、消防设备、配电箱、弱电设备、消防电设备、暖通设备、阀门。
+- **安装**：给水管道、排水管道、消防管道、空调水管道、热水管道、中水管道、采暖管道、空调风管、防排烟风管、通风风管、电缆桥架、电气配管、给水设备、消防设备、配电箱、弱电设备、消防电设备、暖通设备、阀门。管道构件按 v2.7 规则携带 `pipe_type/material_cn/connection/diameter_label/dn_mm/outer_diameter_mm/wall_thickness_mm`，立管另带 `is_riser/riser_source/spans_storeys/riser_grid` 与起终标高。
 
 详细字段与每种构件的几何约定见 `references/model-schema.md`。
 
@@ -153,7 +168,7 @@ python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统�
 
 - 混凝土 V = 截面面积 × 长度/高度；墙扣减同层宿主门窗洞口；砌体墙计 `masonry_m3` 不计混凝土；模板：柱周长×高、梁(2h+b)×L、板底+侧边、墙 2×L×H−2×洞口、基础侧周长×高。
 - 钢筋：主筋 `count×d`、箍筋 `grade d@加密/非加密(肢数)`；纵筋长=构件长+2×35d；箍筋单根=2×[(b−2c)+(h−2c)]+2×11.9d+(肢数−2)×长边；kg/m=0.00617d²；柱端加密区 max(0.5m,H/6)，梁端 max(0.5m,1.5hb)。
-- 安装：管道三维中心线长度、表面积 πDL、钢管 0.02466×(D−t)×t；风管展开面积 2×(w+h)×L（镀锌板 0.75mm 估重）；桥架/配管长度，配管默认 3 线。
+- 安装：管道三维中心线长度；表面积按**真实外径** π·D外·L；钢管（镀锌/焊接/无缝/不锈钢）理论重量 0.02466×(D外−t)×t×L（非钢管为 0，不套用钢管理论重量）；风管展开面积 2×(w+h)×L（镀锌板 0.75mm 估重）；桥架/配管长度，配管默认 3 线（标注 `4根 WDZ-BYJ-3×2.5` 时按显式根数/线缆规格）；`quantities.json` 汇总 `mep_by_pipe_type` 与 `mep_by_connection`（段数/长度/立管数/立管长/表面积/重量）。
 - 所有数字在 `quantities.json` 的 `by_element[id].formulas` 中带算式；最终结算以 **江西省2024清单计价规范、江西省2017定额** 及广联达 GTJ/GQI 内置规则为准。
 
 ## 脚本与文件
@@ -162,20 +177,21 @@ python3 scripts/benchmark_v24.py       # 可选：复现 v2.4 耗时/识别统�
 |---|---|
 | `scripts/kb_bridge.py` | **v2.5 识图知识库桥接**：SQLite（自动表/列探查）+ Markdown Wiki + handoff JSON → `knowledge_spec.json` / `comprehension.md` / `kb_digest.json`；只转录显式几何，缺项待补全 |
 | `scripts/make_kb_bridge_demo.py` | 生成合成识图知识库演示（SQLite 13 行 + Wiki）用于桥接回归 |
-| `scripts/model_schema.py` | 构件分类表 `CATEGORY_MAP`、校验、几何约定、默认设置 |
+| `scripts/mep_rules.py` | **v2.7 安装规则单一真源**：管径解析（DN/De/dn/Φ×t）、20 种管材/导管目录、系统细分、默认连接规则、立管平面/系统图解析与 `riser_rows/pipe_schedule_rows/design_note_rows` |
+| `scripts/model_schema.py` | 构件分类表 `CATEGORY_MAP`、校验、几何约定、默认设置（v2.7 新增热水/中水/采暖管道与安装字段） |
 | `scripts/quantities.py` | 钢筋解析、逐构件工程量与公式 |
 | `scripts/cad_extract.py` | 从 `cad_segmenter` 输出目录提取 `model.json`（v2.3：归一化/多行梁聚类/无轴号坐标推断/原位标注/楼层表/端柱暗柱别名） |
 | `scripts/model_builder.py` | 主入口：校验→算量→IFC/DXF/桥接包/报告/预览 |
 | `scripts/export_ifc.py` | 自研 Revit 友好 IFC4 STEP 写出器（无 ifcopenshell 运行时依赖；中文转义/类型/材料/洞口/机电系统） |
 | `scripts/export_revit_bridge.py` | 生成 `revit_handoff/`（Revit 打开用 IFC、逐构件映射表、逐步指南、IFC 预检报告与 JSON） |
-| `scripts/export_dxf.py` | 广联达分层二维 DXF、三维示意 DXF、预览 PNG |
-| `scripts/export_glodon.py` | GTJ/GQI CSV、Excel、桥接 JSON、导入指南 |
+| `scripts/export_dxf.py` | 广联达分层二维 DXF（v2.7 原样管径、立管圆圈+标注、系统示意图 `export_gqi_system_schematics`）、三维示意 DXF |
+| `scripts/export_glodon.py` | GTJ/GQI CSV（v2.7 GQI 35 列 + 立管表/管道规格表/设计说明/规则依据 + `gqi_mep_workbook.xlsx`）、Excel、桥接 JSON、导入指南 |
 | `scripts/make_demo_building_dxf.py` | 23 张两层建筑演示图纸生成器（含标准标注语法） |
 | `scripts/make_complex_building_dxf.py` | 63 张四层框架-剪力墙综合楼复杂验证图纸生成器（建筑/结构/安装系统图） |
 | `scripts/make_realworld_building_dxf.py` | 11 张“真实施工图风格（脏数据）”验证图纸生成器（非标准图层/多行梁标注/无轴号/全角/%%132/端柱暗柱/楼层表/给排水推断） |
-| `scripts/glodon_audit.py` | 广联达图纸包静态识别审计（DXF audit、必需图层、梁集中标注、GQI 标签） |
+| `scripts/glodon_audit.py` | 广联达图纸包静态识别审计（DXF audit、必需图层、梁集中标注、GQI 标签；v2.7 增加立管平面圆/系统示意图/安装属性/专项表自检） |
 | `references/model-schema.md` | 数据字段、几何、配筋、GUID/单位 |
-| `references/glodon-import.md` | 广联达格式支持事实、三条导入路径、限制与核对 |
+| `references/glodon-import.md` | 广联达格式支持事实、三条导入路径、v2.7 管径/管材/立管口径与核对、限制 |
 | `adapters/prompt/model-extraction-prompt.md` | 给任意 AI 的“读分割图纸→输出 model.json”提示词 |
 
 ## 边界与注意事项

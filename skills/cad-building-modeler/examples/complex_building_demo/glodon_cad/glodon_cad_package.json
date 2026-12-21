@@ -1,7 +1,8 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。图层与识别动作见 layer_mapping.csv。",
   "layer_mapping_csv": "layer_mapping.csv",
+  "gqi_riser_symbol": "圆半径 120 + 文本“编号 管径 立管”（同一管道图层），跨层立管在服务楼层均绘制；起终标高/管材/连接方式见 glodon/gqi_riser_table.csv",
   "files": [
     {
       "file": "GTJ-BASE.dxf",
@@ -132,7 +133,7 @@
       "storey": "二层",
       "storey_id": "F2",
       "professional": "给排水",
-      "elements": 6,
+      "elements": 10,
       "layers": [
         "GQI-排水",
         "GQI-给水",
@@ -145,7 +146,7 @@
       "storey": "二层",
       "storey_id": "F2",
       "professional": "暖通",
-      "elements": 8,
+      "elements": 9,
       "layers": [
         "GQI-空调水",
         "GQI-空调风",
@@ -175,7 +176,7 @@
       "storey": "二层",
       "storey_id": "F2",
       "professional": "消防",
-      "elements": 3,
+      "elements": 5,
       "layers": [
         "GQI-消防",
         "GQI-设备"
@@ -221,7 +222,7 @@
       "storey": "三层",
       "storey_id": "F3",
       "professional": "给排水",
-      "elements": 5,
+      "elements": 9,
       "layers": [
         "GQI-排水",
         "GQI-给水"
@@ -233,7 +234,7 @@
       "storey": "三层",
       "storey_id": "F3",
       "professional": "暖通",
-      "elements": 8,
+      "elements": 9,
       "layers": [
         "GQI-空调水",
         "GQI-空调风",
@@ -263,7 +264,7 @@
       "storey": "三层",
       "storey_id": "F3",
       "professional": "消防",
-      "elements": 3,
+      "elements": 5,
       "layers": [
         "GQI-消防",
         "GQI-设备"
@@ -309,7 +310,7 @@
       "storey": "四层",
       "storey_id": "F4",
       "professional": "给排水",
-      "elements": 5,
+      "elements": 9,
       "layers": [
         "GQI-排水",
         "GQI-给水"
@@ -321,7 +322,7 @@
       "storey": "四层",
       "storey_id": "F4",
       "professional": "暖通",
-      "elements": 8,
+      "elements": 9,
       "layers": [
         "GQI-空调水",
         "GQI-空调风",
@@ -351,7 +352,7 @@
       "storey": "四层",
       "storey_id": "F4",
       "professional": "消防",
-      "elements": 3,
+      "elements": 5,
       "layers": [
         "GQI-消防",
         "GQI-设备"
@@ -393,5 +394,39 @@
     }
   ],
   "gtj_file_count": 6,
-  "gqi_file_count": 20
+  "gqi_file_count": 20,
+  "system_schematic_files": [
+    {
+      "file": "gqi_system/GQI-系统图-给排水.dxf",
+      "software": "GQI",
+      "kind": "system_schematic",
+      "professional": "系统图-给排水",
+      "risers": 4,
+      "layers": [
+        "GQI-排水",
+        "GQI-给水"
+      ]
+    },
+    {
+      "file": "gqi_system/GQI-系统图-消防.dxf",
+      "software": "GQI",
+      "kind": "system_schematic",
+      "professional": "系统图-消防",
+      "risers": 2,
+      "layers": [
+        "GQI-消防"
+      ]
+    },
+    {
+      "file": "gqi_system/GQI-系统图-暖通.dxf",
+      "software": "GQI",
+      "kind": "system_schematic",
+      "professional": "系统图-暖通",
+      "risers": 1,
+      "layers": [
+        "GQI-空调水"
+      ]
+    }
+  ],
+  "gqi_system_file_count": 3
 }

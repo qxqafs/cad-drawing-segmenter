@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-model_schema.py — 建筑算量模型的数据结构、构件分类与广联达映射（v2.6.0）
+model_schema.py — 建筑算量模型的数据结构、构件分类与广联达映射（v2.7.0）
 
 模型中间文件 model.json 是 CAD 识别与三维导出/算量之间的唯一真值：
   meta / settings / storeys / grids / elements
@@ -20,7 +20,9 @@ import math
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-VERSION = "2.6.0"
+import mep_rules
+
+VERSION = "2.7.0"
 
 # 构件大类（kind）→ 中文名
 KIND_CN: Dict[str, str] = {
@@ -73,6 +75,9 @@ CATEGORY_MAP: Dict[str, Dict[str, Any]] = {
     "排水管道": {"kind": "pipe", "discipline": "mep", "system": "排水", "gqi": "排水管"},
     "消防管道": {"kind": "pipe", "discipline": "mep", "system": "消防", "gqi": "消防管"},
     "空调水管道": {"kind": "pipe", "discipline": "mep", "system": "空调水", "gqi": "空调水管"},
+    "热水管道": {"kind": "pipe", "discipline": "mep", "system": "热水", "gqi": "给水管"},
+    "中水管道": {"kind": "pipe", "discipline": "mep", "system": "中水", "gqi": "给水管"},
+    "采暖管道": {"kind": "pipe", "discipline": "mep", "system": "采暖", "gqi": "空调水管"},
     "空调风管": {"kind": "duct", "discipline": "mep", "system": "空调风", "gqi": "风管"},
     "防排烟风管": {"kind": "duct", "discipline": "mep", "system": "防排烟", "gqi": "风管"},
     "通风风管": {"kind": "duct", "discipline": "mep", "system": "通风", "gqi": "风管"},
@@ -149,7 +154,17 @@ def normalize_element(raw: Dict[str, Any], storeys: List[str], settings: Dict[st
     if e["storey"] not in storeys:
         raise ModelValidationError(f"构件 {e['id']} 的楼层 {e['storey']!r} 不在 storeys 中")
     e.setdefault("name", e["id"])
-    e.setdefault("material", "masonry" if cat == "砌体墙" else ("reinforced_concrete" if meta["discipline"] != "mep" and e["kind"] not in {"door", "window"} else "steel"))
+    if not e.get("material"):
+        if e["discipline"] != "mep":
+            e["material"] = "masonry" if cat == "砌体墙" else ("reinforced_concrete" if e["kind"] not in {"door", "window"} else "steel")
+        elif e["kind"] == "pipe":
+            e["material"] = ""
+        elif e["kind"] == "conduit":
+            e["material"] = "pc"
+        elif e["kind"] == "duct":
+            e["material"] = "galvanized_steel"
+        else:
+            e["material"] = "steel"
     if e["material"] == "reinforced_concrete" or e["material"] == "concrete":
         e.setdefault("concrete_grade", "C30")
     e.setdefault("rebar", {})
@@ -175,12 +190,39 @@ def normalize_element(raw: Dict[str, Any], storeys: List[str], settings: Dict[st
             g.setdefault("bottom_z", 0.0)
         elif e["kind"] == "pipe":
             g.setdefault("diameter_mm", 100.0)
+            if not g.get("diameter_label"):
+                g["diameter_label"] = f"DN{float(g['diameter_mm']):g}"
+            attrs = mep_rules.resolve_pipe_attributes(e.get("system", ""), e.get("subsystem", ""), g["diameter_label"])
+            if attrs:
+                if not e.get("material"):
+                    e["material"] = attrs["material"]
+                e.setdefault("pipe_type", attrs["pipe_type"])
+                e.setdefault("pipe_type_key", attrs["pipe_type_key"])
+                e.setdefault("material_cn", attrs["material_cn"])
+                e.setdefault("material_group", attrs["material_group"])
+                e.setdefault("connection", attrs["connection"])
+                e.setdefault("connection_basis", attrs["connection_basis"])
+                g.setdefault("dn_mm", attrs["dn_mm"])
+                g.setdefault("outer_diameter_mm", attrs["outer_diameter_mm"])
+                g.setdefault("wall_thickness_mm", attrs["wall_thickness_mm"])
         elif e["kind"] == "duct":
             g.setdefault("width_mm", 800.0); g.setdefault("height_mm", 400.0)
         elif e["kind"] == "cable_tray":
             g.setdefault("width_mm", 300.0); g.setdefault("height_mm", 100.0)
         elif e["kind"] == "conduit":
             g.setdefault("diameter_mm", 20.0)
+            if not g.get("diameter_label"):
+                g["diameter_label"] = f"PC{float(g['diameter_mm']):g}"
+            cattrs = mep_rules.parse_conduit_attributes(g["diameter_label"], e.get("name", ""))
+            if cattrs:
+                if not e.get("material") or e.get("material") == "pvc":
+                    e["material"] = cattrs["material"]
+                e.setdefault("conduit_type", cattrs["conduit_type"])
+                e.setdefault("material_cn", cattrs["material_cn"])
+                e.setdefault("material_group", cattrs["material_group"])
+                e.setdefault("connection", cattrs["connection"])
+                g.setdefault("wires", cattrs["wires"])
+                g.setdefault("outer_diameter_mm", cattrs["outer_diameter_mm"])
     elif e["kind"] in {"slab", "stair"}:
         for k in ("x", "y", "width", "depth"):
             if k not in g:
@@ -232,6 +274,13 @@ def validate_model(model: Dict[str, Any]) -> Dict[str, Any]:
             raise ModelValidationError(f"构件 id 重复：{e['id']}")
         ids.add(e["id"])
         normalized.append(e)
+    # 跨层立管服务楼层（按模型楼层标高区间自动计算）
+    for e in normalized:
+        if e["kind"] in {"pipe", "conduit"} and mep_rules.is_riser(e) and not e.get("spans_storeys"):
+            g = e["geometry"]
+            e["spans_storeys"] = mep_rules.covered_storeys_for(
+                (float(g.get("z1", 0.0)), float(g.get("z2", 0.0))), m["storeys"])
+            e.setdefault("is_riser", True)
     # 洞口宿主检查
     for e in normalized:
         host = e["geometry"].get("host_id") or e.get("host_id")

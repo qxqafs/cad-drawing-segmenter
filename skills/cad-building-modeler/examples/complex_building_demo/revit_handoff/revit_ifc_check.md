@@ -1,9 +1,9 @@
-# Revit / IFC 预检报告（v2.6.0）
+# Revit / IFC 预检报告（v2.7.0）
 
 - 项目：四层框架-剪力墙综合楼（CAD 自动提取）
-- IFC 文件：`revit_import.ifc`（2207470 字节）
-- schema：`IFC4`；实体总数：34657
-- 校验模式：`express+basic`（`express_rules_checked=True`，缓存命中 `strict`）
+- IFC 文件：`revit_import.ifc`（2242995 字节）
+- schema：`IFC4`；实体总数：35087
+- 校验模式：`express+basic`（`express_rules_checked=True`，缓存命中 `None`）
 - 校验错误：**0** 条（EXPRESS 规则）
 - 空间层级（Project/Site/Building/Storey）：完整
 - 中文 STEP 转义：已启用（\X2\...\X0\）
@@ -26,7 +26,7 @@
 | IfcElementQuantity | 480 |
 | IfcFan | 4 |
 | IfcFooting | 17 |
-| IfcMaterial | 6 |
+| IfcMaterial | 10 |
 | IfcOpeningElement | 35 |
 | IfcPipeSegment | 47 |
 | IfcProject | 1 |

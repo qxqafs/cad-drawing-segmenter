@@ -1,10 +1,10 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "project": "四层框架-剪力墙综合楼（CAD 自动提取）",
     "generated_at": "2026-12-21",
-    "source_segment_dir": "/tmp/regen_v24/complex_building_demo_seg",
+    "source_segment_dir": "/tmp/v27_examples/complex_building_demo/seg_out",
     "extraction": {
       "sheets": 63,
       "elements": 480,
@@ -21,7 +21,7 @@
           "footing": 19,
           "foundation_beam": 6,
           "grid": 1272,
-          "mep": 92,
+          "mep": 120,
           "slab": 49,
           "stair": 5,
           "valve": 2,
@@ -31,9 +31,10 @@
         "reading_profile": {
           "sheets": 63,
           "entity_totals": {
-            "TEXT": 2069,
+            "TEXT": 2097,
             "LINE": 1513,
-            "LWPOLYLINE": 281
+            "LWPOLYLINE": 281,
+            "CIRCLE": 28
           },
           "layers": [
             "GQI-弱电",
@@ -69,7 +70,8 @@
           "blocks_sample": {}
         },
         "methods": {
-          "anchor": 480
+          "anchor": 473,
+          "riser_merge": 7
         },
         "confidence_buckets": {
           "high>=0.9": 480,
@@ -77,7 +79,7 @@
           "low<0.8": 0
         },
         "multiline_clusters": 0,
-        "inferred_positions": 0,
+        "inferred_positions": 7,
         "original_annotations": 0,
         "floor_table_rows": 0,
         "low_confidence_count": 0,
@@ -145,6 +147,33 @@
           "text_inferred_roles": 0,
           "ambiguous_layer_texts": 0,
           "ignored_layer_texts": 315
+        },
+        "mep": {
+          "plan_markers": 28,
+          "system_risers": 7,
+          "risers": 7,
+          "merged": 7,
+          "plan_only": 0,
+          "system_only": 0,
+          "pipe_types": {
+            "给水用PP-R": 14,
+            "排水用PVC-U": 10,
+            "镀锌钢管": 10,
+            "焊接钢管": 13,
+            "PC阻燃塑料管": 12
+          },
+          "connections": {
+            "热熔连接": 14,
+            "胶粘连接": 10,
+            "沟槽连接": 5,
+            "螺纹连接": 5,
+            "焊接连接": 13
+          },
+          "diameter_formats": {
+            "DN": 36,
+            "De": 11
+          },
+          "warnings": []
         }
       }
     }
@@ -11214,8 +11243,11 @@
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F1",
       "name": "JL-1",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -11223,7 +11255,12 @@
         "x2": 13.5,
         "y2": 0.0,
         "z2": 0.3,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 22,
@@ -11232,17 +11269,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F1-PIPE-01",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F1",
       "name": "JL-1",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 13.5,
         "y1": 0.0,
@@ -11250,7 +11296,12 @@
         "x2": 13.5,
         "y2": 12.6,
         "z2": 0.3,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 22,
@@ -11259,17 +11310,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F1-PIPE-02",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F1",
       "name": "JL-2",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -11277,7 +11337,12 @@
         "x2": 4.5,
         "y2": 0.0,
         "z2": 0.3,
-        "diameter_mm": 32
+        "diameter_mm": 25.0,
+        "diameter_label": "De32",
+        "diameter_system": "De",
+        "dn_mm": 25.0,
+        "outer_diameter_mm": 32.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 22,
@@ -11286,17 +11351,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "De32",
       "id": "F1-PIPE-03",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "排水",
+      "subsystem": "污水",
       "storey": "F1",
       "name": "WL-1",
+      "kind": "pipe",
+      "category": "排水管道",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -11304,7 +11378,12 @@
         "x2": 4.5,
         "y2": 8.4,
         "z2": 0.15,
-        "diameter_mm": 100
+        "diameter_mm": 100.0,
+        "diameter_label": "DN100",
+        "diameter_system": "DN",
+        "dn_mm": 100.0,
+        "outer_diameter_mm": 100.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 22,
@@ -11313,17 +11392,26 @@
         "layer": "GQI-排水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN100",
       "id": "F1-PIPE-04",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "排水",
+      "subsystem": "污水",
       "storey": "F1",
       "name": "WL-2",
+      "kind": "pipe",
+      "category": "排水管道",
       "geometry": {
         "x1": 18.0,
         "y1": 0.0,
@@ -11331,7 +11419,12 @@
         "x2": 18.0,
         "y2": 4.2,
         "z2": 0.15,
-        "diameter_mm": 75
+        "diameter_mm": 75.0,
+        "diameter_label": "De75",
+        "diameter_system": "De",
+        "dn_mm": 75.0,
+        "outer_diameter_mm": 75.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 22,
@@ -11340,9 +11433,15 @@
         "layer": "GQI-排水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "De75",
       "id": "F1-PIPE-05",
       "recognition_method": "anchor"
     },
@@ -11377,8 +11476,11 @@
     {
       "discipline": "mep",
       "system": "消防",
+      "subsystem": "消火栓",
       "storey": "F1",
       "name": "XL-1",
+      "kind": "pipe",
+      "category": "消防管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -11386,7 +11488,12 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 1.1,
-        "diameter_mm": 100
+        "diameter_mm": 150.0,
+        "diameter_label": "DN150",
+        "diameter_system": "DN",
+        "dn_mm": 150.0,
+        "outer_diameter_mm": 168.3,
+        "wall_thickness_mm": 5.0
       },
       "source": {
         "sheet": 23,
@@ -11395,17 +11502,26 @@
         "layer": "GQI-消防"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "沟槽连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN150",
       "id": "F1-PIPE-06",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "消防",
+      "subsystem": "消火栓",
       "storey": "F1",
       "name": "XL-2",
+      "kind": "pipe",
+      "category": "消防管道",
       "geometry": {
         "x1": 0.0,
         "y1": 4.2,
@@ -11413,7 +11529,12 @@
         "x2": 0.0,
         "y2": 12.6,
         "z2": 1.1,
-        "diameter_mm": 65
+        "diameter_mm": 65.0,
+        "diameter_label": "DN65",
+        "diameter_system": "DN",
+        "dn_mm": 65.0,
+        "outer_diameter_mm": 76.1,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 23,
@@ -11422,9 +11543,15 @@
         "layer": "GQI-消防"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "螺纹连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN65",
       "id": "F1-PIPE-07",
       "recognition_method": "anchor"
     },
@@ -11433,6 +11560,7 @@
       "category": "阀门",
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F1",
       "name": "ZJF1",
       "geometry": {
@@ -11442,7 +11570,9 @@
         "width": 0.3,
         "depth": 0.3,
         "height": 0.5,
-        "diameter_mm": 100
+        "diameter_mm": 100,
+        "dn_mm": 100,
+        "diameter_label": "DN100"
       },
       "source": {
         "sheet": 23,
@@ -11452,13 +11582,24 @@
       },
       "confidence": 0.9,
       "id": "F1-VALVE-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "阀门随最近管道 JL-1 继承（距 0.00m）",
+      "diameter_label": "DN100"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F1",
       "name": "KT-1",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 4.2,
@@ -11466,7 +11607,12 @@
         "x2": 13.5,
         "y2": 4.2,
         "z2": 3.0,
-        "diameter_mm": 80
+        "diameter_mm": 80.0,
+        "diameter_label": "DN80",
+        "diameter_system": "DN",
+        "dn_mm": 80.0,
+        "outer_diameter_mm": 88.9,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 24,
@@ -11475,17 +11621,26 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN80",
       "id": "F1-PIPE-08",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F1",
       "name": "KT-1",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 13.5,
         "y1": 4.2,
@@ -11493,7 +11648,12 @@
         "x2": 13.5,
         "y2": 12.6,
         "z2": 3.0,
-        "diameter_mm": 80
+        "diameter_mm": 80.0,
+        "diameter_label": "DN80",
+        "diameter_system": "DN",
+        "dn_mm": 80.0,
+        "outer_diameter_mm": 88.9,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 24,
@@ -11502,17 +11662,26 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN80",
       "id": "F1-PIPE-09",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F1",
       "name": "KT-2",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -11520,7 +11689,12 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 3.05,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 60.3,
+        "wall_thickness_mm": 3.8
       },
       "source": {
         "sheet": 24,
@@ -11529,15 +11703,22 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F1-PIPE-10",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调风",
+      "subsystem": "",
       "storey": "F1",
       "name": "KT-F1",
       "geometry": {
@@ -11566,6 +11747,7 @@
     {
       "discipline": "mep",
       "system": "空调风",
+      "subsystem": "",
       "storey": "F1",
       "name": "KT-F2",
       "geometry": {
@@ -11622,6 +11804,7 @@
     {
       "discipline": "mep",
       "system": "防排烟",
+      "subsystem": "排烟",
       "storey": "F1",
       "name": "PY-1",
       "geometry": {
@@ -11678,6 +11861,7 @@
     {
       "discipline": "mep",
       "system": "通风",
+      "subsystem": "",
       "storey": "F1",
       "name": "TF-1",
       "geometry": {
@@ -11706,6 +11890,7 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F1",
       "name": "AL1-TR",
       "geometry": {
@@ -11734,6 +11919,7 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F1",
       "name": "AL1-TR",
       "geometry": {
@@ -11762,8 +11948,11 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F1",
       "name": "AL1-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -11771,8 +11960,14 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 2.8,
-        "diameter_mm": 25,
-        "wires": 3
+        "diameter_mm": 25.0,
+        "diameter_label": "PC25",
+        "diameter_system": "配管",
+        "dn_mm": 25.0,
+        "outer_diameter_mm": 25.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "AL1"
       },
       "source": {
         "sheet": 28,
@@ -11781,9 +11976,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC25",
       "id": "F1-COND-01",
       "recognition_method": "anchor"
     },
@@ -11846,6 +12044,7 @@
     {
       "discipline": "mep",
       "system": "弱电",
+      "subsystem": "",
       "storey": "F1",
       "name": "RD1-TR",
       "geometry": {
@@ -11874,8 +12073,11 @@
     {
       "discipline": "mep",
       "system": "弱电",
+      "subsystem": "",
       "storey": "F1",
       "name": "RD1-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -11883,8 +12085,14 @@
         "x2": 4.5,
         "y2": 12.6,
         "z2": 2.9,
-        "diameter_mm": 20,
-        "wires": 3
+        "diameter_mm": 20.0,
+        "diameter_label": "PC20",
+        "diameter_system": "配管",
+        "dn_mm": 20.0,
+        "outer_diameter_mm": 20.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "RD1"
       },
       "source": {
         "sheet": 29,
@@ -11893,9 +12101,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC20",
       "id": "F1-COND-02",
       "recognition_method": "anchor"
     },
@@ -11930,6 +12141,7 @@
     {
       "discipline": "mep",
       "system": "火灾报警",
+      "subsystem": "",
       "storey": "F1",
       "name": "FAS-TR",
       "geometry": {
@@ -11958,8 +12170,11 @@
     {
       "discipline": "mep",
       "system": "火灾报警",
+      "subsystem": "",
       "storey": "F1",
       "name": "FAS-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 0.0,
         "y1": 8.4,
@@ -11967,8 +12182,14 @@
         "x2": 18.0,
         "y2": 8.4,
         "z2": 3.0,
-        "diameter_mm": 20,
-        "wires": 3
+        "diameter_mm": 20.0,
+        "diameter_label": "PC20",
+        "diameter_system": "配管",
+        "dn_mm": 20.0,
+        "outer_diameter_mm": 20.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "PC20"
       },
       "source": {
         "sheet": 30,
@@ -11977,9 +12198,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC20",
       "id": "F1-COND-03",
       "recognition_method": "anchor"
     },
@@ -12014,8 +12238,11 @@
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F2",
       "name": "JL-1",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -12023,7 +12250,12 @@
         "x2": 13.5,
         "y2": 0.0,
         "z2": 4.5,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 31,
@@ -12032,17 +12264,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F2-PIPE-01",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F2",
       "name": "JL-1",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 13.5,
         "y1": 0.0,
@@ -12050,7 +12291,12 @@
         "x2": 13.5,
         "y2": 12.6,
         "z2": 4.5,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 31,
@@ -12059,17 +12305,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F2-PIPE-02",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F2",
       "name": "JL-2",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -12077,7 +12332,12 @@
         "x2": 4.5,
         "y2": 0.0,
         "z2": 4.5,
-        "diameter_mm": 32
+        "diameter_mm": 25.0,
+        "diameter_label": "De32",
+        "diameter_system": "De",
+        "dn_mm": 25.0,
+        "outer_diameter_mm": 32.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 31,
@@ -12086,17 +12346,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "De32",
       "id": "F2-PIPE-03",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "排水",
+      "subsystem": "污水",
       "storey": "F2",
       "name": "WL-1",
+      "kind": "pipe",
+      "category": "排水管道",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -12104,7 +12373,12 @@
         "x2": 4.5,
         "y2": 8.4,
         "z2": 4.35,
-        "diameter_mm": 100
+        "diameter_mm": 100.0,
+        "diameter_label": "DN100",
+        "diameter_system": "DN",
+        "dn_mm": 100.0,
+        "outer_diameter_mm": 100.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 31,
@@ -12113,17 +12387,26 @@
         "layer": "GQI-排水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN100",
       "id": "F2-PIPE-04",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "排水",
+      "subsystem": "污水",
       "storey": "F2",
       "name": "WL-2",
+      "kind": "pipe",
+      "category": "排水管道",
       "geometry": {
         "x1": 18.0,
         "y1": 0.0,
@@ -12131,7 +12414,12 @@
         "x2": 18.0,
         "y2": 4.2,
         "z2": 4.35,
-        "diameter_mm": 75
+        "diameter_mm": 75.0,
+        "diameter_label": "De75",
+        "diameter_system": "De",
+        "dn_mm": 75.0,
+        "outer_diameter_mm": 75.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 31,
@@ -12140,17 +12428,26 @@
         "layer": "GQI-排水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "De75",
       "id": "F2-PIPE-05",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "消防",
+      "subsystem": "消火栓",
       "storey": "F2",
       "name": "XL-1",
+      "kind": "pipe",
+      "category": "消防管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -12158,7 +12455,12 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 5.3,
-        "diameter_mm": 100
+        "diameter_mm": 150.0,
+        "diameter_label": "DN150",
+        "diameter_system": "DN",
+        "dn_mm": 150.0,
+        "outer_diameter_mm": 168.3,
+        "wall_thickness_mm": 5.0
       },
       "source": {
         "sheet": 32,
@@ -12167,17 +12469,26 @@
         "layer": "GQI-消防"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "沟槽连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN150",
       "id": "F2-PIPE-06",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "消防",
+      "subsystem": "消火栓",
       "storey": "F2",
       "name": "XL-2",
+      "kind": "pipe",
+      "category": "消防管道",
       "geometry": {
         "x1": 0.0,
         "y1": 4.2,
@@ -12185,7 +12496,12 @@
         "x2": 0.0,
         "y2": 12.6,
         "z2": 5.3,
-        "diameter_mm": 65
+        "diameter_mm": 65.0,
+        "diameter_label": "DN65",
+        "diameter_system": "DN",
+        "dn_mm": 65.0,
+        "outer_diameter_mm": 76.1,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 32,
@@ -12194,9 +12510,15 @@
         "layer": "GQI-消防"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "螺纹连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN65",
       "id": "F2-PIPE-07",
       "recognition_method": "anchor"
     },
@@ -12205,6 +12527,7 @@
       "category": "阀门",
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F2",
       "name": "ZJF2",
       "geometry": {
@@ -12214,7 +12537,9 @@
         "width": 0.3,
         "depth": 0.3,
         "height": 0.5,
-        "diameter_mm": 80
+        "diameter_mm": 80,
+        "dn_mm": 80,
+        "diameter_label": "DN80"
       },
       "source": {
         "sheet": 32,
@@ -12224,13 +12549,24 @@
       },
       "confidence": 0.9,
       "id": "F2-VALVE-01",
-      "recognition_method": "anchor"
+      "recognition_method": "anchor",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "阀门随最近管道 JL-1 继承（距 0.00m）",
+      "diameter_label": "DN80"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F2",
       "name": "KT-1",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 4.2,
@@ -12238,7 +12574,12 @@
         "x2": 13.5,
         "y2": 4.2,
         "z2": 7.2,
-        "diameter_mm": 80
+        "diameter_mm": 80.0,
+        "diameter_label": "DN80",
+        "diameter_system": "DN",
+        "dn_mm": 80.0,
+        "outer_diameter_mm": 88.9,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 33,
@@ -12247,17 +12588,26 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN80",
       "id": "F2-PIPE-08",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F2",
       "name": "KT-1",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 13.5,
         "y1": 4.2,
@@ -12265,7 +12615,12 @@
         "x2": 13.5,
         "y2": 12.6,
         "z2": 7.2,
-        "diameter_mm": 80
+        "diameter_mm": 80.0,
+        "diameter_label": "DN80",
+        "diameter_system": "DN",
+        "dn_mm": 80.0,
+        "outer_diameter_mm": 88.9,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 33,
@@ -12274,17 +12629,26 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN80",
       "id": "F2-PIPE-09",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F2",
       "name": "KT-2",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -12292,7 +12656,12 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 7.25,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 60.3,
+        "wall_thickness_mm": 3.8
       },
       "source": {
         "sheet": 33,
@@ -12301,15 +12670,22 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F2-PIPE-10",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调风",
+      "subsystem": "",
       "storey": "F2",
       "name": "KT-F1",
       "geometry": {
@@ -12338,6 +12714,7 @@
     {
       "discipline": "mep",
       "system": "空调风",
+      "subsystem": "",
       "storey": "F2",
       "name": "KT-F2",
       "geometry": {
@@ -12394,6 +12771,7 @@
     {
       "discipline": "mep",
       "system": "防排烟",
+      "subsystem": "排烟",
       "storey": "F2",
       "name": "PY-1",
       "geometry": {
@@ -12450,6 +12828,7 @@
     {
       "discipline": "mep",
       "system": "通风",
+      "subsystem": "",
       "storey": "F2",
       "name": "TF-1",
       "geometry": {
@@ -12478,6 +12857,7 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F2",
       "name": "AL1-TR",
       "geometry": {
@@ -12506,6 +12886,7 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F2",
       "name": "AL1-TR",
       "geometry": {
@@ -12534,8 +12915,11 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F2",
       "name": "AL1-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -12543,8 +12927,14 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 7.0,
-        "diameter_mm": 25,
-        "wires": 3
+        "diameter_mm": 25.0,
+        "diameter_label": "PC25",
+        "diameter_system": "配管",
+        "dn_mm": 25.0,
+        "outer_diameter_mm": 25.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "AL1"
       },
       "source": {
         "sheet": 37,
@@ -12553,9 +12943,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC25",
       "id": "F2-COND-01",
       "recognition_method": "anchor"
     },
@@ -12618,6 +13011,7 @@
     {
       "discipline": "mep",
       "system": "弱电",
+      "subsystem": "",
       "storey": "F2",
       "name": "RD1-TR",
       "geometry": {
@@ -12646,8 +13040,11 @@
     {
       "discipline": "mep",
       "system": "弱电",
+      "subsystem": "",
       "storey": "F2",
       "name": "RD1-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -12655,8 +13052,14 @@
         "x2": 4.5,
         "y2": 12.6,
         "z2": 7.1,
-        "diameter_mm": 20,
-        "wires": 3
+        "diameter_mm": 20.0,
+        "diameter_label": "PC20",
+        "diameter_system": "配管",
+        "dn_mm": 20.0,
+        "outer_diameter_mm": 20.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "RD1"
       },
       "source": {
         "sheet": 38,
@@ -12665,9 +13068,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC20",
       "id": "F2-COND-02",
       "recognition_method": "anchor"
     },
@@ -12702,6 +13108,7 @@
     {
       "discipline": "mep",
       "system": "火灾报警",
+      "subsystem": "",
       "storey": "F2",
       "name": "FAS-TR",
       "geometry": {
@@ -12730,8 +13137,11 @@
     {
       "discipline": "mep",
       "system": "火灾报警",
+      "subsystem": "",
       "storey": "F2",
       "name": "FAS-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 0.0,
         "y1": 8.4,
@@ -12739,8 +13149,14 @@
         "x2": 18.0,
         "y2": 8.4,
         "z2": 7.2,
-        "diameter_mm": 20,
-        "wires": 3
+        "diameter_mm": 20.0,
+        "diameter_label": "PC20",
+        "diameter_system": "配管",
+        "dn_mm": 20.0,
+        "outer_diameter_mm": 20.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "PC20"
       },
       "source": {
         "sheet": 39,
@@ -12749,9 +13165,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC20",
       "id": "F2-COND-03",
       "recognition_method": "anchor"
     },
@@ -12786,8 +13205,11 @@
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F3",
       "name": "JL-1",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -12795,7 +13217,12 @@
         "x2": 13.5,
         "y2": 0.0,
         "z2": 8.1,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 40,
@@ -12804,17 +13231,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F3-PIPE-01",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F3",
       "name": "JL-1",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 13.5,
         "y1": 0.0,
@@ -12822,7 +13258,12 @@
         "x2": 13.5,
         "y2": 12.6,
         "z2": 8.1,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 40,
@@ -12831,17 +13272,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F3-PIPE-02",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F3",
       "name": "JL-2",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -12849,7 +13299,12 @@
         "x2": 4.5,
         "y2": 0.0,
         "z2": 8.1,
-        "diameter_mm": 32
+        "diameter_mm": 25.0,
+        "diameter_label": "De32",
+        "diameter_system": "De",
+        "dn_mm": 25.0,
+        "outer_diameter_mm": 32.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 40,
@@ -12858,17 +13313,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "De32",
       "id": "F3-PIPE-03",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "排水",
+      "subsystem": "污水",
       "storey": "F3",
       "name": "WL-1",
+      "kind": "pipe",
+      "category": "排水管道",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -12876,7 +13340,12 @@
         "x2": 4.5,
         "y2": 8.4,
         "z2": 7.949999999999999,
-        "diameter_mm": 100
+        "diameter_mm": 100.0,
+        "diameter_label": "DN100",
+        "diameter_system": "DN",
+        "dn_mm": 100.0,
+        "outer_diameter_mm": 100.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 40,
@@ -12885,17 +13354,26 @@
         "layer": "GQI-排水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN100",
       "id": "F3-PIPE-04",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "排水",
+      "subsystem": "污水",
       "storey": "F3",
       "name": "WL-2",
+      "kind": "pipe",
+      "category": "排水管道",
       "geometry": {
         "x1": 18.0,
         "y1": 0.0,
@@ -12903,7 +13381,12 @@
         "x2": 18.0,
         "y2": 4.2,
         "z2": 7.949999999999999,
-        "diameter_mm": 75
+        "diameter_mm": 75.0,
+        "diameter_label": "De75",
+        "diameter_system": "De",
+        "dn_mm": 75.0,
+        "outer_diameter_mm": 75.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 40,
@@ -12912,17 +13395,26 @@
         "layer": "GQI-排水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "De75",
       "id": "F3-PIPE-05",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "消防",
+      "subsystem": "消火栓",
       "storey": "F3",
       "name": "XL-1",
+      "kind": "pipe",
+      "category": "消防管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -12930,7 +13422,12 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 8.9,
-        "diameter_mm": 100
+        "diameter_mm": 150.0,
+        "diameter_label": "DN150",
+        "diameter_system": "DN",
+        "dn_mm": 150.0,
+        "outer_diameter_mm": 168.3,
+        "wall_thickness_mm": 5.0
       },
       "source": {
         "sheet": 41,
@@ -12939,17 +13436,26 @@
         "layer": "GQI-消防"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "沟槽连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN150",
       "id": "F3-PIPE-06",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "消防",
+      "subsystem": "消火栓",
       "storey": "F3",
       "name": "XL-2",
+      "kind": "pipe",
+      "category": "消防管道",
       "geometry": {
         "x1": 0.0,
         "y1": 4.2,
@@ -12957,7 +13463,12 @@
         "x2": 0.0,
         "y2": 12.6,
         "z2": 8.9,
-        "diameter_mm": 65
+        "diameter_mm": 65.0,
+        "diameter_label": "DN65",
+        "diameter_system": "DN",
+        "dn_mm": 65.0,
+        "outer_diameter_mm": 76.1,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 41,
@@ -12966,17 +13477,26 @@
         "layer": "GQI-消防"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "螺纹连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN65",
       "id": "F3-PIPE-07",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F3",
       "name": "KT-1",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 4.2,
@@ -12984,7 +13504,12 @@
         "x2": 13.5,
         "y2": 4.2,
         "z2": 10.8,
-        "diameter_mm": 80
+        "diameter_mm": 80.0,
+        "diameter_label": "DN80",
+        "diameter_system": "DN",
+        "dn_mm": 80.0,
+        "outer_diameter_mm": 88.9,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 42,
@@ -12993,17 +13518,26 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN80",
       "id": "F3-PIPE-08",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F3",
       "name": "KT-1",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 13.5,
         "y1": 4.2,
@@ -13011,7 +13545,12 @@
         "x2": 13.5,
         "y2": 12.6,
         "z2": 10.8,
-        "diameter_mm": 80
+        "diameter_mm": 80.0,
+        "diameter_label": "DN80",
+        "diameter_system": "DN",
+        "dn_mm": 80.0,
+        "outer_diameter_mm": 88.9,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 42,
@@ -13020,17 +13559,26 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN80",
       "id": "F3-PIPE-09",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F3",
       "name": "KT-2",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -13038,7 +13586,12 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 10.850000000000001,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 60.3,
+        "wall_thickness_mm": 3.8
       },
       "source": {
         "sheet": 42,
@@ -13047,15 +13600,22 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F3-PIPE-10",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调风",
+      "subsystem": "",
       "storey": "F3",
       "name": "KT-F1",
       "geometry": {
@@ -13084,6 +13644,7 @@
     {
       "discipline": "mep",
       "system": "空调风",
+      "subsystem": "",
       "storey": "F3",
       "name": "KT-F2",
       "geometry": {
@@ -13140,6 +13701,7 @@
     {
       "discipline": "mep",
       "system": "防排烟",
+      "subsystem": "排烟",
       "storey": "F3",
       "name": "PY-1",
       "geometry": {
@@ -13196,6 +13758,7 @@
     {
       "discipline": "mep",
       "system": "通风",
+      "subsystem": "",
       "storey": "F3",
       "name": "TF-1",
       "geometry": {
@@ -13224,6 +13787,7 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F3",
       "name": "AL1-TR",
       "geometry": {
@@ -13252,6 +13816,7 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F3",
       "name": "AL1-TR",
       "geometry": {
@@ -13280,8 +13845,11 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F3",
       "name": "AL1-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -13289,8 +13857,14 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 10.600000000000001,
-        "diameter_mm": 25,
-        "wires": 3
+        "diameter_mm": 25.0,
+        "diameter_label": "PC25",
+        "diameter_system": "配管",
+        "dn_mm": 25.0,
+        "outer_diameter_mm": 25.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "AL1"
       },
       "source": {
         "sheet": 46,
@@ -13299,9 +13873,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC25",
       "id": "F3-COND-01",
       "recognition_method": "anchor"
     },
@@ -13364,6 +13941,7 @@
     {
       "discipline": "mep",
       "system": "弱电",
+      "subsystem": "",
       "storey": "F3",
       "name": "RD1-TR",
       "geometry": {
@@ -13392,8 +13970,11 @@
     {
       "discipline": "mep",
       "system": "弱电",
+      "subsystem": "",
       "storey": "F3",
       "name": "RD1-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -13401,8 +13982,14 @@
         "x2": 4.5,
         "y2": 12.6,
         "z2": 10.700000000000001,
-        "diameter_mm": 20,
-        "wires": 3
+        "diameter_mm": 20.0,
+        "diameter_label": "PC20",
+        "diameter_system": "配管",
+        "dn_mm": 20.0,
+        "outer_diameter_mm": 20.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "RD1"
       },
       "source": {
         "sheet": 47,
@@ -13411,9 +13998,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC20",
       "id": "F3-COND-02",
       "recognition_method": "anchor"
     },
@@ -13448,6 +14038,7 @@
     {
       "discipline": "mep",
       "system": "火灾报警",
+      "subsystem": "",
       "storey": "F3",
       "name": "FAS-TR",
       "geometry": {
@@ -13476,8 +14067,11 @@
     {
       "discipline": "mep",
       "system": "火灾报警",
+      "subsystem": "",
       "storey": "F3",
       "name": "FAS-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 0.0,
         "y1": 8.4,
@@ -13485,8 +14079,14 @@
         "x2": 18.0,
         "y2": 8.4,
         "z2": 10.8,
-        "diameter_mm": 20,
-        "wires": 3
+        "diameter_mm": 20.0,
+        "diameter_label": "PC20",
+        "diameter_system": "配管",
+        "dn_mm": 20.0,
+        "outer_diameter_mm": 20.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "PC20"
       },
       "source": {
         "sheet": 48,
@@ -13495,9 +14095,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC20",
       "id": "F3-COND-03",
       "recognition_method": "anchor"
     },
@@ -13532,8 +14135,11 @@
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F4",
       "name": "JL-1",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -13541,7 +14147,12 @@
         "x2": 13.5,
         "y2": 0.0,
         "z2": 11.7,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 49,
@@ -13550,17 +14161,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F4-PIPE-01",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F4",
       "name": "JL-1",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 13.5,
         "y1": 0.0,
@@ -13568,7 +14188,12 @@
         "x2": 13.5,
         "y2": 12.6,
         "z2": 11.7,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 49,
@@ -13577,17 +14202,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F4-PIPE-02",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F4",
       "name": "JL-2",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -13595,7 +14229,12 @@
         "x2": 4.5,
         "y2": 0.0,
         "z2": 11.7,
-        "diameter_mm": 32
+        "diameter_mm": 25.0,
+        "diameter_label": "De32",
+        "diameter_system": "De",
+        "dn_mm": 25.0,
+        "outer_diameter_mm": 32.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 49,
@@ -13604,17 +14243,26 @@
         "layer": "GQI-给水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "De32",
       "id": "F4-PIPE-03",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "排水",
+      "subsystem": "污水",
       "storey": "F4",
       "name": "WL-1",
+      "kind": "pipe",
+      "category": "排水管道",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -13622,7 +14270,12 @@
         "x2": 4.5,
         "y2": 8.4,
         "z2": 11.549999999999999,
-        "diameter_mm": 100
+        "diameter_mm": 100.0,
+        "diameter_label": "DN100",
+        "diameter_system": "DN",
+        "dn_mm": 100.0,
+        "outer_diameter_mm": 100.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 49,
@@ -13631,17 +14284,26 @@
         "layer": "GQI-排水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN100",
       "id": "F4-PIPE-04",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "排水",
+      "subsystem": "污水",
       "storey": "F4",
       "name": "WL-2",
+      "kind": "pipe",
+      "category": "排水管道",
       "geometry": {
         "x1": 18.0,
         "y1": 0.0,
@@ -13649,7 +14311,12 @@
         "x2": 18.0,
         "y2": 4.2,
         "z2": 11.549999999999999,
-        "diameter_mm": 75
+        "diameter_mm": 75.0,
+        "diameter_label": "De75",
+        "diameter_system": "De",
+        "dn_mm": 75.0,
+        "outer_diameter_mm": 75.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 49,
@@ -13658,17 +14325,26 @@
         "layer": "GQI-排水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "De75",
       "id": "F4-PIPE-05",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "消防",
+      "subsystem": "消火栓",
       "storey": "F4",
       "name": "XL-1",
+      "kind": "pipe",
+      "category": "消防管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -13676,7 +14352,12 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 12.5,
-        "diameter_mm": 100
+        "diameter_mm": 150.0,
+        "diameter_label": "DN150",
+        "diameter_system": "DN",
+        "dn_mm": 150.0,
+        "outer_diameter_mm": 168.3,
+        "wall_thickness_mm": 5.0
       },
       "source": {
         "sheet": 50,
@@ -13685,17 +14366,26 @@
         "layer": "GQI-消防"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "沟槽连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN150",
       "id": "F4-PIPE-06",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "消防",
+      "subsystem": "消火栓",
       "storey": "F4",
       "name": "XL-2",
+      "kind": "pipe",
+      "category": "消防管道",
       "geometry": {
         "x1": 0.0,
         "y1": 4.2,
@@ -13703,7 +14393,12 @@
         "x2": 0.0,
         "y2": 12.6,
         "z2": 12.5,
-        "diameter_mm": 65
+        "diameter_mm": 65.0,
+        "diameter_label": "DN65",
+        "diameter_system": "DN",
+        "dn_mm": 65.0,
+        "outer_diameter_mm": 76.1,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 50,
@@ -13712,17 +14407,26 @@
         "layer": "GQI-消防"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "螺纹连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN65",
       "id": "F4-PIPE-07",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F4",
       "name": "KT-1",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 4.2,
@@ -13730,7 +14434,12 @@
         "x2": 13.5,
         "y2": 4.2,
         "z2": 14.4,
-        "diameter_mm": 80
+        "diameter_mm": 80.0,
+        "diameter_label": "DN80",
+        "diameter_system": "DN",
+        "dn_mm": 80.0,
+        "outer_diameter_mm": 88.9,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 51,
@@ -13739,17 +14448,26 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN80",
       "id": "F4-PIPE-08",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F4",
       "name": "KT-1",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 13.5,
         "y1": 4.2,
@@ -13757,7 +14475,12 @@
         "x2": 13.5,
         "y2": 12.6,
         "z2": 14.4,
-        "diameter_mm": 80
+        "diameter_mm": 80.0,
+        "diameter_label": "DN80",
+        "diameter_system": "DN",
+        "dn_mm": 80.0,
+        "outer_diameter_mm": 88.9,
+        "wall_thickness_mm": 4.0
       },
       "source": {
         "sheet": 51,
@@ -13766,17 +14489,26 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN80",
       "id": "F4-PIPE-09",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调水",
+      "subsystem": "冷冻水",
       "storey": "F4",
       "name": "KT-2",
+      "kind": "pipe",
+      "category": "空调水管道",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -13784,7 +14516,12 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 14.450000000000001,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 60.3,
+        "wall_thickness_mm": 3.8
       },
       "source": {
         "sheet": 51,
@@ -13793,15 +14530,22 @@
         "layer": "GQI-空调水"
       },
       "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F4-PIPE-10",
       "recognition_method": "anchor"
     },
     {
       "discipline": "mep",
       "system": "空调风",
+      "subsystem": "",
       "storey": "F4",
       "name": "KT-F1",
       "geometry": {
@@ -13830,6 +14574,7 @@
     {
       "discipline": "mep",
       "system": "空调风",
+      "subsystem": "",
       "storey": "F4",
       "name": "KT-F2",
       "geometry": {
@@ -13886,6 +14631,7 @@
     {
       "discipline": "mep",
       "system": "防排烟",
+      "subsystem": "排烟",
       "storey": "F4",
       "name": "PY-1",
       "geometry": {
@@ -13942,6 +14688,7 @@
     {
       "discipline": "mep",
       "system": "通风",
+      "subsystem": "",
       "storey": "F4",
       "name": "TF-1",
       "geometry": {
@@ -13970,6 +14717,7 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F4",
       "name": "AL1-TR",
       "geometry": {
@@ -13998,6 +14746,7 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F4",
       "name": "AL1-TR",
       "geometry": {
@@ -14026,8 +14775,11 @@
     {
       "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F4",
       "name": "AL1-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -14035,8 +14787,14 @@
         "x2": 18.0,
         "y2": 0.0,
         "z2": 14.200000000000001,
-        "diameter_mm": 25,
-        "wires": 3
+        "diameter_mm": 25.0,
+        "diameter_label": "PC25",
+        "diameter_system": "配管",
+        "dn_mm": 25.0,
+        "outer_diameter_mm": 25.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "AL1"
       },
       "source": {
         "sheet": 55,
@@ -14045,9 +14803,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC25",
       "id": "F4-COND-01",
       "recognition_method": "anchor"
     },
@@ -14110,6 +14871,7 @@
     {
       "discipline": "mep",
       "system": "弱电",
+      "subsystem": "",
       "storey": "F4",
       "name": "RD1-TR",
       "geometry": {
@@ -14138,8 +14900,11 @@
     {
       "discipline": "mep",
       "system": "弱电",
+      "subsystem": "",
       "storey": "F4",
       "name": "RD1-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 4.5,
         "y1": 0.0,
@@ -14147,8 +14912,14 @@
         "x2": 4.5,
         "y2": 12.6,
         "z2": 14.3,
-        "diameter_mm": 20,
-        "wires": 3
+        "diameter_mm": 20.0,
+        "diameter_label": "PC20",
+        "diameter_system": "配管",
+        "dn_mm": 20.0,
+        "outer_diameter_mm": 20.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "RD1"
       },
       "source": {
         "sheet": 56,
@@ -14157,9 +14928,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC20",
       "id": "F4-COND-02",
       "recognition_method": "anchor"
     },
@@ -14194,6 +14968,7 @@
     {
       "discipline": "mep",
       "system": "火灾报警",
+      "subsystem": "",
       "storey": "F4",
       "name": "FAS-TR",
       "geometry": {
@@ -14222,8 +14997,11 @@
     {
       "discipline": "mep",
       "system": "火灾报警",
+      "subsystem": "",
       "storey": "F4",
       "name": "FAS-WL",
+      "kind": "conduit",
+      "category": "电气配管",
       "geometry": {
         "x1": 0.0,
         "y1": 8.4,
@@ -14231,8 +15009,14 @@
         "x2": 18.0,
         "y2": 8.4,
         "z2": 14.4,
-        "diameter_mm": 20,
-        "wires": 3
+        "diameter_mm": 20.0,
+        "diameter_label": "PC20",
+        "diameter_system": "配管",
+        "dn_mm": 20.0,
+        "outer_diameter_mm": 20.0,
+        "conduit_type": "PC",
+        "wires": 3,
+        "wire_spec": "PC20"
       },
       "source": {
         "sheet": 57,
@@ -14241,9 +15025,12 @@
         "layer": "GQI-配管"
       },
       "confidence": 0.92,
-      "kind": "conduit",
-      "category": "电气配管",
-      "material": "plastic",
+      "conduit_type": "PC",
+      "material": "pc",
+      "material_cn": "PC阻燃塑料管",
+      "material_group": "plastic",
+      "connection": "套管粘接",
+      "spec_raw": "PC20",
       "id": "F4-COND-03",
       "recognition_method": "anchor"
     },
@@ -14277,196 +15064,8 @@
     },
     {
       "discipline": "mep",
-      "system": "给水",
-      "storey": "F1",
-      "name": "JL-1",
-      "geometry": {
-        "x1": 0.0,
-        "y1": 0.0,
-        "z1": 0.0,
-        "x2": 0.0,
-        "y2": 0.0,
-        "z2": 15.0,
-        "diameter_mm": 50
-      },
-      "source": {
-        "sheet": 58,
-        "title": "给水系统图",
-        "drawing_no": "水施-90",
-        "layer": "GQI-给水"
-      },
-      "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
-      "id": "F1-PIPE-11",
-      "recognition_method": "anchor"
-    },
-    {
-      "discipline": "mep",
-      "system": "给水",
-      "storey": "F1",
-      "name": "JL-2",
-      "geometry": {
-        "x1": 18.0,
-        "y1": 0.0,
-        "z1": 0.0,
-        "x2": 18.0,
-        "y2": 0.0,
-        "z2": 15.0,
-        "diameter_mm": 32
-      },
-      "source": {
-        "sheet": 58,
-        "title": "给水系统图",
-        "drawing_no": "水施-90",
-        "layer": "GQI-给水"
-      },
-      "confidence": 0.92,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
-      "id": "F1-PIPE-12",
-      "recognition_method": "anchor"
-    },
-    {
-      "discipline": "mep",
-      "system": "排水",
-      "storey": "F1",
-      "name": "WL-1",
-      "geometry": {
-        "x1": 4.5,
-        "y1": 0.0,
-        "z1": 0.0,
-        "x2": 4.5,
-        "y2": 0.0,
-        "z2": 15.0,
-        "diameter_mm": 100
-      },
-      "source": {
-        "sheet": 58,
-        "title": "给水系统图",
-        "drawing_no": "水施-90",
-        "layer": "GQI-排水"
-      },
-      "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
-      "id": "F1-PIPE-13",
-      "recognition_method": "anchor"
-    },
-    {
-      "discipline": "mep",
-      "system": "排水",
-      "storey": "F1",
-      "name": "WL-2",
-      "geometry": {
-        "x1": 18.0,
-        "y1": 4.2,
-        "z1": 0.0,
-        "x2": 18.0,
-        "y2": 4.2,
-        "z2": 15.0,
-        "diameter_mm": 75
-      },
-      "source": {
-        "sheet": 59,
-        "title": "排水系统图",
-        "drawing_no": "水施-91",
-        "layer": "GQI-排水"
-      },
-      "confidence": 0.92,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
-      "id": "F1-PIPE-14",
-      "recognition_method": "anchor"
-    },
-    {
-      "discipline": "mep",
-      "system": "消防",
-      "storey": "F1",
-      "name": "XL-1",
-      "geometry": {
-        "x1": 0.0,
-        "y1": 12.6,
-        "z1": 0.0,
-        "x2": 0.0,
-        "y2": 12.6,
-        "z2": 15.0,
-        "diameter_mm": 100
-      },
-      "source": {
-        "sheet": 60,
-        "title": "消防系统图",
-        "drawing_no": "水施-92",
-        "layer": "GQI-消防"
-      },
-      "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
-      "id": "F1-PIPE-15",
-      "recognition_method": "anchor"
-    },
-    {
-      "discipline": "mep",
-      "system": "消防",
-      "storey": "F1",
-      "name": "XL-2",
-      "geometry": {
-        "x1": 18.0,
-        "y1": 4.2,
-        "z1": 0.0,
-        "x2": 18.0,
-        "y2": 4.2,
-        "z2": 15.0,
-        "diameter_mm": 65
-      },
-      "source": {
-        "sheet": 60,
-        "title": "消防系统图",
-        "drawing_no": "水施-92",
-        "layer": "GQI-消防"
-      },
-      "confidence": 0.92,
-      "kind": "pipe",
-      "category": "消防管道",
-      "material": "steel",
-      "id": "F1-PIPE-16",
-      "recognition_method": "anchor"
-    },
-    {
-      "discipline": "mep",
-      "system": "空调水",
-      "storey": "F1",
-      "name": "KT-1",
-      "geometry": {
-        "x1": 0.0,
-        "y1": 4.2,
-        "z1": 0.0,
-        "x2": 0.0,
-        "y2": 4.2,
-        "z2": 15.0,
-        "diameter_mm": 80
-      },
-      "source": {
-        "sheet": 61,
-        "title": "空调水系统图",
-        "drawing_no": "暖施-90",
-        "layer": "GQI-空调水"
-      },
-      "confidence": 0.92,
-      "kind": "pipe",
-      "category": "空调水管道",
-      "material": "steel",
-      "id": "F1-PIPE-17",
-      "recognition_method": "anchor"
-    },
-    {
-      "discipline": "mep",
       "system": "强电",
+      "subsystem": "",
       "storey": "F1",
       "name": "AL1-TR",
       "geometry": {
@@ -14491,6 +15090,608 @@
       "material": "steel",
       "id": "F1-TRAY-05",
       "recognition_method": "anchor"
+    },
+    {
+      "kind": "pipe",
+      "category": "给水管道",
+      "discipline": "mep",
+      "system": "给水",
+      "subsystem": "给水",
+      "storey": "F1",
+      "name": "JL-1",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 0.0,
+        "z1": 0.0,
+        "x2": 0.0,
+        "y2": 0.0,
+        "z2": 15.0,
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
+      },
+      "source": {
+        "sheet": 58,
+        "title": "给水系统图",
+        "drawing_no": "水施-90",
+        "layer": "GQI-给水"
+      },
+      "source_plan": {
+        "sheet": 22,
+        "title": "一层给排水平面图",
+        "drawing_no": "水施-01",
+        "layer": "GQI-给水"
+      },
+      "confidence": 0.95,
+      "is_riser": true,
+      "riser_id": "JL-1",
+      "system_no": "JL-1",
+      "riser_grid": "A1",
+      "plan_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "spans_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "riser_base_z": 0.0,
+      "riser_top_z": 15.0,
+      "riser_height_m": 15.0,
+      "riser_source": {
+        "plan": {
+          "sheet": 22,
+          "title": "一层给排水平面图",
+          "drawing_no": "水施-01",
+          "layer": "GQI-给水",
+          "text": "JL-1 DN50 立管 @A1",
+          "grid": "A1"
+        },
+        "system": {
+          "sheet": 58,
+          "title": "给水系统图",
+          "drawing_no": "水施-90",
+          "layer": "GQI-给水",
+          "text": "JL-1 DN50 0.000~15.000 立管",
+          "z1": 0.0,
+          "z2": 15.0
+        }
+      },
+      "riser_note": "平面图立管标记 + 系统图立管参数合并",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
+      "id": "F1-PIPE-11",
+      "recognition_method": "riser_merge"
+    },
+    {
+      "kind": "pipe",
+      "category": "给水管道",
+      "discipline": "mep",
+      "system": "给水",
+      "subsystem": "给水",
+      "storey": "F1",
+      "name": "JL-2",
+      "geometry": {
+        "x1": 4.5,
+        "y1": 0.0,
+        "z1": 0.0,
+        "x2": 4.5,
+        "y2": 0.0,
+        "z2": 15.0,
+        "diameter_mm": 25.0,
+        "diameter_label": "De32",
+        "diameter_system": "De",
+        "dn_mm": 25.0,
+        "outer_diameter_mm": 32.0,
+        "wall_thickness_mm": null
+      },
+      "source": {
+        "sheet": 58,
+        "title": "给水系统图",
+        "drawing_no": "水施-90",
+        "layer": "GQI-给水"
+      },
+      "source_plan": {
+        "sheet": 22,
+        "title": "一层给排水平面图",
+        "drawing_no": "水施-01",
+        "layer": "GQI-给水"
+      },
+      "confidence": 0.95,
+      "is_riser": true,
+      "riser_id": "JL-2",
+      "system_no": "JL-2",
+      "riser_grid": "B1",
+      "plan_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "spans_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "riser_base_z": 0.0,
+      "riser_top_z": 15.0,
+      "riser_height_m": 15.0,
+      "riser_source": {
+        "plan": {
+          "sheet": 22,
+          "title": "一层给排水平面图",
+          "drawing_no": "水施-01",
+          "layer": "GQI-给水",
+          "text": "JL-2 De32 立管 @B1",
+          "grid": "B1"
+        },
+        "system": {
+          "sheet": 58,
+          "title": "给水系统图",
+          "drawing_no": "水施-90",
+          "layer": "GQI-给水",
+          "text": "JL-2 De32 0.000~15.000 立管",
+          "z1": 0.0,
+          "z2": 15.0
+        }
+      },
+      "riser_note": "平面图立管标记 + 系统图立管参数合并",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "De32",
+      "id": "F1-PIPE-12",
+      "recognition_method": "riser_merge"
+    },
+    {
+      "kind": "pipe",
+      "category": "排水管道",
+      "discipline": "mep",
+      "system": "排水",
+      "subsystem": "污水",
+      "storey": "F1",
+      "name": "WL-1",
+      "geometry": {
+        "x1": 4.5,
+        "y1": 8.4,
+        "z1": 0.0,
+        "x2": 4.5,
+        "y2": 8.4,
+        "z2": 15.0,
+        "diameter_mm": 110.0,
+        "diameter_label": "De110",
+        "diameter_system": "De",
+        "dn_mm": 110.0,
+        "outer_diameter_mm": 110.0,
+        "wall_thickness_mm": null
+      },
+      "source": {
+        "sheet": 58,
+        "title": "给水系统图",
+        "drawing_no": "水施-90",
+        "layer": "GQI-排水"
+      },
+      "source_plan": {
+        "sheet": 22,
+        "title": "一层给排水平面图",
+        "drawing_no": "水施-01",
+        "layer": "GQI-排水"
+      },
+      "confidence": 0.95,
+      "is_riser": true,
+      "riser_id": "WL-1",
+      "system_no": "WL-1",
+      "riser_grid": "B3",
+      "plan_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "spans_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "riser_base_z": 0.0,
+      "riser_top_z": 15.0,
+      "riser_height_m": 15.0,
+      "riser_source": {
+        "plan": {
+          "sheet": 22,
+          "title": "一层给排水平面图",
+          "drawing_no": "水施-01",
+          "layer": "GQI-排水",
+          "text": "WL-1 De110 立管 @B3",
+          "grid": "B3"
+        },
+        "system": {
+          "sheet": 58,
+          "title": "给水系统图",
+          "drawing_no": "水施-90",
+          "layer": "GQI-排水",
+          "text": "WL-1 De110 0.000~15.000 立管",
+          "z1": 0.0,
+          "z2": 15.0
+        }
+      },
+      "riser_note": "平面图立管标记 + 系统图立管参数合并",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "De110",
+      "id": "F1-PIPE-13",
+      "recognition_method": "riser_merge"
+    },
+    {
+      "kind": "pipe",
+      "category": "排水管道",
+      "discipline": "mep",
+      "system": "排水",
+      "subsystem": "污水",
+      "storey": "F1",
+      "name": "WL-2",
+      "geometry": {
+        "x1": 18.0,
+        "y1": 4.2,
+        "z1": 0.0,
+        "x2": 18.0,
+        "y2": 4.2,
+        "z2": 15.0,
+        "diameter_mm": 75.0,
+        "diameter_label": "De75",
+        "diameter_system": "De",
+        "dn_mm": 75.0,
+        "outer_diameter_mm": 75.0,
+        "wall_thickness_mm": null
+      },
+      "source": {
+        "sheet": 59,
+        "title": "排水系统图",
+        "drawing_no": "水施-91",
+        "layer": "GQI-排水"
+      },
+      "source_plan": {
+        "sheet": 22,
+        "title": "一层给排水平面图",
+        "drawing_no": "水施-01",
+        "layer": "GQI-排水"
+      },
+      "confidence": 0.95,
+      "is_riser": true,
+      "riser_id": "WL-2",
+      "system_no": "WL-2",
+      "riser_grid": "E2",
+      "plan_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "spans_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "riser_base_z": 0.0,
+      "riser_top_z": 15.0,
+      "riser_height_m": 15.0,
+      "riser_source": {
+        "plan": {
+          "sheet": 22,
+          "title": "一层给排水平面图",
+          "drawing_no": "水施-01",
+          "layer": "GQI-排水",
+          "text": "WL-2 De75 立管 @E2",
+          "grid": "E2"
+        },
+        "system": {
+          "sheet": 59,
+          "title": "排水系统图",
+          "drawing_no": "水施-91",
+          "layer": "GQI-排水",
+          "text": "WL-2 De75 0.000~15.000 立管",
+          "z1": 0.0,
+          "z2": 15.0
+        }
+      },
+      "riser_note": "平面图立管标记 + 系统图立管参数合并",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "De75",
+      "id": "F1-PIPE-14",
+      "recognition_method": "riser_merge"
+    },
+    {
+      "kind": "pipe",
+      "category": "消防管道",
+      "discipline": "mep",
+      "system": "消防",
+      "subsystem": "消火栓",
+      "storey": "F1",
+      "name": "XL-1",
+      "geometry": {
+        "x1": 18.0,
+        "y1": 0.0,
+        "z1": 0.0,
+        "x2": 18.0,
+        "y2": 0.0,
+        "z2": 15.0,
+        "diameter_mm": 150.0,
+        "diameter_label": "DN150",
+        "diameter_system": "DN",
+        "dn_mm": 150.0,
+        "outer_diameter_mm": 168.3,
+        "wall_thickness_mm": 5.0
+      },
+      "source": {
+        "sheet": 60,
+        "title": "消防系统图",
+        "drawing_no": "水施-92",
+        "layer": "GQI-消防"
+      },
+      "source_plan": {
+        "sheet": 23,
+        "title": "一层消防平面图",
+        "drawing_no": "水施-02",
+        "layer": "GQI-消防"
+      },
+      "confidence": 0.95,
+      "is_riser": true,
+      "riser_id": "XL-1",
+      "system_no": "XL-1",
+      "riser_grid": "E1",
+      "plan_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "spans_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "riser_base_z": 0.0,
+      "riser_top_z": 15.0,
+      "riser_height_m": 15.0,
+      "riser_source": {
+        "plan": {
+          "sheet": 23,
+          "title": "一层消防平面图",
+          "drawing_no": "水施-02",
+          "layer": "GQI-消防",
+          "text": "XL-1 DN150 镀锌钢管 立管 @E1",
+          "grid": "E1"
+        },
+        "system": {
+          "sheet": 60,
+          "title": "消防系统图",
+          "drawing_no": "水施-92",
+          "layer": "GQI-消防",
+          "text": "XL-1 DN150 0.000~15.000 立管 镀锌钢管",
+          "z1": 0.0,
+          "z2": 15.0
+        }
+      },
+      "riser_note": "平面图立管标记 + 系统图立管参数合并",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "沟槽连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN150",
+      "id": "F1-PIPE-15",
+      "recognition_method": "riser_merge"
+    },
+    {
+      "kind": "pipe",
+      "category": "消防管道",
+      "discipline": "mep",
+      "system": "消防",
+      "subsystem": "消火栓",
+      "storey": "F1",
+      "name": "XL-2",
+      "geometry": {
+        "x1": 0.0,
+        "y1": 4.2,
+        "z1": 0.0,
+        "x2": 0.0,
+        "y2": 4.2,
+        "z2": 15.0,
+        "diameter_mm": 65.0,
+        "diameter_label": "DN65",
+        "diameter_system": "DN",
+        "dn_mm": 65.0,
+        "outer_diameter_mm": 76.1,
+        "wall_thickness_mm": 4.0
+      },
+      "source": {
+        "sheet": 60,
+        "title": "消防系统图",
+        "drawing_no": "水施-92",
+        "layer": "GQI-消防"
+      },
+      "source_plan": {
+        "sheet": 23,
+        "title": "一层消防平面图",
+        "drawing_no": "水施-02",
+        "layer": "GQI-消防"
+      },
+      "confidence": 0.95,
+      "is_riser": true,
+      "riser_id": "XL-2",
+      "system_no": "XL-2",
+      "riser_grid": "A2",
+      "plan_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "spans_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "riser_base_z": 0.0,
+      "riser_top_z": 15.0,
+      "riser_height_m": 15.0,
+      "riser_source": {
+        "plan": {
+          "sheet": 23,
+          "title": "一层消防平面图",
+          "drawing_no": "水施-02",
+          "layer": "GQI-消防",
+          "text": "XL-2 DN65 立管 @A2",
+          "grid": "A2"
+        },
+        "system": {
+          "sheet": 60,
+          "title": "消防系统图",
+          "drawing_no": "水施-92",
+          "layer": "GQI-消防",
+          "text": "XL-2 DN65 0.000~15.000 立管",
+          "z1": 0.0,
+          "z2": 15.0
+        }
+      },
+      "riser_note": "平面图立管标记 + 系统图立管参数合并",
+      "pipe_type": "镀锌钢管",
+      "pipe_type_key": "galvanized_steel",
+      "material": "galvanized_steel",
+      "material_cn": "镀锌钢管",
+      "material_group": "steel_galvanized",
+      "connection": "螺纹连接",
+      "connection_basis": "GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN65",
+      "id": "F1-PIPE-16",
+      "recognition_method": "riser_merge"
+    },
+    {
+      "kind": "pipe",
+      "category": "空调水管道",
+      "discipline": "mep",
+      "system": "空调水",
+      "subsystem": "冷冻水",
+      "storey": "F1",
+      "name": "KT-1",
+      "geometry": {
+        "x1": 13.5,
+        "y1": 4.2,
+        "z1": 0.0,
+        "x2": 13.5,
+        "y2": 4.2,
+        "z2": 15.0,
+        "diameter_mm": 80.0,
+        "diameter_label": "DN80",
+        "diameter_system": "DN",
+        "dn_mm": 80.0,
+        "outer_diameter_mm": 88.9,
+        "wall_thickness_mm": 4.0
+      },
+      "source": {
+        "sheet": 61,
+        "title": "空调水系统图",
+        "drawing_no": "暖施-90",
+        "layer": "GQI-空调水"
+      },
+      "source_plan": {
+        "sheet": 24,
+        "title": "一层空调水平面图",
+        "drawing_no": "暖施-01",
+        "layer": "GQI-空调水"
+      },
+      "confidence": 0.95,
+      "is_riser": true,
+      "riser_id": "KT-1",
+      "system_no": "KT-1",
+      "riser_grid": "D2",
+      "plan_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "spans_storeys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "riser_base_z": 0.0,
+      "riser_top_z": 15.0,
+      "riser_height_m": 15.0,
+      "riser_source": {
+        "plan": {
+          "sheet": 24,
+          "title": "一层空调水平面图",
+          "drawing_no": "暖施-01",
+          "layer": "GQI-空调水",
+          "text": "KT-1 DN80 立管 @D2",
+          "grid": "D2"
+        },
+        "system": {
+          "sheet": 61,
+          "title": "空调水系统图",
+          "drawing_no": "暖施-90",
+          "layer": "GQI-空调水",
+          "text": "KT-1 DN80 0.000~15.000 立管 焊接钢管",
+          "z1": 0.0,
+          "z2": 15.0
+        }
+      },
+      "riser_note": "平面图立管标记 + 系统图立管参数合并",
+      "pipe_type": "焊接钢管",
+      "pipe_type_key": "welded_steel",
+      "material": "welded_steel",
+      "material_cn": "焊接钢管",
+      "material_group": "steel",
+      "connection": "焊接连接",
+      "connection_basis": "图纸标注显式连接方式：焊接连接",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN80",
+      "id": "F1-PIPE-17",
+      "recognition_method": "riser_merge"
     }
   ]
 }

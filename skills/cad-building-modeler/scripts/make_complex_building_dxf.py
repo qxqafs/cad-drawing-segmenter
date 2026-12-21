@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-make_complex_building_dxf.py — 生成 63 张“四层框架-剪力墙综合楼”复杂验证图纸（DXF，v2.6.0）
+make_complex_building_dxf.py — 生成 63 张“四层框架-剪力墙综合楼”复杂验证图纸（DXF，v2.7.0）
 
 目的：用比 23 张两层演示更复杂的图纸压测“分割 → 提取 → 建模 → GTJ/GQI 识别材料”全链路：
   - 6 个模型楼层：基础层、一层、二层、三层、四层、屋面层；
@@ -303,17 +303,29 @@ def _mep_draw(msp, specs, ox, oy) -> None:
         T(msp, spec, (x1 + x2) / 2, (y1 + y2) / 2 + 0.22, ox, oy, layer, h=155)
 
 
+def emit_riser_marker(msp, label: str, grid: str, ox: float, oy: float, layer: str) -> None:
+    """v2.7：平面图立管标记——“圆圈 + 编号 管径 [材质] 立管 @轴号”，与 GQI 平面立管表达一致。"""
+    x, y = G[grid]
+    msp.add_circle(L(x, y, ox, oy), radius=320, dxfattribs={"layer": layer})
+    T(msp, label, x + 0.35, y + 0.55, ox, oy, layer, h=135, align=TextEntityAlignment.MIDDLE_LEFT)
+
+
 def emit_water_plan(msp, storey: str, ox: float, oy: float) -> None:
     st = STOREY_BY_ID[storey]
     z = round(st["elev"] + 0.3, 2)
     specs = [
         ("GQI-给水", f"JL-1 DN50 A1({z})-D1({z})"),
         ("GQI-给水", f"JL-1 DN50 D1({z})-D4({z})"),
-        ("GQI-给水", f"JL-2 DN32 A1({z})-B1({z})"),
+        ("GQI-给水", f"JL-2 De32 A1({z})-B1({z})"),
         ("GQI-排水", f"WL-1 DN100 B1({z - 0.15})-B3({z - 0.15})"),
-        ("GQI-排水", f"WL-2 DN75 E1({z - 0.15})-E2({z - 0.15})"),
+        ("GQI-排水", f"WL-2 De75 E1({z - 0.15})-E2({z - 0.15})"),
     ]
     _mep_draw(msp, specs, ox, oy)
+    # 平面立管标记（每层均标注；提取时按系统编号合并为一根跨层立管）
+    emit_riser_marker(msp, "JL-1 DN50 立管 @A1", "A1", ox, oy, "GQI-给水")
+    emit_riser_marker(msp, "JL-2 De32 立管 @B1", "B1", ox, oy, "GQI-给水")
+    emit_riser_marker(msp, "WL-1 De110 立管 @B3", "B3", ox, oy, "GQI-排水")
+    emit_riser_marker(msp, "WL-2 De75 立管 @E2", "E2", ox, oy, "GQI-排水")
     if storey == "F1":
         ex, ey = G["E4"]
         T(msp, "SB1 生活水泵 1200×800×1400 @E4 z=0.0", ex - 1.0, ey - 0.8, ox, oy, "GQI-设备", h=150)
@@ -323,10 +335,12 @@ def emit_fire_plan(msp, storey: str, ox: float, oy: float) -> None:
     st = STOREY_BY_ID[storey]
     z = round(st["elev"] + 1.1, 2)
     specs = [
-        ("GQI-消防", f"XL-1 DN100 A1({z})-E1({z})"),
+        ("GQI-消防", f"XL-1 DN150 A1({z})-E1({z})"),
         ("GQI-消防", f"XL-2 DN65 A2({z})-A4({z})"),
     ]
     _mep_draw(msp, specs, ox, oy)
+    emit_riser_marker(msp, "XL-1 DN150 镀锌钢管 立管 @E1", "E1", ox, oy, "GQI-消防")
+    emit_riser_marker(msp, "XL-2 DN65 立管 @A2", "A2", ox, oy, "GQI-消防")
     if storey in ("F1", "F2"):
         T(msp, f"ZJF{1 if storey == 'F1' else 2} DN{100 if storey == 'F1' else 80} @D1 z={z}", 13.5, 2.2, ox, oy, "GQI-阀门", h=160)
 
@@ -340,6 +354,7 @@ def emit_hvac_water(msp, storey: str, ox: float, oy: float) -> None:
         ("GQI-空调水", f"KT-2 DN50 B1({z + 0.05})-E1({z + 0.05})"),
     ]
     _mep_draw(msp, specs, ox, oy)
+    emit_riser_marker(msp, "KT-1 DN80 立管 @D2", "D2", ox, oy, "GQI-空调水")
 
 
 def emit_hvac_duct(msp, storey: str, ox: float, oy: float) -> None:
@@ -408,25 +423,26 @@ def emit_fire_alarm_plan(msp, storey: str, ox: float, oy: float) -> None:
 
 
 def emit_water_sys(msp, storey: str, ox: float, oy: float) -> None:
-    T(msp, "JL-1 DN50 A1(0.0)-A1(15.0)", 2.5, 11.2, ox, oy, "GQI-给水", h=200)
-    T(msp, "JL-2 DN32 E1(0.0)-E1(15.0)", 15.0, 11.2, ox, oy, "GQI-给水", h=200)
-    T(msp, "WL-1 DN100 B1(0.0)-B1(15.0)", 6.0, 11.2, ox, oy, "GQI-排水", h=200)
+    # v2.7：系统图立管改为“编号 + 管径 + 起终标高 + 立管”，更接近真实系统图/GQI 水系统图
+    T(msp, "JL-1 DN50 0.000~15.000 立管", 3.0, 11.2, ox, oy, "GQI-给水", h=200)
+    T(msp, "JL-2 De32 0.000~15.000 立管", 12.0, 11.2, ox, oy, "GQI-给水", h=200)
+    T(msp, "WL-1 De110 0.000~15.000 立管", 6.0, 10.6, ox, oy, "GQI-排水", h=200)
     T(msp, "给水/排水立管系统示意（复杂综合楼）", 9.0, 14.0, ox, oy, "GTJ-轴网", h=280)
 
 
 def emit_drain_sys(msp, storey: str, ox: float, oy: float) -> None:
-    T(msp, "WL-2 DN75 E2(0.0)-E2(15.0)", 12.0, 11.2, ox, oy, "GQI-排水", h=200)
+    T(msp, "WL-2 De75 0.000~15.000 立管", 10.0, 11.2, ox, oy, "GQI-排水", h=200)
     T(msp, "排水系统示意（WL-2 立管）", 9.0, 14.0, ox, oy, "GTJ-轴网", h=280)
 
 
 def emit_fire_sys(msp, storey: str, ox: float, oy: float) -> None:
-    T(msp, "XL-1 DN100 A4(0.0)-A4(15.0)", 3.0, 11.2, ox, oy, "GQI-消防", h=200)
-    T(msp, "XL-2 DN65 E2(0.0)-E2(15.0)", 12.0, 11.2, ox, oy, "GQI-消防", h=200)
+    T(msp, "XL-1 DN150 0.000~15.000 立管 镀锌钢管", 3.0, 11.2, ox, oy, "GQI-消防", h=200)
+    T(msp, "XL-2 DN65 0.000~15.000 立管", 12.0, 11.2, ox, oy, "GQI-消防", h=200)
     T(msp, "消防系统示意（XL-1/XL-2 立管）", 9.0, 14.0, ox, oy, "GTJ-轴网", h=280)
 
 
 def emit_hvac_sys(msp, storey: str, ox: float, oy: float) -> None:
-    T(msp, "KT-1 DN80 A2(0.0)-A2(15.0)", 4.0, 11.2, ox, oy, "GQI-空调水", h=200)
+    T(msp, "KT-1 DN80 0.000~15.000 立管 焊接钢管", 4.0, 11.2, ox, oy, "GQI-空调水", h=200)
     T(msp, "空调水系统示意（KT-1 立管）", 9.0, 14.0, ox, oy, "GTJ-轴网", h=280)
 
 

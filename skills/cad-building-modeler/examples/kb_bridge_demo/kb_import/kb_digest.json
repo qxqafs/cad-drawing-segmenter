@@ -2,7 +2,7 @@
   "generated_at": "2026-12-21",
   "source": {
     "type": "sqlite",
-    "path": "skills/cad-building-modeler/examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite"
+    "path": "/tmp/v27_examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite"
   },
   "tables": [
     {

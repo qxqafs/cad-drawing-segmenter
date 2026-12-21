@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-glodon_audit.py — 对逐层逐专业广联达 DXF 包做“识别前格式自检”（v2.6.0）
+glodon_audit.py — 对逐层逐专业广联达 DXF 包做“识别前格式自检”（v2.7.0）
 
 说明：本机无 Windows 版 GTJ/GQI，无法做真实客户端识别；本审计只验证：
   1. 每个 DXF 能被 ezdxf 正常读取（audit 0 错误），$INSUNITS=mm；
   2. GTJ：每个楼层独立文件，轴网/柱/梁/板/墙/门窗/基础图层齐全；
      梁与基础梁标注为“集中标注”多行格式（名称(1) 截面 / 箍筋 / 上下通长筋 / 侧面筋）；
      门窗为闭合洞口矩形；每类构件的标注/边线与模型中构件逐一对齐；
-  3. GQI：每层按专业拆分，管道/风管/桥架/配管/设备/阀门标签含规格（DN/PC/宽×高），
-     弱电配管与火灾报警配管独立图层；每个构件在对应专业文件中有标注。
+  3. GQI：每层按专业拆分，管道/风管/桥架/配管/设备/阀门标签含规格
+     （管道保留原图 DN/De/dn/Φ×t，配管保留 PC/SC/JDG/KBG/MT/EMF 原管型）；
+     弱电配管与火灾报警配管独立图层；每个构件在对应专业文件中有标注；
+  4. v2.7 安装专项：每根立管在服务楼层的平面文件中有半径 120 圆 + “编号 管径 立管”标签，
+     gqi_system/GQI-系统图-<专业>.dxf 有竖线 + “编号 管径 起~终标高 立管”标注；
+     gqi_riser_table.csv / gqi_pipe_schedule.csv / gqi_design_notes.csv / gqi_components.csv
+     的管材种类、连接方式、原图管径、DN/外径/壁厚、立管起终标高与服务楼层字段完整且与模型逐项一致。
 结果写入 glodon/glodon_recognition_check.md 与 .json，供导入前复核。
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
@@ -22,8 +28,9 @@ from typing import Any, Dict, List, Set
 import ezdxf
 from ezdxf.enums import TextEntityAlignment  # noqa: F401
 
-from export_dxf import _beam_annotation_lines, gqi_professional_group
-from model_schema import segment_length_2d
+import mep_rules
+from export_dxf import _beam_annotation_lines, _mep_layer, gqi_professional_group
+from model_schema import VERSION
 
 BEAM_CONC_RE = re.compile(r"^[A-Za-z]+\d+\(\d+\)\s+\d+×\d+$")
 STIRRUP_RE = re.compile(r"@\d+")
@@ -38,6 +45,61 @@ def _texts(msp) -> List[tuple]:
         pos = ent.dxf.get("insert", (0, 0, 0))
         out.append((layer, str(txt).strip(), (float(pos[0]), float(pos[1]))))
     return out
+
+
+def _visible_in_storey(e: Dict[str, Any], sid: str) -> bool:
+    if e.get("storey") == sid:
+        return True
+    return bool(e.get("is_riser") and sid in (e.get("spans_storeys") or []))
+
+
+def _expected_gqi_label(e: Dict[str, Any]) -> str:
+    k = e["kind"]
+    g = e["geometry"]
+    nm = e["name"]
+    if k in {"pipe", "conduit"}:
+        label = f"{nm} {mep_rules.spec_label(e)}"
+        return label + " 立管" if mep_rules.is_riser(e) else label
+    if k in {"duct", "cable_tray"}:
+        return f"{nm} {g.get('width_mm', 0):g}×{g.get('height_mm', 0):g}"
+    if k == "equipment":
+        return f"{nm} {e['category']} {g.get('width', 0)*1000:.0f}×{g.get('depth', 0)*1000:.0f}×{g.get('height', 0)*1000:.0f}"
+    if k == "valve":
+        if g.get("diameter_label"):
+            return f"{nm} {g['diameter_label']}"
+        dn = g.get("diameter_mm")
+        return f"{nm} " + (f"DN{dn:g}" if dn else "阀门")
+    return nm
+
+
+def _read_csv_rows(path: Path) -> List[Dict[str, str]]:
+    if not path.exists():
+        return []
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _check_mep_attrs(e: Dict[str, Any], fname: str, failures: List[str]) -> int:
+    """检查单个安装构件的 v2.7 属性完整性；返回缺失字段数。"""
+    g = e.get("geometry") or {}
+    k = e["kind"]
+    missing: List[str] = []
+    if k == "pipe":
+        for label, val in [("pipe_type 管材种类", e.get("pipe_type")), ("material_cn 材质中文名", e.get("material_cn")),
+                           ("connection 连接方式", e.get("connection")), ("diameter_label 原图管径标注", g.get("diameter_label")),
+                           ("dn_mm 公称直径", g.get("dn_mm")), ("outer_diameter_mm 外径", g.get("outer_diameter_mm"))]:
+            if val in (None, "", 0):
+                missing.append(label)
+    elif k == "conduit":
+        for label, val in [("conduit_type 配管类型", g.get("conduit_type") or e.get("conduit_type")),
+                           ("material_cn 材质中文名", e.get("material_cn")),
+                           ("connection 连接方式", e.get("connection")),
+                           ("diameter_label 原图管径标注", g.get("diameter_label"))]:
+            if val in (None, "", 0):
+                missing.append(label)
+    if missing:
+        failures.append(f"{fname} {e['name']} 安装属性缺失：{'、'.join(missing)}")
+    return len(missing)
 
 
 def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> Dict[str, Any]:
@@ -58,12 +120,27 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
         "gqi_dxf_audit_errors": 0,
         "gqi_elements_checked": 0,
         "gqi_missing_labels": 0,
+        # v2.7 安装专项统计
+        "gqi_risers_checked": 0,
+        "gqi_risers_merged": 0,
+        "gqi_risers_plan_only": 0,
+        "gqi_risers_system_only": 0,
+        "gqi_riser_missing_storey": 0,
+        "gqi_riser_missing_circle": 0,
+        "gqi_riser_table_rows": 0,
+        "gqi_pipe_schedule_rows": 0,
+        "gqi_design_note_rows": 0,
+        "gqi_pipe_attr_missing": 0,
+        "gqi_system_dxf_files": 0,
+        "gqi_system_dxf_errors": 0,
+        "gqi_system_label_missing": 0,
         "layer_counts": {},
         "professional_files": {},
         "gtj_storey_files": [],
         "gqi_storey_professional_files": {},
     }
     storeys = model["storeys"]
+    riser_elements = [e for e in model.get("elements", []) if e.get("kind") == "pipe" and mep_rules.is_riser(e)]
     for s in storeys:
         sid = s["id"]
         gtj_els = [e for e in model["elements"] if e["storey"] == sid and e["discipline"] in {"structure", "architecture"}]
@@ -151,10 +228,8 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
                 layer = "GTJ-门" if k == "door" else "GTJ-窗"
                 if not any(t[0] == layer and t[1].startswith(nm + " ") for t in texts):
                     failures.append(f"{info['file']} 缺门窗标注：{layer} {nm}")
-        # 梁标注三要素统计
         conc = [t[1] for t in texts if t[0] in {"GTJ-梁标注", "GTJ-基础梁"} and BEAM_CONC_RE.match(t[1])]
         stir = [t[1] for t in texts if t[0] in {"GTJ-梁标注", "GTJ-基础梁"} and STIRRUP_RE.search(t[1])]
-        stats["gate_beam_concentrated_labels"] += 0 if conc else 0
         stats["layer_counts"][info["file"]] = {
             "elements": len(gtj_els), "beams": beam_count, "beam_conc_lines": len(conc),
             "stirrup_lines": len(stir),
@@ -164,10 +239,11 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
             stats["gate_beam_missing"] += beam_count - len(conc)
             failures.append(f"{info['file']} 梁集中标注首行数量 {len(conc)} < 梁数 {beam_count}")
 
-        # GQI 专业文件
+        # GQI 专业文件（v2.7：跨层立管在服务它的每一层都出现）
         gqi_local: Dict[str, str] = {}
         for grp in ["给排水", "暖通", "电气", "消防", "消防电", "其他"]:
-            els = [e for e in model["elements"] if e["storey"] == sid and gqi_professional_group(e) == grp]
+            els = [e for e in model["elements"]
+                   if _visible_in_storey(e, sid) and gqi_professional_group(e) == grp]
             if not els:
                 continue
             fname = f"GQI-{sid}-{grp}.dxf"
@@ -184,27 +260,34 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
             gtexts = _texts(gdoc.modelspace())
             glayers = {t[0] for t in gtexts}
             gtext_set = {t[1] for t in gtexts}
+            gcircles = [(str(c.dxf.layer), float(c.dxf.center.x), float(c.dxf.center.y), float(c.dxf.radius))
+                        for c in gdoc.modelspace().query("CIRCLE")]
             for e in els:
                 stats["gqi_elements_checked"] += 1
                 k = e["kind"]; g = e["geometry"]; nm = e["name"]
-                if k == "pipe":
-                    exp = f"{nm} DN{g.get('diameter_mm', 100):g}"
-                elif k == "conduit":
-                    exp = f"{nm} PC{g.get('diameter_mm', 20):g}"
-                elif k in {"duct", "cable_tray"}:
-                    exp = f"{nm} {g.get('width_mm', 0):g}×{g.get('height_mm', 0):g}"
-                elif k == "equipment":
-                    exp = f"{nm} {e['category']} {g.get('width', 0)*1000:.0f}×{g.get('depth', 0)*1000:.0f}×{g.get('height', 0)*1000:.0f}"
-                elif k == "valve":
-                    dn = g.get("diameter_mm")
-                    exp = f"{nm} " + (f"DN{dn:g}" if dn else "阀门")
-                else:
-                    exp = nm
+                exp = _expected_gqi_label(e)
                 if exp not in gtext_set:
                     stats["gqi_missing_labels"] += 1
                     failures.append(f"{fname} 缺标签：{exp}")
-            # 图层与专业对应：设备/阀门使用共享层 GQI-设备/GQI-阀门，
-            # 若该专业文件只有设备/阀门，不应强求专业管线图层；一旦含管线/桥架/配管才校验专业图层（v2.4）
+                if k in {"pipe", "conduit"}:
+                    stats["gqi_pipe_attr_missing"] += _check_mep_attrs(e, fname, failures)
+                if k == "pipe" and mep_rules.is_riser(e) and e.get("storey") == sid:
+                    # 只在立管的基准楼层累计一次（仅统计管道立管，与 gqi_riser_table.csv 同口径）
+                    stats["gqi_risers_checked"] += 1
+                if k == "pipe" and mep_rules.is_riser(e):
+                    # 辅助高度说明：立管 H=15m
+                    z1, z2 = float(g.get("z1", 0.0)), float(g.get("z2", 0.0))
+                    htxt = f"立管 H={z2 - z1:g}m"
+                    if htxt not in gtext_set:
+                        failures.append(f"{fname} 立管 {nm} 缺高度说明：{htxt}")
+                    # 平面圆检查（半径 120，圆心与模型坐标一致）
+                    layer = _mep_layer(e)
+                    cx, cy = round(float(g.get("x1", 0.0)) * 1000.0, 3), round(float(g.get("y1", 0.0)) * 1000.0, 3)
+                    if not any(cl == layer and abs(r - 120.0) < 0.01 and abs(x - cx) < 1.0 and abs(y - cy) < 1.0
+                               for cl, x, y, r in gcircles):
+                        stats["gqi_riser_missing_circle"] += 1
+                        failures.append(f"{fname} 立管 {nm} 缺半径 120 平面圆（圆心 {cx:.0f},{cy:.0f}，图层 {layer}）")
+            # 图层与专业对应（v2.7：热水/中水并入 GQI-给水、采暖并入 GQI-空调水，仍属原专业图层组）
             kinds_here = {e["kind"] for e in els}
             has_linear = bool(kinds_here - {"equipment", "valve"})
             if grp == "给排水" and has_linear and not ({"GQI-给水", "GQI-排水"} & glayers):
@@ -222,31 +305,148 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
             }
         stats["gqi_storey_professional_files"][sid] = gqi_local
 
+    # ---- v2.7 系统示意图 DXF 自检 ----
+    sys_files = {i.get("professional", "").replace("系统图-", ""): i for i in pkg.get("system_schematic_files", [])}
+    groups_with_risers = sorted({gqi_professional_group(e) for e in riser_elements})
+    for grp in groups_with_risers:
+        if grp not in sys_files:
+            failures.append(f"缺少系统示意图文件 GQI-系统图-{grp}.dxf（该专业有立管 {sum(1 for e in riser_elements if gqi_professional_group(e) == grp)} 根）")
+    for grp, item in sys_files.items():
+        sp = cad / item.get("file", f"gqi_system/GQI-系统图-{grp}.dxf")
+        if not sp.exists():
+            failures.append(f"系统示意图文件不存在：{item.get('file')}")
+            continue
+        stats["gqi_system_dxf_files"] += 1
+        sdoc = ezdxf.readfile(str(sp))
+        sa = sdoc.audit()
+        if len(sa.errors) or len(sa.fixes):
+            stats["gqi_system_dxf_errors"] += len(sa.errors) + len(sa.fixes)
+            failures.append(f"{item.get('file')} DXF audit 错误 {len(sa.errors)} / 修复 {len(sa.fixes)}")
+        stexts = _texts(sdoc.modelspace())
+        stext_set = {t[1] for t in stexts}
+        slines = [(str(l.dxf.layer), float(l.dxf.start.x), float(l.dxf.start.y), float(l.dxf.end.x), float(l.dxf.end.y))
+                  for l in sdoc.modelspace().query("LINE")]
+        els = [e for e in riser_elements if gqi_professional_group(e) == grp]
+        for e in els:
+            g = e["geometry"]
+            z1, z2 = float(g.get("z1", 0.0)), float(g.get("z2", 0.0))
+            lo, hi = min(z1, z2), max(z1, z2)
+            exp = f"{e['name']} {mep_rules.spec_label(e)} {lo:.3f}~{hi:.3f} 立管"
+            if exp not in stext_set:
+                stats["gqi_system_label_missing"] += 1
+                failures.append(f"{item.get('file')} 缺立管系统标注：{exp}")
+            layer = _mep_layer(e)
+            if not any(l == layer and abs(x1 - x2) < 0.01 and abs((y2 - y1) - (hi - lo) * 1000.0) < 1.0
+                       for l, x1, y1, x2, y2 in slines):
+                failures.append(f"{item.get('file')} 缺立管 {e['name']} 竖线（{layer}，高差 {(hi - lo) * 1000.0:.0f}mm）")
+
+    # ---- v2.7 专项表自检（gqi_components / gqi_riser_table / gqi_pipe_schedule / gqi_design_notes）----
+    comp_rows = _read_csv_rows(out / "gqi_components.csv")
+    gqi_els = [e for e in model.get("elements", []) if e.get("discipline") == "mep"]
+    if len(comp_rows) != len(gqi_els):
+        failures.append(f"gqi_components.csv 行数 {len(comp_rows)} ≠ 安装构件数 {len(gqi_els)}")
+    # 按构件ID 回查模型，核对管材/连接/管径列
+    by_id = {e["id"]: e for e in gqi_els}
+    for r in comp_rows:
+        e = by_id.get(r.get("构件ID", ""))
+        if not e:
+            continue
+        if e["kind"] in {"pipe", "conduit"}:
+            need = ["管材种类", "连接方式", "原图管径标注", "公称直径DN(mm)"]
+            if e["kind"] == "pipe":
+                need += ["材质", "外径(mm)"]
+            miss = [n for n in need if not str(r.get(n, "")).strip()]
+            if miss:
+                stats["gqi_pipe_attr_missing"] += len(miss)
+                failures.append(f"gqi_components.csv {e['name']} 缺列值：{'、'.join(miss)}")
+
+    riser_csv_path = out / "gqi_riser_table.csv"
+    if not riser_csv_path.exists():
+        failures.append("缺少 gqi_riser_table.csv")
+        riser_rows: List[Dict[str, str]] = []
+    else:
+        riser_rows = _read_csv_rows(riser_csv_path)
+    stats["gqi_riser_table_rows"] = len(riser_rows)
+    if len(riser_rows) != len(riser_elements):
+        failures.append(f"gqi_riser_table.csv 行数 {len(riser_rows)} ≠ 模型立管数 {len(riser_elements)}")
+    riser_cols = ["系统编号", "构件名称", "管道规格(mm_GQI数值)", "原图管径标注", "材质", "连接方式",
+                  "起点标高(m)", "终点标高(m)", "立管高度(m)", "服务楼层", "服务楼层ID",
+                  "平面标记", "系统图立管", "对应状态"]
+    for r in riser_rows:
+        miss = [c for c in riser_cols if not str(r.get(c, "")).strip()]
+        if miss:
+            failures.append(f"gqi_riser_table.csv 立管 {r.get('系统编号', '?')} 缺列值：{'、'.join(miss)}")
+        if str(r.get("平面标记", "")) == "有" and str(r.get("系统图立管", "")) == "有":
+            stats["gqi_risers_merged"] += 1
+        elif str(r.get("平面标记", "")) == "有":
+            stats["gqi_risers_plan_only"] += 1
+            warnings.append(f"立管 {r.get('系统编号', '?')} 仅有平面标记，缺系统图立管参数（已降置信度）")
+        elif str(r.get("系统图立管", "")) == "有":
+            stats["gqi_risers_system_only"] += 1
+            warnings.append(f"立管 {r.get('系统编号', '?')} 仅有系统图，缺平面立管标记（已按系统图坐标兜底）")
+
+    sched_path = out / "gqi_pipe_schedule.csv"
+    sched_rows = _read_csv_rows(sched_path)
+    stats["gqi_pipe_schedule_rows"] = len(sched_rows)
+    pipes = [e for e in gqi_els if e.get("kind") == "pipe"]
+    if pipes and not sched_rows:
+        failures.append("gqi_pipe_schedule.csv 有管道但表为空")
+    if pipes and not (out / "gqi_design_notes.csv").exists():
+        failures.append("缺少 gqi_design_notes.csv")
+    note_rows = _read_csv_rows(out / "gqi_design_notes.csv")
+    stats["gqi_design_note_rows"] = len(note_rows)
+    if pipes and not note_rows:
+        failures.append("gqi_design_notes.csv 有管道但表为空")
+    for r in sched_rows:
+        for c in ["系统", "管道类型(材质)", "连接方式", "原图管径标注"]:
+            if not str(r.get(c, "")).strip():
+                failures.append(f"gqi_pipe_schedule.csv 缺列值：{c}（{r.get('序号', '?')}）")
+    for r in note_rows:
+        for c in ["系统类型", "材质", "管径条件", "连接方式"]:
+            if not str(r.get(c, "")).strip():
+                failures.append(f"gqi_design_notes.csv 缺列值：{c}（{r.get('序号', '?')}）")
+
+    # 专项 Excel 工作簿（若 openpyxl 可用）
+    wb_path = out / "gqi_mep_workbook.xlsx"
+    if pipes and not wb_path.exists():
+        failures.append("缺少 gqi_mep_workbook.xlsx")
+    elif wb_path.exists():
+        try:
+            from openpyxl import load_workbook
+            wb = load_workbook(wb_path, read_only=True)
+            exp_sheets = ["GQI立管表", "GQI管道规格与管材", "GQI设计说明建议", "GQI规则依据"]
+            if wb.sheetnames != exp_sheets:
+                failures.append(f"gqi_mep_workbook.xlsx 工作表名 {wb.sheetnames} ≠ {exp_sheets}")
+            wb.close()
+        except Exception as exc:  # pragma: no cover
+            warnings.append(f"gqi_mep_workbook.xlsx 无法读取校对：{exc}")
+
     # 汇总专业文件
     for grp in ["给排水", "暖通", "电气", "消防", "消防电"]:
         n = sum(1 for i in pkg.get("files", []) if i["software"] == "GQI" and i["professional"] == grp)
         stats["professional_files"][grp] = n
     ok = len(failures) == 0
     result = {
-        "version": "2.6.0",
+        "version": VERSION,
         "ok": ok,
-        "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐）；不等于 Windows GTJ/GQI 客户端实测",
+        "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐 + 安装管径/管材/连接方式/立管专项表）；不等于 Windows GTJ/GQI 客户端实测",
         "client_tested": False,
         "failures": failures,
         "warnings": warnings,
         "stats": stats,
         "recommended_gtj_order": "轴网 → 柱（边线+标注）→ 墙 → 门窗洞 → 梁（边线+提取集中标注）→ 板 → 基础",
-        "recommended_gqi_order": "按专业拆分文件：给排水/消防水 → 水专业管线识别；暖通 → 风管系统编号识别/水专业管线识别；电气 → 电气管线识别/识别桥架；消防电 → 报警管线提量",
+        "recommended_gqi_order": "按专业拆分文件：先按 gqi_design_notes.csv 设「设计说明信息」（系统-管材-管径-连接方式）→ 水系统图（gqi_system/GQI-系统图-<专业>.dxf）提取立管 → 按系统编号+平面圆智能布置立管 → 给排水/消防水/暖通水「水专业管线识别」→ 风管系统编号识别 → 电气管线识别/桥架 → 消防电报警管线提量",
     }
     (out / "glodon_recognition_check.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = [
-        "# 广联达 GTJ / GQI 识别前格式自检（v2.6.0）",
+        f"# 广联达 GTJ / GQI 识别前格式自检（v{VERSION}）",
         "",
         f"- 结果：**{'通过' if ok else '存在 %d 项问题' % len(failures)}**",
-        "- 性质：静态 DXF 格式自检（ezdxf audit + 图层/标注/逐构件对齐），**不是** Windows GTJ/GQI 客户端实测。",
-        f"- 自检文件：GTJ 单层 {stats['gate_plan_dxf_files']} 个；GQI 单层单专业 {stats['gqi_plan_dxf_files']} 个；GQI 构件标签核对 {stats['gqi_elements_checked']} 个；缺标签 {stats['gqi_missing_labels']} 个。",
+        "- 性质：静态 DXF 格式自检（ezdxf audit + 图层/标注/逐构件对齐 + 安装专项表字段核对），**不是** Windows GTJ/GQI 客户端实测。",
+        f"- 自检文件：GTJ 单层 {stats['gate_plan_dxf_files']} 个；GQI 单层单专业 {stats['gqi_plan_dxf_files']} 个；GQI 系统示意图 {stats['gqi_system_dxf_files']} 个；GQI 构件标签核对 {stats['gqi_elements_checked']} 次；缺标签 {stats['gqi_missing_labels']} 个。",
+        f"- 安装专项：立管 {stats['gqi_risers_checked']} 根（平面+系统图合并 {stats['gqi_risers_merged']} 根，仅平面 {stats['gqi_risers_plan_only']}，仅系统图 {stats['gqi_risers_system_only']}）；立管表 {stats['gqi_riser_table_rows']} 行；管道规格表 {stats['gqi_pipe_schedule_rows']} 行；设计说明建议 {stats['gqi_design_note_rows']} 行；安装属性缺失 {stats['gqi_pipe_attr_missing']} 项；缺平面圆 {stats['gqi_riser_missing_circle']} 根；系统图标注缺失 {stats['gqi_system_label_missing']} 处。",
         f"- 梁集中标注：覆盖 {stats['gate_beam_concentrated_labels']} 根梁（首行缺失 {stats['gate_beam_missing']}）。",
-        f"- DXF audit 错误：GTJ {stats['gate_dxf_audit_errors']}；GQI {stats['gqi_dxf_audit_errors']}。",
+        f"- DXF audit 错误：GTJ {stats['gate_dxf_audit_errors']}；GQI {stats['gqi_dxf_audit_errors']}；GQI 系统示意图 {stats['gqi_system_dxf_errors']}。",
         "",
         "## GTJ 识别约定（对应官方帮助）",
         "",
@@ -255,12 +455,15 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
         "- 柱标注 `KZ2 600×600`；板 `LB1 h=120`；墙 `MQ1 200 砌体墙`；门窗为闭合洞口矩形并带 `M1021 1000×2100` 标签；基础/承台/桩/基础梁均有编号尺寸标注。",
         "- 识别顺序建议：轴网 → 柱 → 墙 → 门窗洞 → 梁 → 板 → 基础（梁自动延伸到已识别柱墙）。",
         "",
-        "## GQI 识别约定",
+        "## GQI 识别约定（v2.7 安装专项）",
         "",
         "- 每层按专业拆分为 `GQI-<楼层>-<专业>.dxf`：给排水、暖通、电气、消防（消防水）、消防电。",
-        "- 管道标签 `JL-1 DN50`；风管/桥架 `KT-F1 1000×400`；配管：强电 `GQI-配管`、弱电 `GQI-弱电配管`、火灾报警 `GQI-火灾报警配管`，标签 `AL1-WL PC25`。",
-        "- 桥架：强电 `GQI-强电`、弱电 `GQI-弱电`、火灾报警 `GQI-火灾报警`；阀门 `GQI-阀门` 带 `DN` 标签；设备 `GQI-设备` 带名称+类别+外形尺寸。",
-        "- 消防电单独文件便于使用「报警管线提量」按同图层/同颜色/同标识选择；消防水在消防专业用「水专业管线识别/标识识别」。",
+        "- **管径原样保留**：管道标签为 `编号 原图管径`（如 `JL-1 DN50`、`JL-2 De32`、`WL-1 De110`、`XL-1 DN150`、`KT-1 DN80`）；配管标签为 `编号 管型管径`（`PC25`、`JDG20`、`SC32`、`KBG20`、`MT20`、`FPC20`）；风管/桥架为 `宽×高`；阀门带原图管径或 DN。",
+        "- **立管平面标记**：跨层立管在服务它的每一层 GQI 平面文件中均画半径 120 圆（与模型平面坐标一致）+ 文字 `编号 管径 立管`，下方辅助文字 `立管 H=15m`；如 `JL-1 DN50 立管`、`WL-1 De110 立管`、`XL-1 DN150 立管`。",
+        "- **系统示意图**：`glodon_cad/gqi_system/GQI-系统图-<专业>.dxf` 每根立管为竖线（高差=起终标高差 mm）+ 顶部圆 + 文字 `编号 管径 起标高~终标高 立管`，供 GQI「水系统图」点选提取系统编号/管道规格/起终标高。",
+        "- **管材与连接**：`gqi_design_notes.csv` 列出系统-材质-管径条件-连接方式（给水 PP-R 热熔、排水 PVC-U 胶粘、消防镀锌钢管 ≤DN100 螺纹/>DN100 沟槽、空调水焊接钢管 ≤DN32 螺纹/>DN32 焊接），在 GQI「设计说明信息」中逐行设置。",
+        "- **专项表**：`gqi_riser_table.csv`（立管表）、`gqi_pipe_schedule.csv`（按系统-材质-管径-连接汇总水平/立管长度）、`gqi_components.csv`（逐构件管材/连接/管径/标高/服务楼层）、`gqi_mep_workbook.xlsx`（4 个工作表）。",
+        "- 其他：桥架：强电 `GQI-强电`、弱电 `GQI-弱电`、火灾报警 `GQI-火灾报警`；设备 `GQI-设备` 带名称+类别+外形尺寸；消防电单独文件便于「报警管线提量」。",
         "",
         "## 逐文件统计",
         "",
@@ -273,6 +476,8 @@ def audit_glodon_package(model: Dict[str, Any], cad_dir: str, out_dir: str) -> D
     if failures:
         lines += [f"- {x}" for x in failures]
     else:
-        lines.append("- 无（全部文件 audit 0 错误；图层、标注、构件标签逐项对齐）。")
+        lines.append("- 无（全部文件 audit 0 错误；图层、标注、构件标签、安装立管/管径/管材/连接方式专项表逐项对齐）。")
+    if warnings:
+        lines += ["", "## 提示（不阻断，导入时人工核对）", ""] + [f"- {x}" for x in warnings]
     (out / "glodon_recognition_check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return result

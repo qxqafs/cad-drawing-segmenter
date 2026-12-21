@@ -1,7 +1,8 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "note": "每个 DXF 仅含一个楼层（或一个楼层的一个安装专业），原点与轴网一致，可直接在 GTJ/GQI 按层「添加图纸」；不是广联达原生文件。图层与识别动作见 layer_mapping.csv。",
   "layer_mapping_csv": "layer_mapping.csv",
+  "gqi_riser_symbol": "圆半径 120 + 文本“编号 管径 立管”（同一管道图层），跨层立管在服务楼层均绘制；起终标高/管材/连接方式见 glodon/gqi_riser_table.csv",
   "files": [
     {
       "file": "GTJ-BASE.dxf",
@@ -100,8 +101,43 @@
         "GTJ-梁标注",
         "GTJ-梁边线"
       ]
+    },
+    {
+      "file": "GQI-F2-给排水.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "给排水",
+      "elements": 1,
+      "layers": [
+        "GQI-给水"
+      ]
+    },
+    {
+      "file": "GQI-F2-电气.dxf",
+      "software": "GQI",
+      "storey": "二层",
+      "storey_id": "F2",
+      "professional": "电气",
+      "elements": 1,
+      "layers": [
+        "GQI-配管"
+      ]
     }
   ],
   "gtj_file_count": 3,
-  "gqi_file_count": 4
+  "gqi_file_count": 6,
+  "system_schematic_files": [
+    {
+      "file": "gqi_system/GQI-系统图-给排水.dxf",
+      "software": "GQI",
+      "kind": "system_schematic",
+      "professional": "系统图-给排水",
+      "risers": 1,
+      "layers": [
+        "GQI-给水"
+      ]
+    }
+  ],
+  "gqi_system_file_count": 1
 }

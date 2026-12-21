@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-make_kb_bridge_demo.py — 生成“CAD 识图知识库 → cad-building-modeler”桥接演示数据（v2.6.0）
+make_kb_bridge_demo.py — 生成“CAD 识图知识库 → cad-building-modeler”桥接演示数据（v2.7.0）
 
 说明：演示数据是**合成的 SQLite + Markdown Wiki**，用来验证桥接接口与单位换算，
 不代表任何真实工程图纸或 WorkBuddy 技能包的内部表结构；真实知识库由外部 CAD 识图技能生成后，

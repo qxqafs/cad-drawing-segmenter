@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461396.1957407407
+2461396.54
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461396.1957407407
+2461396.54
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{0EA2AF52-20C5-4DD3-BE9A-5EB4E89B027B}
+{FDE9B2D3-0D98-4038-B3F4-047E115C56EC}
   9
 $VERSIONGUID
   2
-{EB1AD8C2-C4A5-4D72-AC76-00B53ECAAACC}
+{FA4E3FB6-0D67-49AC-BEB1-67E210F7F82C}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -121489,7 +121489,7 @@ AcDbFace
  33
 14.4
   0
-POLYLINE
+3DFACE
   5
 EBD
 330
@@ -121497,21 +121497,71 @@ EBD
 100
 AcDbEntity
   8
-IFC-给排水
+IFC-电气
 100
-AcDb3dPolyline
- 66
-1
+AcDbFace
  10
-0.0
+-0.15
  20
 0.0
  30
+3.0
+ 11
+-0.15
+ 21
 0.0
- 70
-8
+ 31
+15.0
+ 12
+0.15
+ 22
+0.0
+ 32
+15.0
+ 13
+0.15
+ 23
+0.0
+ 33
+3.0
   0
-VERTEX
+3DFACE
+  5
+EBE
+330
+17
+100
+AcDbEntity
+  8
+IFC-电气
+100
+AcDbFace
+ 10
+-0.15
+ 20
+0.1
+ 30
+3.0
+ 11
+-0.15
+ 21
+0.1
+ 31
+15.0
+ 12
+0.15
+ 22
+0.1
+ 32
+15.0
+ 13
+0.15
+ 23
+0.1
+ 33
+3.0
+  0
+3DFACE
   5
 EBF
 330
@@ -121519,21 +121569,35 @@ EBF
 100
 AcDbEntity
   8
-IFC-给排水
+IFC-电气
 100
-AcDbVertex
-100
-AcDb3dPolylineVertex
+AcDbFace
  10
-0.0
+-0.15
  20
 0.0
  30
+3.0
+ 11
+-0.15
+ 21
 0.0
- 70
-32
+ 31
+15.0
+ 12
+-0.15
+ 22
+0.1
+ 32
+15.0
+ 13
+-0.15
+ 23
+0.1
+ 33
+3.0
   0
-VERTEX
+3DFACE
   5
 EC0
 330
@@ -121541,31 +121605,35 @@ EC0
 100
 AcDbEntity
   8
-IFC-给排水
+IFC-电气
 100
-AcDbVertex
-100
-AcDb3dPolylineVertex
+AcDbFace
  10
-0.0
+-0.15
  20
 0.0
  30
 15.0
- 70
-32
+ 11
+0.15
+ 21
+0.0
+ 31
+15.0
+ 12
+0.15
+ 22
+0.1
+ 32
+15.0
+ 13
+-0.15
+ 23
+0.1
+ 33
+15.0
   0
-SEQEND
-  5
-EBE
-330
-EBD
-100
-AcDbEntity
-  8
-IFC-给排水
-  0
-POLYLINE
+3DFACE
   5
 EC1
 330
@@ -121573,21 +121641,71 @@ EC1
 100
 AcDbEntity
   8
-IFC-给排水
+IFC-电气
 100
-AcDb3dPolyline
- 66
-1
+AcDbFace
  10
-0.0
+0.15
  20
 0.0
  30
+15.0
+ 11
+0.15
+ 21
 0.0
- 70
-8
+ 31
+3.0
+ 12
+0.15
+ 22
+0.1
+ 32
+3.0
+ 13
+0.15
+ 23
+0.1
+ 33
+15.0
   0
-VERTEX
+3DFACE
+  5
+EC2
+330
+17
+100
+AcDbEntity
+  8
+IFC-电气
+100
+AcDbFace
+ 10
+0.15
+ 20
+0.0
+ 30
+3.0
+ 11
+-0.15
+ 21
+0.0
+ 31
+3.0
+ 12
+-0.15
+ 22
+0.1
+ 32
+3.0
+ 13
+0.15
+ 23
+0.1
+ 33
+3.0
+  0
+POLYLINE
   5
 EC3
 330
@@ -121597,60 +121715,6 @@ AcDbEntity
   8
 IFC-给排水
 100
-AcDbVertex
-100
-AcDb3dPolylineVertex
- 10
-18.0
- 20
-0.0
- 30
-0.0
- 70
-32
-  0
-VERTEX
-  5
-EC4
-330
-17
-100
-AcDbEntity
-  8
-IFC-给排水
-100
-AcDbVertex
-100
-AcDb3dPolylineVertex
- 10
-18.0
- 20
-0.0
- 30
-15.0
- 70
-32
-  0
-SEQEND
-  5
-EC2
-330
-EC1
-100
-AcDbEntity
-  8
-IFC-给排水
-  0
-POLYLINE
-  5
-EC5
-330
-17
-100
-AcDbEntity
-  8
-IFC-给排水
-100
 AcDb3dPolyline
  66
 1
@@ -121664,6 +121728,60 @@ AcDb3dPolyline
 8
   0
 VERTEX
+  5
+EC5
+330
+17
+100
+AcDbEntity
+  8
+IFC-给排水
+100
+AcDbVertex
+100
+AcDb3dPolylineVertex
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 70
+32
+  0
+VERTEX
+  5
+EC6
+330
+17
+100
+AcDbEntity
+  8
+IFC-给排水
+100
+AcDbVertex
+100
+AcDb3dPolylineVertex
+ 10
+0.0
+ 20
+0.0
+ 30
+15.0
+ 70
+32
+  0
+SEQEND
+  5
+EC4
+330
+EC3
+100
+AcDbEntity
+  8
+IFC-给排水
+  0
+POLYLINE
   5
 EC7
 330
@@ -121673,6 +121791,28 @@ AcDbEntity
   8
 IFC-给排水
 100
+AcDb3dPolyline
+ 66
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 70
+8
+  0
+VERTEX
+  5
+EC9
+330
+17
+100
+AcDbEntity
+  8
+IFC-给排水
+100
 AcDbVertex
 100
 AcDb3dPolylineVertex
@@ -121687,7 +121827,7 @@ AcDb3dPolylineVertex
   0
 VERTEX
   5
-EC8
+ECA
 330
 17
 100
@@ -121709,37 +121849,15 @@ AcDb3dPolylineVertex
   0
 SEQEND
   5
-EC6
+EC8
 330
-EC5
+EC7
 100
 AcDbEntity
   8
 IFC-给排水
   0
 POLYLINE
-  5
-EC9
-330
-17
-100
-AcDbEntity
-  8
-IFC-给排水
-100
-AcDb3dPolyline
- 66
-1
- 10
-0.0
- 20
-0.0
- 30
-0.0
- 70
-8
-  0
-VERTEX
   5
 ECB
 330
@@ -121749,60 +121867,6 @@ AcDbEntity
   8
 IFC-给排水
 100
-AcDbVertex
-100
-AcDb3dPolylineVertex
- 10
-18.0
- 20
-4.2
- 30
-0.0
- 70
-32
-  0
-VERTEX
-  5
-ECC
-330
-17
-100
-AcDbEntity
-  8
-IFC-给排水
-100
-AcDbVertex
-100
-AcDb3dPolylineVertex
- 10
-18.0
- 20
-4.2
- 30
-15.0
- 70
-32
-  0
-SEQEND
-  5
-ECA
-330
-EC9
-100
-AcDbEntity
-  8
-IFC-给排水
-  0
-POLYLINE
-  5
-ECD
-330
-17
-100
-AcDbEntity
-  8
-IFC-给排水
-100
 AcDb3dPolyline
  66
 1
@@ -121816,6 +121880,60 @@ AcDb3dPolyline
 8
   0
 VERTEX
+  5
+ECD
+330
+17
+100
+AcDbEntity
+  8
+IFC-给排水
+100
+AcDbVertex
+100
+AcDb3dPolylineVertex
+ 10
+4.5
+ 20
+8.4
+ 30
+0.0
+ 70
+32
+  0
+VERTEX
+  5
+ECE
+330
+17
+100
+AcDbEntity
+  8
+IFC-给排水
+100
+AcDbVertex
+100
+AcDb3dPolylineVertex
+ 10
+4.5
+ 20
+8.4
+ 30
+15.0
+ 70
+32
+  0
+SEQEND
+  5
+ECC
+330
+ECB
+100
+AcDbEntity
+  8
+IFC-给排水
+  0
+POLYLINE
   5
 ECF
 330
@@ -121825,60 +121943,6 @@ AcDbEntity
   8
 IFC-给排水
 100
-AcDbVertex
-100
-AcDb3dPolylineVertex
- 10
-0.0
- 20
-12.6
- 30
-0.0
- 70
-32
-  0
-VERTEX
-  5
-ED0
-330
-17
-100
-AcDbEntity
-  8
-IFC-给排水
-100
-AcDbVertex
-100
-AcDb3dPolylineVertex
- 10
-0.0
- 20
-12.6
- 30
-15.0
- 70
-32
-  0
-SEQEND
-  5
-ECE
-330
-ECD
-100
-AcDbEntity
-  8
-IFC-给排水
-  0
-POLYLINE
-  5
-ED1
-330
-17
-100
-AcDbEntity
-  8
-IFC-给排水
-100
 AcDb3dPolyline
  66
 1
@@ -121892,6 +121956,60 @@ AcDb3dPolyline
 8
   0
 VERTEX
+  5
+ED1
+330
+17
+100
+AcDbEntity
+  8
+IFC-给排水
+100
+AcDbVertex
+100
+AcDb3dPolylineVertex
+ 10
+18.0
+ 20
+4.2
+ 30
+0.0
+ 70
+32
+  0
+VERTEX
+  5
+ED2
+330
+17
+100
+AcDbEntity
+  8
+IFC-给排水
+100
+AcDbVertex
+100
+AcDb3dPolylineVertex
+ 10
+18.0
+ 20
+4.2
+ 30
+15.0
+ 70
+32
+  0
+SEQEND
+  5
+ED0
+330
+ECF
+100
+AcDbEntity
+  8
+IFC-给排水
+  0
+POLYLINE
   5
 ED3
 330
@@ -121901,21 +122019,21 @@ AcDbEntity
   8
 IFC-给排水
 100
-AcDbVertex
-100
-AcDb3dPolylineVertex
+AcDb3dPolyline
+ 66
+1
  10
-18.0
+0.0
  20
-4.2
+0.0
  30
 0.0
  70
-32
+8
   0
 VERTEX
   5
-ED4
+ED5
 330
 17
 100
@@ -121929,7 +122047,29 @@ AcDb3dPolylineVertex
  10
 18.0
  20
-4.2
+0.0
+ 30
+0.0
+ 70
+32
+  0
+VERTEX
+  5
+ED6
+330
+17
+100
+AcDbEntity
+  8
+IFC-给排水
+100
+AcDbVertex
+100
+AcDb3dPolylineVertex
+ 10
+18.0
+ 20
+0.0
  30
 15.0
  70
@@ -121937,9 +122077,9 @@ AcDb3dPolylineVertex
   0
 SEQEND
   5
-ED2
+ED4
 330
-ED1
+ED3
 100
 AcDbEntity
   8
@@ -121947,7 +122087,7 @@ IFC-给排水
   0
 POLYLINE
   5
-ED5
+ED7
 330
 17
 100
@@ -121969,7 +122109,7 @@ AcDb3dPolyline
   0
 VERTEX
   5
-ED7
+ED9
 330
 17
 100
@@ -121991,7 +122131,7 @@ AcDb3dPolylineVertex
   0
 VERTEX
   5
-ED8
+EDA
 330
 17
 100
@@ -122013,87 +122153,15 @@ AcDb3dPolylineVertex
   0
 SEQEND
   5
-ED6
+ED8
 330
-ED5
+ED7
 100
 AcDbEntity
   8
 IFC-给排水
   0
-3DFACE
-  5
-ED9
-330
-17
-100
-AcDbEntity
-  8
-IFC-电气
-100
-AcDbFace
- 10
--0.15
- 20
-0.0
- 30
-3.0
- 11
--0.15
- 21
-0.0
- 31
-15.0
- 12
-0.15
- 22
-0.0
- 32
-15.0
- 13
-0.15
- 23
-0.0
- 33
-3.0
-  0
-3DFACE
-  5
-EDA
-330
-17
-100
-AcDbEntity
-  8
-IFC-电气
-100
-AcDbFace
- 10
--0.15
- 20
-0.1
- 30
-3.0
- 11
--0.15
- 21
-0.1
- 31
-15.0
- 12
-0.15
- 22
-0.1
- 32
-15.0
- 13
-0.15
- 23
-0.1
- 33
-3.0
-  0
-3DFACE
+POLYLINE
   5
 EDB
 330
@@ -122101,71 +122169,21 @@ EDB
 100
 AcDbEntity
   8
-IFC-电气
+IFC-给排水
 100
-AcDbFace
+AcDb3dPolyline
+ 66
+1
  10
--0.15
+0.0
  20
 0.0
  30
-3.0
- 11
--0.15
- 21
 0.0
- 31
-15.0
- 12
--0.15
- 22
-0.1
- 32
-15.0
- 13
--0.15
- 23
-0.1
- 33
-3.0
+ 70
+8
   0
-3DFACE
-  5
-EDC
-330
-17
-100
-AcDbEntity
-  8
-IFC-电气
-100
-AcDbFace
- 10
--0.15
- 20
-0.0
- 30
-15.0
- 11
-0.15
- 21
-0.0
- 31
-15.0
- 12
-0.15
- 22
-0.1
- 32
-15.0
- 13
--0.15
- 23
-0.1
- 33
-15.0
-  0
-3DFACE
+VERTEX
   5
 EDD
 330
@@ -122173,35 +122191,21 @@ EDD
 100
 AcDbEntity
   8
-IFC-电气
+IFC-给排水
 100
-AcDbFace
+AcDbVertex
+100
+AcDb3dPolylineVertex
  10
-0.15
+13.5
  20
-0.0
+4.2
  30
-15.0
- 11
-0.15
- 21
 0.0
- 31
-3.0
- 12
-0.15
- 22
-0.1
- 32
-3.0
- 13
-0.15
- 23
-0.1
- 33
-15.0
+ 70
+32
   0
-3DFACE
+VERTEX
   5
 EDE
 330
@@ -122209,33 +122213,29 @@ EDE
 100
 AcDbEntity
   8
-IFC-电气
+IFC-给排水
 100
-AcDbFace
+AcDbVertex
+100
+AcDb3dPolylineVertex
  10
-0.15
+13.5
  20
-0.0
+4.2
  30
-3.0
- 11
--0.15
- 21
-0.0
- 31
-3.0
- 12
--0.15
- 22
-0.1
- 32
-3.0
- 13
-0.15
- 23
-0.1
- 33
-3.0
+15.0
+ 70
+32
+  0
+SEQEND
+  5
+EDC
+330
+EDB
+100
+AcDbEntity
+  8
+IFC-给排水
   0
 ENDSEC
   0
@@ -123339,7 +123339,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:41:52.739538+00:00
+1.4.5 @ 2026-12-21T04:57:36.494851+00:00
   0
 VISUALSTYLE
   5
@@ -124051,7 +124051,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:41:52.811214+00:00
+1.4.5 @ 2026-12-21T04:57:36.554431+00:00
   0
 ENDSEC
   0

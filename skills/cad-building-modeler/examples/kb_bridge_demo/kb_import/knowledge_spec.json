@@ -1,12 +1,12 @@
 {
   "meta": {
     "tool": "cad-building-modeler/kb-bridge",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "project": "CAD 识图知识库桥接演示（合成数据）",
     "generated_at": "2026-12-21",
     "knowledge_base": {
       "source_type": "sqlite",
-      "source": "skills/cad-building-modeler/examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite",
+      "source": "/tmp/v27_examples/kb_bridge_demo/kb_source/cad_knowledge.sqlite",
       "tables": [
         "elements"
       ],

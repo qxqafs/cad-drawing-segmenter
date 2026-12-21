@@ -1,10 +1,10 @@
 {
   "meta": {
     "tool": "cad-building-modeler/extract",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "project": "2层建筑（含屋面层）（CAD 自动提取）",
     "generated_at": "2026-12-21",
-    "source_segment_dir": "/tmp/regen_v24/realworld_building_demo_seg",
+    "source_segment_dir": "/tmp/v27_examples/realworld_building_demo/seg_out",
     "extraction": {
       "sheets": 11,
       "elements": 26,
@@ -302,6 +302,26 @@
           "text_inferred_roles": 0,
           "ambiguous_layer_texts": 0,
           "ignored_layer_texts": 56
+        },
+        "mep": {
+          "plan_markers": 0,
+          "system_risers": 0,
+          "risers": 0,
+          "merged": 0,
+          "plan_only": 0,
+          "system_only": 0,
+          "pipe_types": {
+            "给水用PP-R": 1,
+            "排水用PVC-U": 1
+          },
+          "connections": {
+            "热熔连接": 1,
+            "胶粘连接": 1
+          },
+          "diameter_formats": {
+            "DN": 2
+          },
+          "warnings": []
         }
       }
     }
@@ -1147,8 +1167,11 @@
     {
       "discipline": "mep",
       "system": "给水",
+      "subsystem": "给水",
       "storey": "F1",
       "name": "JL-1",
+      "kind": "pipe",
+      "category": "给水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -1156,7 +1179,12 @@
         "x2": 6.0,
         "y2": 0.0,
         "z2": 1.0,
-        "diameter_mm": 50
+        "diameter_mm": 50.0,
+        "diameter_label": "DN50",
+        "diameter_system": "DN",
+        "dn_mm": 50.0,
+        "outer_diameter_mm": 63,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 11,
@@ -1165,9 +1193,15 @@
         "layer": "P-给水管道"
       },
       "confidence": 0.76,
-      "kind": "pipe",
-      "category": "给水管道",
-      "material": "steel",
+      "pipe_type": "给水用PP-R",
+      "pipe_type_key": "ppr",
+      "material": "ppr",
+      "material_cn": "给水用PP-R",
+      "material_group": "plastic",
+      "connection": "热熔连接",
+      "connection_basis": "GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN50",
       "id": "F1-PIPE-01",
       "recognition_method": "inferred_span",
       "rebar": {},
@@ -1176,8 +1210,11 @@
     {
       "discipline": "mep",
       "system": "排水",
+      "subsystem": "污水",
       "storey": "F1",
       "name": "WL-1",
+      "kind": "pipe",
+      "category": "排水管道",
       "geometry": {
         "x1": 0.0,
         "y1": 0.0,
@@ -1185,7 +1222,12 @@
         "x2": 0.0,
         "y2": 5.0,
         "z2": 1.0,
-        "diameter_mm": 100
+        "diameter_mm": 100.0,
+        "diameter_label": "DN100",
+        "diameter_system": "DN",
+        "dn_mm": 100.0,
+        "outer_diameter_mm": 100.0,
+        "wall_thickness_mm": null
       },
       "source": {
         "sheet": 11,
@@ -1194,9 +1236,15 @@
         "layer": "P-排水管道"
       },
       "confidence": 0.76,
-      "kind": "pipe",
-      "category": "排水管道",
-      "material": "steel",
+      "pipe_type": "排水用PVC-U",
+      "pipe_type_key": "pvc_u",
+      "material": "pvc_u",
+      "material_cn": "排水用PVC-U",
+      "material_group": "plastic",
+      "connection": "胶粘连接",
+      "connection_basis": "GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）",
+      "diameter_source": "原图标注",
+      "spec_raw": "DN100",
       "id": "F1-PIPE-02",
       "recognition_method": "inferred_span",
       "rebar": {},

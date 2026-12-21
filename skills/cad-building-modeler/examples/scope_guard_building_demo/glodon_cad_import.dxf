@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461396.1958564813
+2461396.5403125
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461396.1958564813
+2461396.5403125
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-135
+13D
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{F2E84198-97A7-4A31-A610-B86207F769D9}
+{766DBE8D-FB97-48C7-99D0-39395CBCBF11}
   9
 $VERSIONGUID
   2
-{C45A2726-C124-4716-8910-2DA304ACB762}
+{12863CFE-1D38-416C-BAD4-7E8B5F0331FE}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -3925,7 +3925,7 @@ ACAD
   0
 APPID
   5
-132
+13A
 330
 3
 100
@@ -3939,7 +3939,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-133
+13B
 330
 3
 100
@@ -8777,7 +8777,7 @@ AcDbCircle
  30
 0.0
  40
-80.0
+120.0
   0
 TEXT
   5
@@ -8791,7 +8791,7 @@ GQI-给水
 100
 AcDbText
  10
-18000.0
+18160.0
  20
 180.0
  30
@@ -8799,23 +8799,49 @@ AcDbText
  40
 160.0
   1
-JL-1 DN50
- 72
-1
+JL-1 DN50 立管
  11
-18000.0
+18160.0
  21
 180.0
  31
 0.0
 100
 AcDbText
- 73
-2
+  0
+TEXT
+  5
+106
+330
+17
+100
+AcDbEntity
+  8
+GQI-给水
+100
+AcDbText
+ 10
+18160.0
+ 20
+-180.0
+ 30
+0.0
+ 40
+120.0
+  1
+立管 H=8m
+ 11
+18160.0
+ 21
+-180.0
+ 31
+0.0
+100
+AcDbText
   0
 LWPOLYLINE
   5
-106
+107
 330
 17
 100
@@ -8847,7 +8873,7 @@ AcDbPolyline
   0
 TEXT
   5
-107
+108
 330
 17
 100
@@ -8881,7 +8907,7 @@ AcDbText
   0
 LINE
   5
-108
+109
 330
 17
 100
@@ -8905,7 +8931,7 @@ AcDbLine
   0
 TEXT
   5
-109
+10A
 330
 17
 100
@@ -8939,7 +8965,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-10A
+10B
 330
 17
 100
@@ -8971,7 +8997,7 @@ AcDbPolyline
   0
 TEXT
   5
-10B
+10C
 330
 17
 100
@@ -9005,7 +9031,7 @@ AcDbText
   0
 CIRCLE
   5
-10C
+10D
 330
 17
 100
@@ -9021,11 +9047,11 @@ AcDbCircle
  30
 0.0
  40
-80.0
+120.0
   0
 TEXT
   5
-10D
+10E
 330
 17
 100
@@ -9035,7 +9061,7 @@ GQI-配管
 100
 AcDbText
  10
-18000.0
+18160.0
  20
 180.0
  30
@@ -9043,23 +9069,49 @@ AcDbText
  40
 160.0
   1
-AL1-WL PC25
- 72
-1
+AL1-WL PC25 立管
  11
-18000.0
+18160.0
  21
 180.0
  31
 0.0
 100
 AcDbText
- 73
-2
+  0
+TEXT
+  5
+10F
+330
+17
+100
+AcDbEntity
+  8
+GQI-配管
+100
+AcDbText
+ 10
+18160.0
+ 20
+-180.0
+ 30
+0.0
+ 40
+120.0
+  1
+立管 H=6.4m
+ 11
+18160.0
+ 21
+-180.0
+ 31
+0.0
+100
+AcDbText
   0
 LWPOLYLINE
   5
-10E
+110
 330
 17
 100
@@ -9091,7 +9143,7 @@ AcDbPolyline
   0
 TEXT
   5
-10F
+111
 330
 17
 100
@@ -9125,7 +9177,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-110
+112
 330
 17
 100
@@ -9157,7 +9209,7 @@ AcDbPolyline
   0
 TEXT
   5
-111
+113
 330
 17
 100
@@ -9191,7 +9243,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-112
+114
 330
 17
 100
@@ -9223,7 +9275,7 @@ AcDbPolyline
   0
 TEXT
   5
-113
+115
 330
 17
 100
@@ -9257,7 +9309,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-114
+116
 330
 17
 100
@@ -9289,7 +9341,7 @@ AcDbPolyline
   0
 TEXT
   5
-115
+117
 330
 17
 100
@@ -9323,7 +9375,7 @@ AcDbText
   0
 CIRCLE
   5
-116
+118
 330
 17
 100
@@ -9343,7 +9395,7 @@ AcDbCircle
   0
 TEXT
   5
-117
+119
 330
 17
 100
@@ -9377,7 +9429,7 @@ AcDbText
   0
 TEXT
   5
-118
+11A
 330
 17
 100
@@ -9407,7 +9459,7 @@ AcDbText
   0
 TEXT
   5
-119
+11B
 330
 17
 100
@@ -9437,7 +9489,7 @@ AcDbText
   0
 LINE
   5
-11A
+11C
 330
 17
 100
@@ -9461,7 +9513,7 @@ AcDbLine
   0
 TEXT
   5
-11B
+11D
 330
 17
 100
@@ -9495,7 +9547,7 @@ AcDbText
   0
 LINE
   5
-11C
+11E
 330
 17
 100
@@ -9519,7 +9571,7 @@ AcDbLine
   0
 TEXT
   5
-11D
+11F
 330
 17
 100
@@ -9553,7 +9605,7 @@ AcDbText
   0
 LINE
   5
-11E
+120
 330
 17
 100
@@ -9577,7 +9629,7 @@ AcDbLine
   0
 TEXT
   5
-11F
+121
 330
 17
 100
@@ -9611,7 +9663,7 @@ AcDbText
   0
 LINE
   5
-120
+122
 330
 17
 100
@@ -9635,7 +9687,7 @@ AcDbLine
   0
 TEXT
   5
-121
+123
 330
 17
 100
@@ -9669,7 +9721,7 @@ AcDbText
   0
 LINE
   5
-122
+124
 330
 17
 100
@@ -9693,7 +9745,7 @@ AcDbLine
   0
 TEXT
   5
-123
+125
 330
 17
 100
@@ -9727,7 +9779,7 @@ AcDbText
   0
 TEXT
   5
-124
+126
 330
 17
 100
@@ -9757,7 +9809,7 @@ AcDbText
   0
 TEXT
   5
-125
+127
 330
 17
 100
@@ -9787,7 +9839,7 @@ AcDbText
   0
 TEXT
   5
-126
+128
 330
 17
 100
@@ -9817,7 +9869,7 @@ AcDbText
   0
 TEXT
   5
-127
+129
 330
 17
 100
@@ -9847,7 +9899,7 @@ AcDbText
   0
 TEXT
   5
-128
+12A
 330
 17
 100
@@ -9877,7 +9929,7 @@ AcDbText
   0
 TEXT
   5
-129
+12B
 330
 17
 100
@@ -9907,7 +9959,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-12A
+12C
 330
 17
 100
@@ -9939,7 +9991,7 @@ AcDbPolyline
   0
 TEXT
   5
-12B
+12D
 330
 17
 100
@@ -9973,7 +10025,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-12C
+12E
 330
 17
 100
@@ -10005,7 +10057,7 @@ AcDbPolyline
   0
 TEXT
   5
-12D
+12F
 330
 17
 100
@@ -10039,7 +10091,7 @@ AcDbText
   0
 TEXT
   5
-12E
+130
 330
 17
 100
@@ -10073,7 +10125,7 @@ AcDbText
   0
 TEXT
   5
-12F
+131
 330
 17
 100
@@ -10107,7 +10159,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-130
+132
 330
 17
 100
@@ -10139,7 +10191,7 @@ AcDbPolyline
   0
 TEXT
   5
-131
+133
 330
 17
 100
@@ -10170,6 +10222,166 @@ LB5 h=120
 AcDbText
  73
 2
+  0
+CIRCLE
+  5
+134
+330
+17
+100
+AcDbEntity
+  8
+GQI-给水
+100
+AcDbCircle
+ 10
+36000.0
+ 20
+0.0
+ 30
+0.0
+ 40
+120.0
+  0
+TEXT
+  5
+135
+330
+17
+100
+AcDbEntity
+  8
+GQI-给水
+100
+AcDbText
+ 10
+36160.0
+ 20
+180.0
+ 30
+0.0
+ 40
+160.0
+  1
+JL-1 DN50 立管
+ 11
+36160.0
+ 21
+180.0
+ 31
+0.0
+100
+AcDbText
+  0
+TEXT
+  5
+136
+330
+17
+100
+AcDbEntity
+  8
+GQI-给水
+100
+AcDbText
+ 10
+36160.0
+ 20
+-180.0
+ 30
+0.0
+ 40
+120.0
+  1
+立管 H=8m
+ 11
+36160.0
+ 21
+-180.0
+ 31
+0.0
+100
+AcDbText
+  0
+CIRCLE
+  5
+137
+330
+17
+100
+AcDbEntity
+  8
+GQI-配管
+100
+AcDbCircle
+ 10
+36000.0
+ 20
+0.0
+ 30
+0.0
+ 40
+120.0
+  0
+TEXT
+  5
+138
+330
+17
+100
+AcDbEntity
+  8
+GQI-配管
+100
+AcDbText
+ 10
+36160.0
+ 20
+180.0
+ 30
+0.0
+ 40
+160.0
+  1
+AL1-WL PC25 立管
+ 11
+36160.0
+ 21
+180.0
+ 31
+0.0
+100
+AcDbText
+  0
+TEXT
+  5
+139
+330
+17
+100
+AcDbEntity
+  8
+GQI-配管
+100
+AcDbText
+ 10
+36160.0
+ 20
+-180.0
+ 30
+0.0
+ 40
+120.0
+  1
+立管 H=6.4m
+ 11
+36160.0
+ 21
+-180.0
+ 31
+0.0
+100
+AcDbText
   0
 ENDSEC
   0
@@ -11261,7 +11473,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-134
+13C
   0
 DICTIONARYVAR
   5
@@ -11273,7 +11485,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:42:02.673979+00:00
+1.4.5 @ 2026-12-21T04:58:03.351824+00:00
   0
 VISUALSTYLE
   5
@@ -11977,7 +12189,7 @@ X-Ray
   0
 DICTIONARYVAR
   5
-134
+13C
 330
 2D
 100
@@ -11985,7 +12197,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-20T20:42:02.688800+00:00
+1.4.5 @ 2026-12-21T04:58:03.360077+00:00
   0
 ENDSEC
   0

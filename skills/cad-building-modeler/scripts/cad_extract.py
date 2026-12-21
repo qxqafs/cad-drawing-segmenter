@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.6.0）
+cad_extract.py — 从 cad-drawing-segmenter 输出目录提取构件参数，生成 model.json（v2.7.0）
 
 输入：cad_segmenter.py 的输出目录（result.json + segments/*.dxf）
 能力：按标准标注语法识别 柱/基础/基础梁/梁/板/墙/门窗/楼梯 + 给排水/消防/暖通/电气 管道风管桥架配管设备，
@@ -32,6 +32,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from model_schema import VERSION, CATEGORY_MAP, DEFAULT_SETTINGS  # noqa: E402
 from quantities import parse_stirrup  # noqa: E402
+import mep_rules  # noqa: E402
 
 RE_COL = re.compile(r"^([A-Za-z]+\d+)(?:\([^)]*\))?\s+(\d+)×(\d+)\s+(.+?)\s*@([A-Za-z]\d+)$")
 RE_PILE = re.compile(r"^([A-Za-z]+\d+)\s+D(\d+)\s+L(\d+)\s+@([A-Za-z]\d+)$")
@@ -91,8 +92,14 @@ def normalize_cad_text(raw: Any) -> str:
     for a, b in (("%%130", "A"), ("%%131", "B"), ("%%132", "C"), ("%%133", "D"),
                  ("%%c", "C"), ("%%C", "C")):
         s = s.replace(a, b)
-    for ch in ("Φ", "φ", "Ф", "Ø", "ø", "⌀", "∅"):
-        s = s.replace(ch, "C")
+    # v2.7：钢筋符号 Φ 与管外径 Φ 区分——带壁厚（Φ108×4）或 ≥50 的保留为 Φ（管道外径），
+    # 其余（Φ8@200、%%13225 等）仍按钢筋符号归一为 C，保持既有梁柱配筋识别兼容。
+    def _phi_repl(m):
+        num = float(m.group(1))
+        tail = m.group(0)[m.end(1) - m.start(0):]
+        is_pipe = num >= 50 or bool(re.search(r"[×xX*]", tail))
+        return ("Φ" if is_pipe else "C") + m.group(1) + tail
+    s = re.sub(r"[ΦφФØø⌀∅]\s*(\d+(?:\.\d+)?)(?:\s*[×xX*]\s*\d+(?:\.\d+)?)?", _phi_repl, s)
     s = s.replace("✕", "×").replace("╳", "×").replace("＊", "×")
     s = re.sub(r"(?<=\d)\s*[xX*]\s*(?=\d)", "×", s)
     s = re.sub(r"\s*×\s*", "×", s)
@@ -100,8 +107,10 @@ def normalize_cad_text(raw: Any) -> str:
     s = re.sub(r"\s*@\s*(?=[A-Za-z]+\d+(?:-|\)|\s|$))", " @", s)
     s = re.sub(r"\s*@\s*(?![A-Za-z]+\d+(?:-|\)|\s|$))", "@", s)
     s = re.sub(r"\s*=\s*", "=", s)
-    s = re.sub(r"\bDN\s+(?=\d)", "DN", s, flags=re.I)
-    s = re.sub(r"\bPC\s+(?=\d)", "PC", s, flags=re.I)
+    # v2.7：管径/配管前缀紧凑化，支持 DN50 / De110 / dn110×3.2 / Φ108×4 / D108×4 / JDG20 / KBG20 / SC32 / MT20
+    s = re.sub(r"\b(DN|De|dn|PC|SC|MT|JDG|KBG|EMT|FPC|PVC|RC|CP)\s+(?=\d)", r"\1", s, flags=re.I)
+    s = re.sub(r"\bde\s*(?=\d)", "De", s)
+    s = re.sub(r"Φ\s+(?=\d)", "Φ", s)
     s = re.sub(r"\bh\s*=\s*", "h=", s)
     s = re.sub(r"\b([DL])\s+(?=\d)", r"\1", s)
     s = re.sub(r"\s+", " ", s).strip()
@@ -237,10 +246,14 @@ def _role_from_text(txt: str) -> Optional[str]:
         up = m_beam.group(1).upper()
         return "foundation_beam" if up.startswith(("JCL", "JC")) else "beam"
     # 安装：仅对明确的管线/设备/阀门语法回退，避免把普通说明文字当 MEP
+    if mep_rules.parse_riser_plan_marker(t) or mep_rules.parse_riser_system_line(t):
+        return "mep"
     if RE_MEP_LINEAR.match(t):
         return "mep"
-    if MEP_PIPE_PREFIX.match(t.split()[0]) and re.search(r"\bDN\s*\d+", t, re.I):
-        return "mep"
+    parts = t.split(None, 1)
+    if len(parts) == 2 and (MEP_PIPE_PREFIX.match(parts[0]) or parts[0].upper().startswith(("AL", "RD", "FAS"))):
+        if mep_rules.parse_diameter_spec(parts[1]):
+            return "mep"
     if RE_EQUIP.match(t) or RE_EQUIP_NOANCHOR.match(t):
         return "equipment"
     if RE_VALVE.match(t) or RE_VALVE_NOANCHOR.match(t):
@@ -816,23 +829,53 @@ def _parse_beam_fields(txt: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def _mep_system(layer: str, name: str) -> str:
-    if "给水" in layer: return "给水"
-    if "排水" in layer: return "排水"
-    if "消防" in layer: return "消防"
-    if "空调水" in layer: return "空调水"
-    if "空调风" in layer: return "空调风"
-    if "防排烟" in layer: return "防排烟"
-    if "通风" in layer: return "通风"
-    if "火灾报警" in layer: return "火灾报警"
-    if "弱电" in layer: return "弱电"
-    if "强电" in layer: return "强电"
-    if "配管" in layer:
-        up = name.upper()
-        if up.startswith("RD") or "弱电" in name: return "弱电"
-        if up.startswith("FAS") or "火灾" in name: return "火灾报警"
-        return "强电"
-    return "强电"
+def _mep_system(layer: str, name: str, title: str = "") -> str:
+    """v2.7：委托 mep_rules 综合图层/编号前缀/图名判定主系统（新增热水/中水/采暖等）。"""
+    sysname, _sub = mep_rules.classify_mep_system(layer, name, title)
+    return sysname
+
+
+def _mep_record_from_label(layer: str, name: str, spec: str, title: str, raw_text: str = "",
+                           material_hint: Optional[str] = None,
+                           connection_hint: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """v2.7：把安装管线/配管标注解析成统一字段（系统/子系统/管径/管材/连接方式/配管类型）。
+    返回 {'kind','category','system','subsystem','top':{...},'geom':{...}}；无法识别返回 None。"""
+    sysname, subsystem = mep_rules.classify_mep_system(layer, name, title)
+    parsed = mep_rules.parse_diameter_spec(spec, sysname)
+    if not parsed:
+        return None
+    if parsed.get("is_conduit"):
+        cattrs = mep_rules.parse_conduit_attributes(spec, raw_text)
+        if not cattrs:
+            return None
+        return {
+            "kind": "conduit", "category": "电气配管", "system": sysname, "subsystem": subsystem,
+            "top": {"conduit_type": cattrs["conduit_type"], "material": cattrs["material"],
+                    "material_cn": cattrs["material_cn"], "material_group": cattrs["material_group"],
+                    "connection": cattrs["connection"], "spec_raw": cattrs.get("spec_raw", "")},
+            "geom": {"diameter_mm": cattrs["diameter_mm"], "diameter_label": cattrs["diameter_label"],
+                     "diameter_system": "配管", "dn_mm": cattrs["dn_mm"],
+                     "outer_diameter_mm": cattrs["outer_diameter_mm"],
+                     "conduit_type": cattrs["conduit_type"], "wires": cattrs["wires"],
+                     "wire_spec": cattrs.get("wire_spec", "")},
+        }
+    attrs = mep_rules.resolve_pipe_attributes(sysname, subsystem, spec, layer, name,
+                                              material_hint=material_hint, connection_hint=connection_hint)
+    if not attrs:
+        return None
+    return {
+        "kind": "pipe", "category": mep_rules.category_for_pipe(sysname, subsystem),
+        "system": sysname, "subsystem": subsystem,
+        "top": {"pipe_type": attrs["pipe_type"], "pipe_type_key": attrs["pipe_type_key"],
+                "material": attrs["material"], "material_cn": attrs["material_cn"],
+                "material_group": attrs["material_group"], "connection": attrs["connection"],
+                "connection_basis": attrs["connection_basis"], "diameter_source": attrs["diameter_source"],
+                "spec_raw": attrs["spec_raw"]},
+        "geom": {"diameter_mm": attrs["diameter_mm"], "diameter_label": attrs["diameter_label"],
+                 "diameter_system": attrs["diameter_system"], "dn_mm": attrs["dn_mm"],
+                 "outer_diameter_mm": attrs["outer_diameter_mm"],
+                 "wall_thickness_mm": attrs["wall_thickness_mm"]},
+    }
 
 
 def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
@@ -921,6 +964,16 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
         "sheet_scope": scope_stats,
     }
     low_conf: List[Dict[str, Any]] = []
+    # v2.7：安装专业立管/管材/连接方式统计与暂存
+    riser_markers: List[Dict[str, Any]] = []
+    riser_sys_pending: List[Dict[str, Any]] = []
+    axis_risers: Dict[str, Dict[str, Any]] = {}
+    mep_stats: Dict[str, Any] = {
+        "plan_markers": 0, "system_risers": 0, "risers": 0, "merged": 0,
+        "plan_only": 0, "system_only": 0, "pipe_types": {}, "connections": {},
+        "diameter_formats": {}, "warnings": [],
+    }
+    rec["mep"] = mep_stats
 
     def add(el: Dict[str, Any], method: str = "anchor") -> Optional[Dict[str, Any]]:
         nonlocal parsed
@@ -1447,13 +1500,68 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                         if not gp:
                             unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
                         x, y = sheet_grid[gp]; method, conf = "inferred_grid_point", 0.8
-                    add({"kind": "valve", "category": "阀门", "discipline": "mep", "system": "给水", "storey": storey, "name": name,
-                         "geometry": {"x": x, "y": y, "z": float(ztxt) if ztxt else elev + 1.0, "width": 0.3, "depth": 0.3, "height": 0.5, "diameter_mm": dn},
+                    vsys, vsub = mep_rules.classify_mep_system(layer, name, title)
+                    # 阀门编号 ZJF 等无系统线索时按给水阀门处理（v2.7 后续再按最近管道继承）
+                    if vsys == "强电" and "电" not in layer and "阀" in layer + txt:
+                        vsys, vsub = "给水", ""
+                    add({"kind": "valve", "category": "阀门", "discipline": "mep", "system": vsys, "subsystem": vsub,
+                         "storey": storey, "name": name,
+                         "geometry": {"x": x, "y": y, "z": float(ztxt) if ztxt else elev + 1.0,
+                                      "width": 0.3, "depth": 0.3, "height": 0.5, "diameter_mm": dn,
+                                      "dn_mm": dn, "diameter_label": f"DN{dn}"},
                          "source": src, "confidence": conf}, method)
 
                 elif role == "mep":
+                    # v2.7①：平面图立管标记（编号 + 管径/材质 + 立管 + @轴号）先解析
+                    if scope_kind != "mep_system":
+                        marker = mep_rules.parse_riser_plan_marker(txt)
+                        if marker:
+                            mrec = _mep_record_from_label(layer, marker["name"], marker["spec"], title, txt,
+                                                          marker.get("material_hint"), marker.get("connection_hint"))
+                            if not mrec or mrec["kind"] not in ("pipe", "conduit"):
+                                unmatched.append({"sheet": no, "layer": layer, "text": txt,
+                                                  "reason": "平面立管标注无法解析管径/配管规格"}); continue
+                            gp = (marker.get("grid") or "").upper()
+                            if gp in sheet_grid:
+                                x, y = sheet_grid[gp]; method, conf = "riser_plan_anchor", 0.95
+                            else:
+                                gp2 = _nearest_grid_point(pos, sheet_grid)
+                                if gp2:
+                                    gp, (x, y) = gp2, sheet_grid[gp2]; method, conf = "riser_plan_grid_inferred", 0.86
+                                else:
+                                    x, y = pos_of(it) or (0.0, 0.0); method, conf = "riser_text_position", 0.8
+                            riser_markers.append({
+                                "name": marker["name"], "spec": marker["spec"], "x": x, "y": y, "grid": gp,
+                                "storey": storey, "elev": round(elev, 3), "height": height,
+                                "layer": layer, "title": title, "src": mk_src(layer),
+                                "record": mrec, "raw_text": txt, "method": method, "conf": conf,
+                                "material_hint": marker.get("material_hint"),
+                                "connection_hint": marker.get("connection_hint"),
+                            })
+                            mep_stats["plan_markers"] += 1
+                            continue
+                    # v2.7②：系统图立管（编号 + 管径 + 起终标高），不依赖轴网坐标
+                    if scope_kind == "mep_system":
+                        rsys = mep_rules.parse_riser_system_line(txt)
+                        if rsys:
+                            mrec = _mep_record_from_label(layer, rsys["name"], rsys["spec"], title, txt,
+                                                          rsys.get("material_hint"), rsys.get("connection_hint"))
+                            if not mrec or mrec["kind"] not in ("pipe", "conduit"):
+                                unmatched.append({"sheet": no, "layer": layer, "text": txt,
+                                                  "reason": "系统图立管标注无法解析管径/配管规格"}); continue
+                            px, py = pos_of(it) or (0.0, 0.0)
+                            riser_sys_pending.append({
+                                "name": rsys["name"], "spec": rsys["spec"], "z1": rsys["z1"], "z2": rsys["z2"],
+                                "x": round(px, 3), "y": round(py, 3), "storey": storey, "layer": layer,
+                                "title": title, "src": mk_src(layer), "record": mrec, "raw_text": txt,
+                                "material_hint": rsys.get("material_hint"),
+                                "connection_hint": rsys.get("connection_hint"),
+                            })
+                            mep_stats["system_risers"] += 1
+                            continue
                     m = RE_MEP_LINEAR.match(txt)
                     method, conf = "anchor", 0.92
+                    is_system_vertical = False
                     if scope_kind == "mep_system":
                         is_vertical = bool(
                             m and m.group(3).upper() == m.group(5).upper()
@@ -1469,6 +1577,7 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                                     "layer": layer, "role": "mep", "text": txt[:90],
                                 })
                             continue
+                        is_system_vertical = True
                     if m:
                         name, spec, ga, za, gb, zb = m.group(1), m.group(2).strip(), m.group(3).upper(), float(m.group(4)), m.group(5).upper(), float(m.group(6))
                         if ga not in sheet_grid or gb not in sheet_grid:
@@ -1481,38 +1590,50 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                         if not m0:
                             unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
                         name, spec = m0.group(1), m0.group(2).strip()
-                        valid_spec = spec.upper().startswith(("DN", "PC")) or "×" in spec
-                        if not valid_spec:
+                        # v2.7：规格校验交给规则引擎（DN/De/dn/Φ/D×t/PC/SC/JDG/KBG/MT/EMT/FPC/PVC）
+                        if not mep_rules.parse_diameter_spec(spec):
                             unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
                         seg = _nearest_grid_segment(pos, sheet_grid, 1.2)
                         if not seg:
                             unmatched.append({"sheet": no, "layer": layer, "text": txt, "reason": "未找到邻近轴线管段"}); continue
                         ga, gb = seg; x1, y1 = sheet_grid[ga]; x2, y2 = sheet_grid[gb]
                         za = zb = round(elev + 1.0, 3); method, conf = "inferred_span", 0.76
-                    sysname = _mep_system(layer, name)
-                    base = {"discipline": "mep", "system": sysname, "storey": storey, "name": name,
-                            "geometry": {"x1": x1, "y1": y1, "z1": za, "x2": x2, "y2": y2, "z2": zb},
-                            "source": src, "confidence": conf}
-                    if spec.upper().startswith("DN"):
-                        dn = re.match(r"DN\s*(\d+)", spec, re.I)
-                        d_mm = int(dn.group(1)) if dn else 100
-                        cat = {"给水": "给水管道", "排水": "排水管道", "消防": "消防管道", "空调水": "空调水管道"}.get(sysname, "给水管道")
-                        base.update({"kind": "pipe", "category": cat, "material": "steel"})
-                        base["geometry"]["diameter_mm"] = d_mm
-                        add(base, method)
-                    elif spec.upper().startswith("PC"):
-                        pc = re.match(r"PC\s*(\d+)", spec, re.I)
-                        d_mm = int(pc.group(1)) if pc else 20
-                        base.update({"kind": "conduit", "category": "电气配管", "material": "plastic"})
-                        base["geometry"]["diameter_mm"] = d_mm
-                        base["geometry"]["wires"] = 3
-                        add(base, method)
+                    mrec = _mep_record_from_label(layer, name, spec, title, txt)
+                    if mrec and mrec["kind"] in ("pipe", "conduit"):
+                        base = {"discipline": "mep", "system": mrec["system"], "subsystem": mrec["subsystem"],
+                                "storey": storey, "name": name, "kind": mrec["kind"], "category": mrec["category"],
+                                "geometry": {"x1": x1, "y1": y1, "z1": za, "x2": x2, "y2": y2, "z2": zb},
+                                "source": src, "confidence": conf}
+                        base.update(mrec["top"])
+                        base["geometry"].update(mrec["geom"])
+                        plan_zero = math.hypot(x2 - x1, y2 - y1) < 0.05
+                        if (is_system_vertical or (plan_zero and abs(zb - za) > 0.5)):
+                            lo, hi = min(za, zb), max(za, zb)
+                            base.update({
+                                "is_riser": True, "riser_id": name, "system_no": name,
+                                "riser_source": {"system": dict(src, text=txt)},
+                                "riser_base_z": round(lo, 3), "riser_top_z": round(hi, 3),
+                                "riser_height_m": round(hi - lo, 3),
+                                "spans_storeys": mep_rules.covered_storeys_for((lo, hi), storeys),
+                                "riser_grid": ga if is_system_vertical else "",
+                                "riser_note": "系统图轴网式竖向立管",
+                            })
+                            base["geometry"]["riser_mark"] = "系统图竖向立管（轴网式）"
+                            el = add(base, method)
+                            if el and is_system_vertical:
+                                axis_risers[name.upper()] = el
+                        else:
+                            add(base, method)
                     elif "×" in spec:
                         m2 = re.match(r"(\d+)×(\d+)", spec)
                         if not m2:
                             unmatched.append({"sheet": no, "layer": layer, "text": txt}); continue
                         w_mm, h_mm = int(m2.group(1)), int(m2.group(2))
-                        if "空调风" in layer or "防排烟" in layer or "通风" in layer or sysname in ("空调风", "防排烟", "通风"):
+                        sysname, subsystem = mep_rules.classify_mep_system(layer, name, title)
+                        base = {"discipline": "mep", "system": sysname, "subsystem": subsystem, "storey": storey,
+                                "name": name, "geometry": {"x1": x1, "y1": y1, "z1": za, "x2": x2, "y2": y2, "z2": zb},
+                                "source": src, "confidence": conf}
+                        if sysname in ("空调风", "防排烟", "通风"):
                             cat = {"空调风": "空调风管", "防排烟": "防排烟风管", "通风": "通风风管"}.get(sysname, "空调风管")
                             base.update({"kind": "duct", "category": cat, "material": "galvanized_steel"})
                             base["geometry"].update({"width_mm": w_mm, "height_mm": h_mm})
@@ -1548,6 +1669,161 @@ def extract_from_segment_dir(seg_dir: str) -> Dict[str, Any]:
                     orig.append(it["txt"])
                     rec["original_annotations"] += 1
                     rec["methods"]["beam_original"] = rec["methods"].get("beam_original", 0) + 1
+
+    # ---------- v2.7：平面立管标记 ↔ 系统图立管参数 合并（GQI 水系统图工作流） ----------
+    marker_groups: Dict[str, List[Dict[str, Any]]] = {}
+    for mk in riser_markers:
+        marker_groups.setdefault(mk["name"].upper(), []).append(mk)
+    sys_map: Dict[str, Dict[str, Any]] = {}
+    for rs in riser_sys_pending:
+        sys_map[rs["name"].upper()] = rs
+
+    for key, mks in marker_groups.items():
+        mks_sorted = sorted(mks, key=lambda m: (m["elev"], m["storey"]))
+        base_mk = mks_sorted[0]
+        sys = sys_map.get(key)
+        axis_el = axis_risers.get(key)
+        plan_storeys: List[str] = []
+        for m in mks_sorted:
+            if m["storey"] not in plan_storeys:
+                plan_storeys.append(m["storey"])
+        plan_src = dict(base_mk["src"], text=base_mk["raw_text"], grid=base_mk["grid"])
+        if axis_el is not None:
+            # 系统图轴网式立管已在主循环加入：用平面标记补齐平面坐标/楼层覆盖/来源
+            ag = axis_el["geometry"]
+            lo, hi = sorted([float(ag.get("z1", 0.0)), float(ag.get("z2", 0.0))])
+            ag["x1"] = ag["x2"] = round(float(base_mk["x"]), 3)
+            ag["y1"] = ag["y2"] = round(float(base_mk["y"]), 3)
+            axis_el["storey"] = base_mk["storey"]
+            axis_el["spans_storeys"] = mep_rules.covered_storeys_for((lo, hi), storeys)
+            prev_sys = (axis_el.get("riser_source") or {}).get("system") or {}
+            axis_el["riser_source"] = {"system": prev_sys, "plan": plan_src}
+            axis_el["source_plan"] = base_mk["src"]
+            axis_el["riser_grid"] = base_mk["grid"] or axis_el.get("riser_grid", "")
+            axis_el["plan_storeys"] = plan_storeys
+            axis_el["recognition_method"] = "riser_merge"
+            mep_stats["merged"] += 1
+            rec["methods"]["riser_merge"] = rec["methods"].get("riser_merge", 0) + 1
+            continue
+        if sys is not None:
+            # 系统图有显式材质/连接线索时优先系统图记录，否则优先平面标记记录
+            use_rec = sys["record"]
+            if (base_mk.get("material_hint") or base_mk.get("connection_hint")) and not (
+                    sys.get("material_hint") or sys.get("connection_hint")):
+                use_rec = base_mk["record"]
+            lo, hi = min(float(sys["z1"]), float(sys["z2"])), max(float(sys["z1"]), float(sys["z2"]))
+            spans = mep_rules.covered_storeys_for((lo, hi), storeys)
+            el = {"kind": use_rec["kind"], "category": use_rec["category"], "discipline": "mep",
+                  "system": use_rec["system"], "subsystem": use_rec["subsystem"],
+                  "storey": base_mk["storey"], "name": sys["name"],
+                  "geometry": {"x1": round(float(base_mk["x"]), 3), "y1": round(float(base_mk["y"]), 3),
+                               "z1": round(lo, 3), "x2": round(float(base_mk["x"]), 3),
+                               "y2": round(float(base_mk["y"]), 3), "z2": round(hi, 3)},
+                  "source": dict(sys["src"]), "source_plan": base_mk["src"], "confidence": 0.95,
+                  "is_riser": True, "riser_id": sys["name"], "system_no": sys["name"],
+                  "riser_grid": base_mk["grid"], "plan_storeys": plan_storeys,
+                  "spans_storeys": spans, "riser_base_z": round(lo, 3), "riser_top_z": round(hi, 3),
+                  "riser_height_m": round(hi - lo, 3),
+                  "riser_source": {"plan": plan_src,
+                                    "system": dict(sys["src"], text=sys["raw_text"], z1=lo, z2=hi)},
+                  "riser_note": "平面图立管标记 + 系统图立管参数合并"}
+            el["geometry"].update(use_rec["geom"])
+            el.update(use_rec["top"])
+            rec_el = add(el, "riser_merge")
+            if rec_el:
+                mep_stats["merged"] += 1
+        else:
+            # 只有平面标记：按标记出现的楼层范围生成（最低层底 → 最高层顶），并在告警中提示缺系统图
+            use_rec = base_mk["record"]
+            max_mk = max(mks_sorted, key=lambda m: m["elev"])
+            lo = float(base_mk["elev"])
+            hi = float(max_mk["elev"]) + float(max_mk["height"])
+            spans = mep_rules.covered_storeys_for((lo, hi), storeys)
+            el = {"kind": use_rec["kind"], "category": use_rec["category"], "discipline": "mep",
+                  "system": use_rec["system"], "subsystem": use_rec["subsystem"],
+                  "storey": base_mk["storey"], "name": base_mk["name"],
+                  "geometry": {"x1": round(float(base_mk["x"]), 3), "y1": round(float(base_mk["y"]), 3),
+                               "z1": round(lo, 3), "x2": round(float(base_mk["x"]), 3),
+                               "y2": round(float(base_mk["y"]), 3), "z2": round(hi, 3)},
+                  "source": dict(base_mk["src"]), "source_plan": base_mk["src"], "confidence": 0.8,
+                  "is_riser": True, "riser_id": base_mk["name"], "system_no": base_mk["name"],
+                  "riser_grid": base_mk["grid"], "plan_storeys": plan_storeys,
+                  "spans_storeys": spans, "riser_base_z": round(lo, 3), "riser_top_z": round(hi, 3),
+                  "riser_height_m": round(hi - lo, 3),
+                  "riser_source": {"plan": plan_src},
+                  "riser_note": "缺系统图标高/管径参数，按平面立管标记与楼层高度生成"}
+            el["geometry"].update(use_rec["geom"])
+            el.update(use_rec["top"])
+            rec_el = add(el, "riser_plan_only")
+            if rec_el:
+                mep_stats["plan_only"] += 1
+
+    # 系统图有立管、平面图无标记：兜底保留，提示需补平面圆圈/编号
+    for key, sys in sys_map.items():
+        if key in marker_groups:
+            continue
+        use_rec = sys["record"]
+        lo, hi = min(float(sys["z1"]), float(sys["z2"])), max(float(sys["z1"]), float(sys["z2"]))
+        spans = mep_rules.covered_storeys_for((lo, hi), storeys)
+        el = {"kind": use_rec["kind"], "category": use_rec["category"], "discipline": "mep",
+              "system": use_rec["system"], "subsystem": use_rec["subsystem"],
+              "storey": sys["storey"], "name": sys["name"],
+              "geometry": {"x1": sys["x"], "y1": sys["y"], "z1": round(lo, 3),
+                           "x2": sys["x"], "y2": sys["y"], "z2": round(hi, 3)},
+              "source": dict(sys["src"]), "confidence": 0.82,
+              "is_riser": True, "riser_id": sys["name"], "system_no": sys["name"],
+              "riser_grid": "", "spans_storeys": spans, "riser_base_z": round(lo, 3),
+              "riser_top_z": round(hi, 3), "riser_height_m": round(hi - lo, 3),
+              "riser_source": {"system": dict(sys["src"], text=sys["raw_text"], z1=lo, z2=hi)},
+              "riser_note": "缺平面立管标记，按系统图文字位置兜底（GQI 需补平面立管圆）"}
+        el["geometry"].update(use_rec["geom"])
+        el.update(use_rec["top"])
+        rec_el = add(el, "riser_system_only")
+        if rec_el:
+            mep_stats["system_only"] += 1
+
+    # v2.7：阀门按最近管道继承系统/管材/连接方式（同距优先同系统）
+    pipe_els = [e for e in elements if e.get("kind") == "pipe"]
+    for v in [e for e in elements if e.get("kind") == "valve"]:
+        vg = v.get("geometry") or {}
+        vx, vy = float(vg.get("x", 0.0)), float(vg.get("y", 0.0))
+        best = None
+        for pe in pipe_els:
+            pg = pe["geometry"]
+            d = _point_to_seg_dist(vx, vy, float(pg["x1"]), float(pg["y1"]), float(pg["x2"]), float(pg["y2"]))
+            score = d - (0.5 if pe.get("system") == v.get("system") else 0.0)
+            if best is None or score < best[0]:
+                best = (score, d, pe)
+        if best and best[1] <= 2.5:
+            pe = best[2]
+            v["system"] = pe.get("system", v.get("system"))
+            v["subsystem"] = pe.get("subsystem", "")
+            for k in ("pipe_type", "pipe_type_key", "material", "material_cn", "material_group", "connection"):
+                if pe.get(k):
+                    v[k] = pe[k]
+            v["connection_basis"] = f"阀门随最近管道 {pe.get('name')} 继承（距 {best[1]:.2f}m）"
+            v.setdefault("diameter_label", vg.get("diameter_label") or f"DN{float(vg.get('diameter_mm', 100)):g}")
+
+    # v2.7：安装统计汇总
+    for e in elements:
+        if e.get("discipline") != "mep":
+            continue
+        if e.get("kind") == "pipe":
+            pt = e.get("pipe_type") or e.get("material_cn") or e.get("material") or "未分类"
+            mep_stats["pipe_types"][pt] = mep_stats["pipe_types"].get(pt, 0) + 1
+            cn = e.get("connection") or "未判定"
+            mep_stats["connections"][cn] = mep_stats["connections"].get(cn, 0) + 1
+            lab = (e.get("geometry") or {}).get("diameter_system") or "DN"
+            mep_stats["diameter_formats"][lab] = mep_stats["diameter_formats"].get(lab, 0) + 1
+        elif e.get("kind") == "conduit":
+            pt = e.get("material_cn") or e.get("conduit_type") or "配管"
+            mep_stats["pipe_types"][pt] = mep_stats["pipe_types"].get(pt, 0) + 1
+    mep_stats["risers"] = sum(1 for e in elements if e.get("kind") in ("pipe", "conduit") and mep_rules.is_riser(e))
+    mep_stats["warnings"] = []
+    for e in elements:
+        if e.get("is_riser") and (e.get("riser_note") or "").startswith(("缺平面", "缺系统图")):
+            mep_stats["warnings"].append({"id": e.get("id"), "name": e.get("name"), "warning": e.get("riser_note")})
+    # 阀门继承仅在存在管道时调整；系统/材质/连接统计在继承后再补一遍阀门不计入管道统计
 
     # 未找到洞口的门窗去掉 None host_id（避免宿主校验失败）
     for e in elements:

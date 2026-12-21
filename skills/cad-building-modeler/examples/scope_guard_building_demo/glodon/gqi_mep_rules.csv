@@ -1,0 +1,21 @@
+﻿序号,管材类型键,管材/配管种类,材质分组,默认连接方式,规则依据
+1,ppr,给水用PP-R,plastic,热熔连接,GQI 设计说明默认：给水系统-给水用PP-R-全部管径-热熔连接；De≤110 热熔
+2,pvc_u,排水用PVC-U,plastic,胶粘连接,GQI 设计说明默认：排水/废水/污水系统-排水用PVC-U-全部管径-胶粘连接（承插粘接）
+3,hdpe,HDPE排水管,plastic,热熔连接,19S406 建筑排水塑料管道：HDPE 实壁管热熔/电熔连接
+4,cast_iron,排水铸铁管,cast_iron,承插连接,GQI 设计说明默认：排水/雨水系统-铸铁排水管-全部管径-承插连接
+5,galvanized_steel,镀锌钢管,steel_galvanized,螺纹连接,GQI 设计说明默认：镀锌钢管≤DN100 螺纹、>DN100 沟槽；CJJ/T154-2020 4.3.2
+6,welded_steel,焊接钢管,steel,焊接连接,GQI 设计说明默认：采暖/回水系统-焊接钢管≤DN32 螺纹、>DN32 焊接
+7,seamless_steel,无缝钢管,steel,焊接连接,CJJ/T154-2020：无缝钢管可采用焊接/法兰连接
+8,stainless_steel,薄壁不锈钢管,steel,卡压式连接,CJJ/T154-2020 4.3.4：≤DN100 宜卡压/环压，>DN100 宜卡凸/沟槽/法兰，亦可焊接
+9,copper,铜管,copper,焊接连接,CJJ/T154-2020 4.3.6：铜管宜硬钎焊，也可卡压/卡套
+10,psp,钢塑复合管,steel_plastic,螺纹连接,钢塑复合管 ≤DN100 螺纹、>DN100 沟槽（常用做法）
+11,pe_rt,PE-RT管,plastic,热熔连接,塑料管热熔连接
+12,pe_x,PE-X管,plastic,卡压式连接,PE-X 管卡套/卡压连接
+13,pb,PB管,plastic,热熔连接,PB 管热熔连接
+14,pex_al,铝塑复合管,plastic,卡压式连接,铝塑复合管卡压连接
+15,pc,PC阻燃塑料管,plastic,套管粘接,电气配管 PC 硬质塑料管
+16,sc,SC焊接钢管,steel,螺纹/套管连接,电气配管 SC 厚壁焊接钢管
+17,jdg,JDG紧定式薄壁钢导管,steel,紧定连接,电气配管 JDG 紧定式钢导管
+18,kbg,KBG扣压式薄壁钢导管,steel,扣压连接,电气配管 KBG 扣压式钢导管
+19,mt,MT薄壁金属导管,steel,螺纹连接,电气配管 MT/EMT 镀锌无牙导线管
+20,fpc,FPC半硬质塑料管,plastic,套管连接,电气配管 FPC 半硬管

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""cad-building-modeler v2.6.0 回归测试：块属性识图 + CAD 读取画像 + GTJ/GQI 风格视图 + 图层映射表。"""
+"""cad-building-modeler v2.7.0 回归测试：块属性识图 + CAD 读取画像 + GTJ/GQI 风格视图 + 图层映射表。"""
 import csv
 import hashlib
 import json

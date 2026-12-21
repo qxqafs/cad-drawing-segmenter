@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-export_ifc.py — 将参数化模型导出为 Revit 友好的 IFC4（v2.6.0）
+export_ifc.py — 将参数化模型导出为 Revit 友好的 IFC4（v2.7.0）
 
 目标链路：
   本插件模型 → building_model.ifc → Revit「文件→打开→IFC」转成可编辑原生模型
@@ -30,7 +30,7 @@ from quantities import compute_quantities, parse_main_bars
 
 IFC_NS = uuid.UUID("7d2f3c1e-5b7a-4c11-9e3a-2f6c8a1b4d5e")
 IFC_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
-EXPORT_VERSION = "2.6.0"
+EXPORT_VERSION = "2.7.0"
 
 
 def ifc_guid(key: str) -> str:
@@ -356,6 +356,9 @@ def _revit_type_name(e: Dict[str, Any]) -> str:
 def _material_name(e: Dict[str, Any]) -> str:
     m = str(e.get("material", "") or "").lower()
     grade = str(e.get("concrete_grade", "") or "").strip()
+    # v2.7：安装管道/配管/阀门优先使用规则引擎解析出的中文管材名（给水用PP-R、排水用PVC-U、镀锌钢管…）
+    if e.get("discipline") == "mep" and e.get("material_cn"):
+        return str(e["material_cn"])
     if "masonry" in m:
         return "砌体"
     if "reinforced" in m or "concrete" in m:
@@ -371,7 +374,11 @@ def _material_name(e: Dict[str, Any]) -> str:
 
 def _system_predefined(system: str) -> str:
     s = str(system or "")
+    if s == "热水" or "热水" in s:
+        return ".DOMESTICHOTWATER."
     if "给水" in s:
+        return ".DOMESTICCOLDWATER."
+    if "中水" in s:
         return ".DOMESTICCOLDWATER."
     if "排水" in s:
         return ".DRAINAGE."
@@ -594,7 +601,9 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
         rep_place, pds = (None, None)
         if k in {"pipe", "conduit"}:
             pts = [(g["x1"], g["y1"], g.get("z1", 0.0)), (g["x2"], g["y2"], g.get("z2", g.get("z1", 0.0)))]
-            dia = g.get("diameter_mm", 100.0 if k == "pipe" else 20.0) / 1000.0
+            # v2.7：管道三维实体按外径建模（无外径时退回公称直径），立管为 z1→z2 竖向圆柱
+            dia_mm = float(g.get("outer_diameter_mm") or g.get("diameter_mm", 100.0 if k == "pipe" else 20.0))
+            dia = dia_mm / 1000.0
             rep_place, pds = _add_swept_disk(w, body_ctx, pts, max(dia / 2.0, 0.005))
         else:
             geo = _rect_geometry(e)
@@ -660,6 +669,24 @@ def export_ifc(model: Dict[str, Any], quantities: Optional[Dict[str, Any]] = Non
             ("Confidence", str(e.get("confidence", ""))),
             ("ExportNote", "Revit：文件→打开→IFC；再用广联达BIM算量/Revit to GFC for GQI导出GFC。"),
         ]
+        if k in {"pipe", "conduit", "valve"}:
+            extra = [
+                ("Subsystem", e.get("subsystem", "")),
+                ("PipeType", e.get("pipe_type", "")),
+                ("Connection", e.get("connection", "")),
+                ("DiameterLabel", g.get("diameter_label", "")),
+                ("DN_mm", str(g.get("dn_mm", g.get("diameter_mm", "")))),
+                ("OuterDiameter_mm", str(g.get("outer_diameter_mm", ""))),
+                ("WallThickness_mm", str(g.get("wall_thickness_mm", ""))),
+                ("IsRiser", "是" if e.get("is_riser") else ""),
+                ("RiserBaseZ", str(e.get("riser_base_z", "")) if e.get("is_riser") else ""),
+                ("RiserTopZ", str(e.get("riser_top_z", "")) if e.get("is_riser") else ""),
+                ("RiserHeight_m", str(e.get("riser_height_m", "")) if e.get("is_riser") else ""),
+                ("SpansStoreys", "/".join(e.get("spans_storeys") or []) if e.get("is_riser") else ""),
+                ("ConduitType", e.get("conduit_type", "")),
+                ("Wires", str(g.get("wires", "")) if k == "conduit" else ""),
+            ]
+            props.extend(extra)
         _add_pset(w, owner, eid_ref, props)
         _add_quantities(w, owner, eid_ref, q)
         # 钢筋实体（柱、梁纵筋）

@@ -1,7 +1,7 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "ok": true,
-  "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐）；不等于 Windows GTJ/GQI 客户端实测",
+  "scope": "静态格式自检（ezdxf 读取 + 图层/标注/构件逐一对齐 + 安装管径/管材/连接方式/立管专项表）；不等于 Windows GTJ/GQI 客户端实测",
   "client_tested": false,
   "failures": [],
   "warnings": [],
@@ -14,6 +14,19 @@
     "gqi_dxf_audit_errors": 0,
     "gqi_elements_checked": 3,
     "gqi_missing_labels": 0,
+    "gqi_risers_checked": 0,
+    "gqi_risers_merged": 0,
+    "gqi_risers_plan_only": 0,
+    "gqi_risers_system_only": 0,
+    "gqi_riser_missing_storey": 0,
+    "gqi_riser_missing_circle": 0,
+    "gqi_riser_table_rows": 0,
+    "gqi_pipe_schedule_rows": 1,
+    "gqi_design_note_rows": 1,
+    "gqi_pipe_attr_missing": 0,
+    "gqi_system_dxf_files": 0,
+    "gqi_system_dxf_errors": 0,
+    "gqi_system_label_missing": 0,
     "layer_counts": {
       "GTJ-F1.dxf": {
         "elements": 7,
@@ -85,5 +98,5 @@
     }
   },
   "recommended_gtj_order": "轴网 → 柱（边线+标注）→ 墙 → 门窗洞 → 梁（边线+提取集中标注）→ 板 → 基础",
-  "recommended_gqi_order": "按专业拆分文件：给排水/消防水 → 水专业管线识别；暖通 → 风管系统编号识别/水专业管线识别；电气 → 电气管线识别/识别桥架；消防电 → 报警管线提量"
+  "recommended_gqi_order": "按专业拆分文件：先按 gqi_design_notes.csv 设「设计说明信息」（系统-管材-管径-连接方式）→ 水系统图（gqi_system/GQI-系统图-<专业>.dxf）提取立管 → 按系统编号+平面圆智能布置立管 → 给排水/消防水/暖通水「水专业管线识别」→ 风管系统编号识别 → 电气管线识别/桥架 → 消防电报警管线提量"
 }
